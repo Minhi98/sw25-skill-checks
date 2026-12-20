@@ -136,8 +136,15 @@
 .sw25sc-empty { color: var(--sc-soft); font-style: italic; margin: 6px 4px; }
 
 /* Description tab: languages */
-input.sw25sa-lang-blocked { opacity: .3; filter: grayscale(1); cursor: not-allowed; }
-.sw25sa-lang-blocked-cell { background: rgba(0, 0, 0, .12); border-radius: 3px; }
+/* a blocked box: only the checkbox itself is greyed, not its cell */
+input.sw25sa-lang-blocked {
+  --checkbox-background-color: rgba(0, 0, 0, .22);
+  --checkbox-border-color: rgba(0, 0, 0, .25);
+  background-color: rgba(0, 0, 0, .22);
+  filter: grayscale(1) brightness(.8);
+  opacity: .6;
+  cursor: not-allowed;
+}
 .sw25sa-lang-cell { display: flex; align-items: center; justify-content: center; gap: 3px; }
 .sw25sa-lang-lock { font-size: 9px; cursor: pointer; color: var(--sw-ink-soft, #4a5f66); opacity: .35; }
 .sw25sa-lang-lock:hover { opacity: 1; text-shadow: none; }
