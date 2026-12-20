@@ -100,13 +100,14 @@ In edit mode every Speak / Read box has a small lock:
 The choice is saved on the language item (`flags.sw25-skill-checks.lang`). A box that was already ticked before the module blocked it is kept, and its lock opens, so nothing anyone ticked is cleared.
 
 ## Combat Feats
-The Features tab gets a **Combat Feats** section, right under the system's own Feats list, with a slot for each adventurer level that grants a combat feat: **1, 3, 5, 7, 9, 11, 13 and 15**.
-- **Drag a combat feat onto a slot** from a compendium, the Items sidebar, the Feats list on the sheet, or another slot. A feat from outside the character is added to it, already in that slot. One the character already has just moves there. If the slot was taken, the feat that was there leaves the slot but stays on the sheet.
+The Features tab gets a **Combat Feats** section, just above the system's Feats list, with a slot for each adventurer level that grants a combat feat: **1, 3, 5, 7, 9, 11, 13 and 15**.
+- **Drag a combat feat onto a slot** from a compendium, the Items sidebar, the Feats list on the sheet, or another slot. A feat from outside the character is added to it, already in that slot. One the character already has just moves there. If the slot was taken, the feat that was there goes back to the Feats list.
+- A slotted feat **moves into its slot**: its row (star, tags, description and all) leaves the Feats list, so the Feats list only shows feats from other sources.
 - A slot **above the character's adventurer level** is locked (🔒, greyed) and takes no drop. A feat already in it stays there, greyed, if the level goes down.
-- Click a slotted feat's name to open it, or its picture to post it to chat. **×** takes it out of the slot; the feat stays on the sheet.
+- **×**, or dragging the feat back onto the Feats list, takes it out of its slot. The feat stays on the sheet.
 - The count next to the title shows filled slots out of the slots open at the current level.
 
-Only combat feats (the system's Feats items) go in the slots. The slot is saved on the feat item (`flags.sw25-skill-checks.featSlot`), and the system's own Feats list is unchanged.
+Only combat feats (the system's Feats items) go in the slots. The slot is saved on the feat item (`flags.sw25-skill-checks.featSlot`).
 
 ## Install
 In Foundry, open **Add-on Modules → Install Module**, paste one of these into **Manifest URL** and click **Install**:

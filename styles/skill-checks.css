@@ -159,16 +159,16 @@ input.sw25sa-lang-blocked {
 .sw25sa-lang-actions a.busy { opacity: .6; pointer-events: none; }
 
 /* Features tab: Combat Feats slots */
-.sw25sa-feats { margin-top: 8px; }
 .sw25sa-feat-slots {
-  list-style: none; margin: 4px 0 0; padding: 0;
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px;
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px;
 }
 .sw25sa-feat-slot {
-  display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 3px 8px; border-radius: 5px;
-  border: 1px dashed var(--sw-vellum-line, #9fb1ab); background: rgba(255, 255, 255, .35);
+  display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 8px; border-radius: 5px;
+  border: 1px dashed var(--sw-vellum-line, #9fb1ab); background: rgba(255, 255, 255, .35); min-width: 0;
 }
-.sw25sa-feat-slot.filled { border-style: solid; }
+.sw25sa-feat-slot.filled { border-style: solid; align-items: flex-start; }
+.sw25sa-feat-slot.filled > .sw25sa-feat-level, .sw25sa-feat-slot.filled > .sw25sa-feat-clear { margin-top: 9px; line-height: 1; }
 .sw25sa-feat-slot.drag-over { border-color: var(--sw-brass, #d2a94e); box-shadow: 0 0 0 2px rgba(210, 169, 78, .35) inset; }
 .sw25sa-feat-slot.locked { opacity: .45; background: rgba(0, 0, 0, .06); }
 .sw25sa-feat-level {
@@ -177,9 +177,7 @@ input.sw25sa-lang-blocked {
 }
 .sw25sa-feat-level i { font-size: 9px; margin-left: 2px; }
 .sw25sa-feat-empty { font-size: 12px; font-style: italic; color: var(--sw-ink-soft, #4a5f66); }
-.sw25sa-feat-body { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
-.sw25sa-feat-img img { display: block; border: 0; border-radius: 3px; }
-.sw25sa-feat-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; cursor: pointer; }
-.sw25sa-feat-clear { flex: 0 0 auto; font-size: 11px; color: var(--sw-ink-soft, #4a5f66); cursor: pointer; }
+.sw25sa-feat-slot > .sw25sa-feat-row { flex: 1 1 auto; min-width: 0; }
+.sw25sa-feat-slot > .sw25sa-feat-row > .n-row { border: 0; padding: 0; }
+.sw25sa-feat-clear { flex: 0 0 auto; font-size: 12px; color: var(--sw-ink-soft, #4a5f66); cursor: pointer; }
 .sw25sa-feat-clear:hover { color: #9a3a2a; text-shadow: none; }
-.sw25sa-feat-slot.filled[draggable="true"] { cursor: grab; }

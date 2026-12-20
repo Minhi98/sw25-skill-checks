@@ -7,8 +7,10 @@
  *   character already has just moves there. A feat already in the target slot moves out of
  *   it (it stays on the sheet).
  * - A slot above the character's adventurer level is locked: greyed, and it takes no drop.
- *   A feat already in it stays shown (greyed), e.g. after a level change.
- * - × takes a feat out of its slot; the feat itself stays on the sheet.
+ *   A feat already in it stays in it (greyed), e.g. after a level change.
+ * - A slotted feat's row is moved from the system's Feats list into its slot, so that list only
+ *   shows feats from other sources. × (or dropping it back on the Feats list) takes it out of
+ *   its slot; the feat itself stays on the sheet.
  *
  * The slot is stored on the feat item: flags.sw25-skill-checks.featSlot = <level>.
  * Feats are the system's "combatability" items; the system's own list of them is unchanged.
@@ -83,24 +85,23 @@ function slotMarkup(actor, level, feat, editable) {
   const open = level <= advLevel(actor);
   const cls = ["sw25sa-feat-slot", open ? "open" : "locked", feat ? "filled" : "empty"];
   const lockTip = open ? "" : ` data-tooltip="${esc(game.i18n.format("SW25SC.Feats.LockedTip", { level }))}"`;
-  const head = `<span class="sw25sa-feat-level">${esc(game.i18n.format("SW25SC.Feats.Level", { level }))}${open ? "" : ' <i class="fa-solid fa-lock"></i>'}</span>`;
+  const head = `<span class="sw25sa-feat-level"${lockTip}>${esc(game.i18n.format("SW25SC.Feats.Level", { level }))}${open ? "" : ' <i class="fa-solid fa-lock"></i>'}</span>`;
   if (!feat) {
-    const hint = open ? (editable ? loc("SW25SC.Feats.DropHere") : "—") : loc("SW25SC.Feats.NotYet");
-    return `<li class="${cls.join(" ")}" data-level="${level}"${lockTip}>${head}<span class="sw25sa-feat-empty">${esc(hint)}</span></li>`;
+    const hint = open && editable ? `<span class="sw25sa-feat-empty">${esc(loc("SW25SC.Feats.DropHere"))}</span>` : "";
+    return `<li class="${cls.join(" ")}" data-level="${level}">${head}${hint}</li>`;
   }
-  // a filled slot uses the system's row hooks: li.item[data-item-id] → picture posts to chat, edit opens the feat
+  // the system's own row for the feat is moved in here (see placeRows); this is only its place
   const remove = editable
     ? `<a class="sw25sa-feat-clear" data-tooltip="${esc(loc("SW25SC.Feats.Clear"))}"><i class="fa-solid fa-xmark"></i></a>`
     : "";
-  return `
-    <li class="item ${cls.join(" ")}" data-level="${level}" data-item-id="${feat.id}"${lockTip}${editable ? ' draggable="true"' : ""}>
-      ${head}
-      <span class="sw25sa-feat-body">
-        <a class="rollable sw25sa-feat-img" data-roll-type="item" data-tooltip="${esc(loc("SW25SC.Feats.ToChat"))}"><img src="${esc(feat.img)}" width="24" height="24" alt=""/></a>
-        <a class="item-control item-edit sw25sa-feat-name" data-tooltip="${esc(loc("SW25SC.Feats.Open"))}">${esc(feat.name)}</a>
-        ${remove}
-      </span>
-    </li>`;
+  return `<li class="${cls.join(" ")}" data-level="${level}" data-feat-id="${feat.id}">${head}<ol class="n-rows sw25sa-feat-row"></ol>${remove}</li>`;
+}
+
+/** A plain row, for a sheet that has no row of its own for the feat. */
+function fallbackRow(feat) {
+  return `<li class="item n-row" data-item-id="${feat.id}"><div class="n-row-main">
+    <a class="rollable n-row-img" data-roll-type="item"><img src="${esc(feat.img)}" width="30" height="30" alt=""/></a>
+    <div class="n-row-text"><h4 class="item-label"><a class="item-control item-edit">${esc(feat.name)}</a></h4></div></div></li>`;
 }
 
 function sectionMarkup(actor, editable) {
@@ -116,6 +117,28 @@ function sectionMarkup(actor, editable) {
     </div>`;
 }
 
+/**
+ * Move each slotted feat's row out of the system's Feats list into its slot, so the list only
+ * shows feats from other sources. The row keeps everything the system gave it (star, tags,
+ * description, drag), since it is the same element.
+ */
+function placeRows(actor, tab, section, systemBox) {
+  for (const slot of section.querySelectorAll(".sw25sa-feat-slot[data-feat-id]")) {
+    const id = slot.dataset.featId;
+    const holder = slot.querySelector(".sw25sa-feat-row");
+    const row = [...tab.querySelectorAll(`li.item[data-item-id="${id}"]`)].find((li) => !section.contains(li));
+    if (row) holder.append(row);
+    else holder.insertAdjacentHTML("beforeend", fallbackRow(actor.items.get(id)));
+  }
+  if (!systemBox) return;
+  // the system list's count and its "—" line follow what's left in it
+  const left = systemBox.querySelectorAll("li.item[data-item-id]").length;
+  const count = systemBox.querySelector(":scope > .n-h3 > em");
+  if (count) count.textContent = String(left);
+  const list = systemBox.querySelector(":scope > ol.n-rows");
+  if (list && !left && !list.querySelector(".n-empty")) list.insertAdjacentHTML("beforeend", '<li class="n-empty">—</li>');
+}
+
 function findIn(html, selector) {
   const nodes = html?.jquery ? html.toArray() : [html];
   for (const el of nodes) {
@@ -127,24 +150,19 @@ function findIn(html, selector) {
   return null;
 }
 
-function activate(actor, section) {
+/** The actor's feat that a drag carries, or null (another actor's, a compendium's, not an item). */
+const ownFeat = (actor, data) =>
+  data?.type === "Item" && data.uuid ? featsOf(actor).find((i) => i.uuid === data.uuid) ?? null : null;
+
+function activate(actor, section, systemBox) {
   for (const slot of section.querySelectorAll(".sw25sa-feat-slot")) {
     const level = num(slot.dataset.level);
     const open = slot.classList.contains("open");
 
-    // a filled slot can be dragged to another slot (or anywhere a feat can go)
-    if (slot.dataset.itemId) {
-      slot.addEventListener("dragstart", (ev) => {
-        const feat = actor.items.get(slot.dataset.itemId);
-        if (!feat) return;
-        ev.stopPropagation();
-        ev.dataTransfer.setData("text/plain", JSON.stringify({ type: "Item", uuid: feat.uuid }));
-      });
-    }
     slot.querySelector(".sw25sa-feat-clear")?.addEventListener("click", async (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
-      const feat = actor.items.get(slot.dataset.itemId);
+      const feat = actor.items.get(slot.dataset.featId);
       if (feat) await clearSlot(feat);
     });
 
@@ -163,6 +181,15 @@ function activate(actor, section) {
       catch (err) { console.error(`${MODULE_ID} | combat feat slot`, err); }
     });
   }
+
+  // a slotted feat dropped back on the system's Feats list leaves its slot
+  systemBox?.addEventListener("drop", (ev) => {
+    const feat = ownFeat(actor, dragData(ev));
+    if (!feat || !slotOf(feat)) return; // anything else: the sheet's own handling (sorting, adding)
+    ev.preventDefault();
+    ev.stopPropagation();
+    clearSlot(feat).catch((err) => console.error(`${MODULE_ID} | combat feat slot`, err));
+  });
 }
 
 Hooks.on("renderActorSheet", (app, html) => {
@@ -175,13 +202,15 @@ Hooks.on("renderActorSheet", (app, html) => {
     const tpl = document.createElement("template");
     tpl.innerHTML = sectionMarkup(actor, app.isEditable).trim();
     const section = tpl.content.firstElementChild;
-    // right after the system's own combat feat list (its "+" button is data-type="combatability")
-    // (new sheet: the button sits beside its list in a <div>; classic sheet: inside the list's header row)
+    // just before the system's own Feats list (its "+" button is data-type="combatability"):
+    // the section of the tab it sits in (new sheet), or the list itself (classic sheet)
     const btn = tab.querySelector('.item-create[data-type="combatability"]');
-    const systemList = btn ? (btn.closest("ol, ul") ?? btn.parentElement) : null;
-    if (systemList && systemList !== tab) systemList.after(section);
+    let systemBox = btn ?? null;
+    while (systemBox && systemBox.parentElement !== tab) systemBox = systemBox.parentElement;
+    if (systemBox) systemBox.before(section);
     else tab.prepend(section);
-    if (app.isEditable) activate(actor, section);
+    placeRows(actor, tab, section, systemBox);
+    if (app.isEditable) activate(actor, section, systemBox);
   } catch (err) {
     console.error(`${MODULE_ID} | could not add the Combat Feats slots`, err);
   }

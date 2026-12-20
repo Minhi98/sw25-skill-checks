@@ -181,13 +181,10 @@
       "CountTip": "Slots filled / slots open at this adventurer level",
       "Level": "Lv {level}",
       "DropHere": "Drag a combat feat here",
-      "NotYet": "Not yet",
       "LockedTip": "Opens at adventurer level {level}",
       "Locked": "Combat Feats: the level {level} slot opens at adventurer level {level}.",
       "OnlyFeats": "Combat Feats: only combat feats go in these slots.",
-      "ToChat": "Post to chat",
-      "Open": "Open the feat",
-      "Clear": "Take it out of this slot (the feat stays on the sheet)"
+      "Clear": "Take it out of this slot (it goes back to the Feats list)"
     }
   }
 }
