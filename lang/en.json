@@ -145,8 +145,6 @@
       "movement": "Movement",
       "observation": "Observation",
       "knowledge": "Knowledge"
-    },
-    "SpecializedLegend": "Specialized check",
-    "SpecializedTip": "Specialized check of the {package} package"
+    }
   }
 }

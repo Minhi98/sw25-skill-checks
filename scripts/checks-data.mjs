@@ -81,33 +81,16 @@ export const CHECKS = [
 ];
 
 /**
- * Check packages, for the "By package" view. Each package uses one ability.
- * checks      – the package's skills, in rulebook order
- * specialized – its specialized checks; marked ◆. Ones not in `checks` are listed after them.
+ * Check packages, for the "By package" view: each package's checks, in order.
+ * Every check in a package uses that package's ability.
  */
 export const PACKAGES = [
-  {
-    key: "technique",
-    ability: "dex",
-    checks: ["conceal", "firstAid", "disableDevice", "pickpocket", "disguise", "setTrap"],
-    specialized: ["disableDevice"],
-  },
-  {
-    key: "movement",
-    ability: "agi",
-    checks: ["tumble", "hide", "acrobatics", "climbAgi", "follow"],
-    specialized: ["hide", "acrobatics", "initiative"],
-  },
-  {
-    key: "observation",
-    ability: "int",
-    checks: ["track", "notice", "listen", "dangerSense", "search", "meteorology", "spotTraps"],
-    specialized: ["search", "listen"],
-  },
+  { key: "technique", ability: "dex", checks: ["conceal", "firstAid", "disableDevice", "pickpocket", "disguise", "setTrap"] },
+  { key: "movement", ability: "agi", checks: ["tumble", "hide", "acrobatics", "climbAgi", "follow", "initiative"] },
+  { key: "observation", ability: "int", checks: ["track", "notice", "listen", "dangerSense", "search", "meteorology", "spotTraps"] },
   {
     key: "knowledge",
     ability: "int",
-    checks: ["insight", "cartography", "appraise", "pathology", "literature", "engineering", "herbology"],
-    specialized: ["appraise", "monsterKnowledge"],
+    checks: ["insight", "cartography", "appraise", "pathology", "literature", "engineering", "herbology", "monsterKnowledge"],
   },
 ];

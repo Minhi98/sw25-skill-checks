@@ -85,7 +85,9 @@
 .sw25sc-views .sw25sc-view.active { background: var(--sc-chip); color: var(--sc-chip-ink); cursor: default; }
 
 /* package view */
-.sw25sc-group-sub { font-weight: 400; font-size: 11.5px; color: var(--sc-soft); margin-left: 2px; }
-.sw25sc-spec { color: #b8860b; font-size: 10px; margin-left: 3px; }
-.sw25sc-legend { margin: 2px 4px 0; font-size: 11.5px; color: var(--sc-soft); }
-.sw25sc-legend .sw25sc-spec { margin: 0 2px 0 0; }
+/* two-line header: package name, then "Dexterity +2"; column labels sit on the second line */
+.sw25sc-card .sw25sc-group-head.sw25sc-two-line { align-items: end; padding-top: 3px; padding-bottom: 2px; }
+.sw25sc-group-title { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.sw25sc-group-name, .sw25sc-group-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sw25sc-group-sub { font-weight: 400; font-size: 11.5px; color: var(--sc-soft); }
+.sw25sc-group-sub em { margin-left: 3px; }

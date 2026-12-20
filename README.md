@@ -24,13 +24,13 @@ Rolls use the system's own roll handler, so they produce the system's usual chat
 ## Views
 The buttons at the top right of the card switch between two layouts. Each user's choice is remembered.
 - **By ability**: every check, grouped by Dexterity, Agility, Strength, Vitality, Intelligence and Spirit.
-- **By package**: only the four check packages, each with its skills in rulebook order.
-  - **Technique** (Dex): Conceal, First Aid, Disable Device ◆, Pickpocket, Disguise, Set Trap
-  - **Movement** (Agi): Tumble, Hide ◆, Acrobatics ◆, Climb, Follow, Initiative ◆
-  - **Observation** (Int): Track, Notice, Listen ◆, Danger Sense, Search ◆, Meteorology, Spot Traps
-  - **Knowledge** (Int): Insight, Cartography, Appraise ◆, Pathology, Literature, Engineering, Herbology, Monster Knowledge ◆
+- **By package**: only the four check packages, each with its checks in rulebook order.
+  - **Technique** (Dex): Conceal, First Aid, Disable Device, Pickpocket, Disguise, Set Trap
+  - **Movement** (Agi): Tumble, Hide, Acrobatics, Climb, Follow, Initiative
+  - **Observation** (Int): Track, Notice, Listen, Danger Sense, Search, Meteorology, Spot Traps
+  - **Knowledge** (Int): Insight, Cartography, Appraise, Pathology, Literature, Engineering, Herbology, Monster Knowledge
 
-  ◆ marks the package's specialized checks. Initiative and Monster Knowledge are specialized checks without being package skills; they are duplicates of system checks, so they only appear while **Add Duplicate Skills** is on.
+  Initiative and Monster Knowledge are duplicates of system checks, so they only appear while **Add Duplicate Skills** is on.
   Checks outside the packages (Swim, Jump, Strength, Detect and so on) are only in the By ability view.
 
 ## Battle tab

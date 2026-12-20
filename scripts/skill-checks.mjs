@@ -163,12 +163,20 @@ function fromHTML(markup) {
 /*  Check tab: the Skill Checks card            */
 /* -------------------------------------------- */
 
-function groupMarkup(title, abilityMod, rows) {
+/**
+ * One group: header + rows. With `title`, the header has two lines – the title, then
+ * the ability and its bonus ("Technique" / "Dexterity +2"); without, just the ability.
+ */
+function groupMarkup(abilityLabel, abilityMod, rows, title = null) {
+  const ability = `${esc(abilityLabel)} <em>${signed(abilityMod)}</em>`;
+  const name = title
+    ? `<span class="sw25sc-group-title"><span class="sw25sc-group-name">${esc(title)}</span><span class="sw25sc-group-sub">${ability}</span></span>`
+    : `<span>${ability}</span>`;
   return `
       <div class="sw25sc-group">
-        <h4 class="sw25sc-group-head">
+        <h4 class="sw25sc-group-head${title ? " sw25sc-two-line" : ""}">
           <span></span>
-          <span>${title} <em>${signed(abilityMod)}</em></span>
+          ${name}
           <small>${esc(loc("SW25SC.Col.Class"))}</small>
           <small>${esc(loc("SW25SC.Col.Base"))}</small>
           <small>${esc(loc("SW25SC.Col.Mod"))}</small>
@@ -188,17 +196,13 @@ function buildSection(actor, { editable }) {
 
   const groups = [];
   if (view === "package") {
-    // The package's skills in order, then its specialized checks that aren't one of them.
     for (const pkg of PACKAGES) {
-      const keys = [...pkg.checks, ...pkg.specialized.filter((k) => !pkg.checks.includes(k))];
-      const pkgName = loc(`SW25SC.Package.${pkg.key}`);
-      const rows = keys
+      const rows = pkg.checks
         .filter((k) => byKey.has(k)) // duplicates of system checks are hidden when the setting is off
-        .map((k) => buildRow(describe(actor, byKey.get(k)), skills, advLevel, editable,
-          pkg.specialized.includes(k) ? pkgName : null));
+        .map((k) => buildRow(describe(actor, byKey.get(k)), skills, advLevel, editable));
       if (!rows.length) continue;
       const ability = loc(ABILITIES.find((a) => a.key === pkg.ability).label);
-      groups.push(groupMarkup(`${esc(pkgName)} <span class="sw25sc-group-sub">${esc(ability)}</span>`, abilityMod(pkg.ability), rows));
+      groups.push(groupMarkup(ability, abilityMod(pkg.ability), rows, loc(`SW25SC.Package.${pkg.key}`)));
     }
   } else {
     for (const ab of ABILITIES) {
@@ -206,7 +210,7 @@ function buildSection(actor, { editable }) {
         .filter((c) => c.ability === ab.key)
         .map((c) => buildRow(describe(actor, c), skills, advLevel, editable));
       if (!rows.length) continue;
-      groups.push(groupMarkup(esc(loc(ab.label)), abilityMod(ab.key), rows));
+      groups.push(groupMarkup(loc(ab.label), abilityMod(ab.key), rows));
     }
   }
 
@@ -214,9 +218,6 @@ function buildSection(actor, { editable }) {
           <a class="sw25sc-view${view === v ? " active" : ""}" data-view="${v}" data-tooltip="${esc(loc(`SW25SC.View.${v}Tip`))}">
             <i class="fa-solid ${icon}"></i> ${esc(loc(`SW25SC.View.${v}`))}
           </a>`;
-  const legend = view === "package"
-    ? `<p class="sw25sc-legend"><span class="sw25sc-spec">◆</span> ${esc(loc("SW25SC.SpecializedLegend"))}</p>`
-    : "";
 
   return `
     <section class="n-card sw25sc-card sw25sc-view-${view}">
@@ -224,12 +225,10 @@ function buildSection(actor, { editable }) {
       <div class="sw25sc-views">${viewButton("ability", "fa-table-list")}${viewButton("package", "fa-layer-group")}
       </div>
       <div class="sw25sc-groups">${groups.join("")}</div>
-      ${legend}
     </section>`;
 }
 
-/** @param {string|null} specialized  package name when the check is one of its specialized checks */
-function buildRow(d, skills, advLevel, editable, specialized = null) {
+function buildRow(d, skills, advLevel, editable) {
   const { check, state, res } = d;
   const opts = [
     `<option value="none"${state.skill === "none" ? " selected" : ""}>${esc(loc("SW25SC.NoClass"))}</option>`,
@@ -241,10 +240,6 @@ function buildRow(d, skills, advLevel, editable, specialized = null) {
 
   const marks = (check.notes ?? []).length ? `<sup>*</sup>` : "";
   const dupMark = check.dup ? ` <i class="fa-solid fa-clone sw25sc-dup-mark"></i>` : "";
-  const specMark = specialized ? ` <span class="sw25sc-spec">◆</span>` : "";
-  const tipHtml = specialized
-    ? `${d.tipHtml}<br><em>${esc(game.i18n.format("SW25SC.SpecializedTip", { package: specialized }))}</em>`
-    : d.tipHtml;
 
   // Same look as the system's star on its check rows; ours toggles the flag, not item.system.bookmark.
   const starTip = esc(loc(state.star ? "SW25SC.Unpin" : "SW25SC.Pin"));
@@ -261,7 +256,7 @@ function buildRow(d, skills, advLevel, editable, specialized = null) {
   return `
     <li class="${classes.join(" ")}" data-sw25sc-key="${check.key}">
       ${star}
-      <span class="sw25sc-name rollable" ${d.rollAttrs} data-tooltip-html="${esc(tipHtml)}" data-tooltip="${esc(tipHtml)}" data-tooltip-direction="UP">${esc(d.name)}${marks}${specMark}${dupMark}</span>
+      <span class="sw25sc-name rollable" ${d.rollAttrs} data-tooltip-html="${esc(d.tipHtml)}" data-tooltip="${esc(d.tipHtml)}" data-tooltip-direction="UP">${esc(d.name)}${marks}${dupMark}</span>
       <select class="sw25sc-skill" ${editable ? "" : "disabled"}>${opts.join("")}</select>
       <span class="sw25sc-base rollable" ${d.rollAttrs} data-tooltip-text="${esc(d.formula)}" data-tooltip="${esc(d.formula)}">${d.total}</span>
       <input class="sw25sc-mod" type="number" step="1" value="${state.mod}" ${editable ? "" : "disabled"}/>
