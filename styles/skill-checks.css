@@ -134,3 +134,12 @@
 .sw25sc-actions a:hover { background: var(--sc-chip); color: var(--sc-chip-ink); text-shadow: none; }
 .sw25sc-actions a.busy { opacity: .6; pointer-events: none; }
 .sw25sc-empty { color: var(--sc-soft); font-style: italic; margin: 6px 4px; }
+
+/* Description tab: languages */
+.sw25sa-lang-actions { display: flex; justify-content: flex-end; margin: 4px 0 2px; }
+.sw25sa-lang-actions a {
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 4px; cursor: pointer; font-size: 12px;
+  border: 1px solid var(--sw-vellum-line, #9fb1ab); color: var(--sw-ink-soft, #4a5f66);
+}
+.sw25sa-lang-actions a:hover { background: var(--sw-steel-3, #17323d); color: var(--sw-pale, #e9f1d6); text-shadow: none; }
+.sw25sa-lang-actions a.busy { opacity: .6; pointer-events: none; }

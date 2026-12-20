@@ -1,8 +1,12 @@
-# SW2.5 Skill Checks
+# SW25+ Additions
 
-A Foundry VTT v14 module for the **Sword World 2.5 Plus** system (`sw25-ru`).
-It gives the **Check** tab of character sheets a single Check section with the 43 skill checks of the core rulebooks, grouped by ability.
+A Foundry VTT v14 module for the **Sword World 2.5 Plus** system (`sw25-ru`), with additions to its character sheets:
+- **Skill checks:** a single Check section with the 43 skill checks of the core rulebooks, grouped by ability. See below.
+- **Languages:** a button that adds the standard languages. See [Languages](#languages).
 
+(The module's id is still `sw25-skill-checks`, so existing installs and links keep working.)
+
+## Skill checks
 Every row is a real **check item** on the character, the same kind the system uses for its own checks. So everything the system does with check items applies:
 - **Bonuses:** effect and gear bonuses that name a check, like "+2 to Hide", and "all checks" modifiers.
 - **Battle tab:** the ☆ puts the check in the Battle tab's Check card.
@@ -11,7 +15,7 @@ Every row is a real **check item** on the character, the same kind the system us
 
 The module's card replaces the system's own Check list on the new character sheet. On the classic sheet, the card is added below the system's list.
 
-## Adding the checks
+### Adding the checks
 A new character only has the system's default checks: Fortitude, Willpower, Initiative and Monster Knowledge.
 Turn on the sheet's **edit mode** and click **Add missing skill checks** to add the rest.
 - **Source:** checks come from the system's starter **Skill checks** compendium when it exists, so their names match what gear and effects look for. Otherwise they're built from the system's starter data, or from this module.
@@ -21,7 +25,7 @@ Turn on the sheet's **edit mode** and click **Add missing skill checks** to add 
 **Accuracy and Evasion** take their class from the Battle tab's **Attack Class** and **Evasion Class** (Battle tab → Setting). They follow it one way, and only when it changes: a class you pick on the check itself stays until the Battle tab's choice changes again, and the Battle tab is never changed from here. With no class chosen there, they're a straight roll.
 **Death Check** uses Adventurer level. **Spellcasting** is listed for completeness; the Spells tab has the casting values for each school.
 
-## Each row
+### Each row
 | Column | What it does |
 |---|---|
 | **☆** | The item's own star. Starred checks show in the Battle tab's **Check** card. |
@@ -34,7 +38,7 @@ Turn on the sheet's **edit mode** and click **Add missing skill checks** to add 
 
 When a class is **deleted**, its checks go back to their default: Adventurer Level for the Adventurer checks, a straight roll for the rest. When a class is **renamed**, its checks follow the new name.
 
-## Views
+### Views
 The buttons at the top right of the card switch between two layouts. Each user's choice is remembered. In both, the checks in each group are listed A–Z.
 - **By ability**: every check, grouped by Dexterity, Agility, Strength, Vitality, Intelligence and Spirit, then **No ability**.
 - **By package**: the checks by their **Check Package**, the field on each check item (the item sheet calls Technique "Finesse"). Custom checks show up under theirs, and checks with no package are left out. The system also uses this field for package-wide bonuses.
@@ -46,7 +50,7 @@ The buttons at the top right of the card switch between two layouts. Each user's
 
   Riding and Weakness come from the Rider's packages in CR3.
 
-## Sync button
+### Sync button
 The **⟳** button (top right, in both views) sets each check's class:
 - **Adventurer checks** (Swim, Jump, Climb (Adventurer), Strength, Detect, Death, Fortitude, Willpower): Adventurer Level, whatever the class descriptions say.
 - **Accuracy and Evasion:** the Battle tab's Attack Class and Evasion Class, or a straight roll when none is chosen there.
@@ -59,7 +63,7 @@ How the Skill Packages are read:
 - A package that needs something learned first, such as Rider Observation ("※Rider must learn stunt [Search Command]"), is skipped.
 - Checks no class lists keep whatever you set, and checks not on the character yet are skipped. Mods and stars aren't touched. It's a one-off: click it again after levelling up or adding a class.
 
-## Data
+### Data
 Everything is stored on the check items themselves: class (`system.checkskill`), Mod (`system.checkmod`), star (`system.bookmark`) and Check Package (`system.checkpackage`). Accuracy and Evasion also remember the last Battle tab class they followed (`flags.sw25-skill-checks.followed`).
 The module tags the items it adds with `flags.sw25-skill-checks.key`. Other check items are recognised by name, in English, Russian and Japanese.
 **No class = Straight Roll.** Without the right class, a check's class level counts as 0 and the ability bonus can't be added, so it's just 2d6 (plus Mod and effects).
@@ -67,6 +71,23 @@ The module tags the items it adds with `flags.sw25-skill-checks.key`. Other chec
 The system's own "-" (an empty class) would add the ability bonus, which the rules don't allow, so on characters the module turns it into `—`. That applies to new check items (+ New, dragged in, the defaults), to "-" saved from the item sheet, and to existing checks when an owner opens the sheet.
 
 Upgrading from v0.8 or earlier: the class, Mod and star saved by the old version move onto the check items the first time an owner opens the sheet. Checks that aren't on the character yet get theirs when **Add missing skill checks** adds them.
+
+## Languages
+In the **Description** tab's language list, turn on the sheet's **edit mode** and click **Add standard languages**. It adds the ones the character doesn't have yet:
+
+| Language | Speak | Read |
+|---|---|---|
+| Trade Common | ✓ (ticked) | ✓ (ticked) |
+| Regional (rename it to the region, e.g. "Regional (Lukis)") | ✓ | ✓ |
+| Ancient Celestial | — | ✓ |
+| Arcana | ✓ | ✓ |
+| Magitech | ✓ | ✓ |
+| Sylvan | ✓ | — |
+| Daemonic | ✓ | — |
+| Barbaric | ✓ | ✓ |
+
+**Trade Common** comes spoken and read, because every character has it. The others start unticked; — marks what a language can't do (the sheet doesn't stop you ticking it yet).
+Languages the character already has are recognised by name in English, Russian and Japanese, including the names other books use, such as "Arcane", "Abyssal" or "Barbarian". Any name starting with "Regional" counts as Regional. They aren't added twice.
 
 ## Install
 In Foundry, open **Add-on Modules → Install Module**, paste one of these into **Manifest URL** and click **Install**:
@@ -80,7 +101,7 @@ In Foundry, open **Add-on Modules → Install Module**, paste one of these into 
   https://raw.githubusercontent.com/Minhi98/sw25-skill-checks/main/module.json
   ```
 
-Then enable **SW2.5 Skill Checks** in your world's **Manage Modules**.
+Then enable **SW25+ Additions** in your world's **Manage Modules**.
 Foundry only offers an **Update** when the `version` in the manifest is higher than the installed one. For the dev link, that means bumping `version` in `module.json` when you push a change you want to pick up.
 Each install stays on its own link: a dev install keeps updating from `main`, and a release install from the releases. To switch, uninstall and install again with the other link.
 

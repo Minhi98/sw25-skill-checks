@@ -165,6 +165,12 @@
     },
     "ViewItem": "View check",
     "ClassNotOwned": "{name} (not on this character: straight roll)",
-    "ClassOther": "{name} ({level})"
+    "ClassOther": "{name} ({level})",
+    "Lang": {
+      "Add": "Add standard languages",
+      "AddTip": "Add Trade Common, Regional, Ancient Celestial, Arcana, Magitech, Sylvan, Daemonic and Barbaric if missing (Trade Common spoken and read). Rename Regional to the region, e.g. Regional (Lukis).",
+      "Done": "Languages: added {count}.",
+      "None": "Languages: this character already has every standard language."
+    }
   }
 }

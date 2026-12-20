@@ -1,5 +1,6 @@
 /**
- * SW2.5 Skill Checks — one Check section for sw25-ru character sheets.
+ * SW25+ Additions — additions to sw25-ru character sheets. This file: one Check section.
+ * (The standard languages for the Description tab are in languages.mjs.)
  *
  * The card replaces the system's Check list. Every row is a real check item on the
  * character (see items.mjs), shown with the system's own row structure, so the system's
@@ -13,6 +14,7 @@
  */
 import { ABILITIES, CHECKS, PACKAGES } from "./checks-data.mjs";
 import { detectFromPackages } from "./packages.mjs";
+import "./languages.mjs"; // the Description tab's "Add standard languages"
 import {
   MODULE_ID, PLAIN, addMissingChecks, checkByKey, classesOf, keyOf, loadStarter, mapItems,
   fillPackages, fixEmptyClasses, followBattleClasses, migrateLegacy, norm, registerClassHooks, registerStraightRollHooks, sameClass,
