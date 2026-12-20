@@ -79,3 +79,35 @@ export const CHECKS = [
   { key: "performance", ability: "mnd", classes: "Bard" },
   { key: "willpower", ability: "mnd", classes: "Adventurer", adv: true, dup: "item" },
 ];
+
+/**
+ * Check packages, for the "By package" view. Each package uses one ability.
+ * checks      – the package's skills, in rulebook order
+ * specialized – its specialized checks; marked ◆. Ones not in `checks` are listed after them.
+ */
+export const PACKAGES = [
+  {
+    key: "technique",
+    ability: "dex",
+    checks: ["conceal", "firstAid", "disableDevice", "pickpocket", "disguise", "setTrap"],
+    specialized: ["disableDevice"],
+  },
+  {
+    key: "movement",
+    ability: "agi",
+    checks: ["tumble", "hide", "acrobatics", "climbAgi", "follow"],
+    specialized: ["hide", "acrobatics", "initiative"],
+  },
+  {
+    key: "observation",
+    ability: "int",
+    checks: ["track", "notice", "listen", "dangerSense", "search", "meteorology", "spotTraps"],
+    specialized: ["search", "listen"],
+  },
+  {
+    key: "knowledge",
+    ability: "int",
+    checks: ["insight", "cartography", "appraise", "pathology", "literature", "engineering", "herbology"],
+    specialized: ["appraise", "monsterKnowledge"],
+  },
+];

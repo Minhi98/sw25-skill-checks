@@ -133,6 +133,20 @@
     "Pin": "Show in the Battle tab",
     "Unpin": "Remove from the Battle tab",
     "FromCheck": "Check",
-    "FromSkillCheck": "Skill Check"
+    "FromSkillCheck": "Skill Check",
+    "View": {
+      "ability": "By ability",
+      "abilityTip": "Group the checks by the ability they use",
+      "package": "By package",
+      "packageTip": "Show the check packages: Technique, Movement, Observation and Knowledge"
+    },
+    "Package": {
+      "technique": "Technique",
+      "movement": "Movement",
+      "observation": "Observation",
+      "knowledge": "Knowledge"
+    },
+    "SpecializedLegend": "Specialized check",
+    "SpecializedTip": "Specialized check of the {package} package"
   }
 }

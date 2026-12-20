@@ -14,7 +14,7 @@
  * rolls 2d6 + total through the system's own `.rollable` handler, so the chat card,
  * criticals and fumbles look exactly like the system's other checks.
  */
-import { ABILITIES, CHECKS } from "./checks-data.mjs";
+import { ABILITIES, CHECKS, PACKAGES } from "./checks-data.mjs";
 
 const MODULE_ID = "sw25-skill-checks";
 const SCROLL_SELECTORS = [".n-body", ".sheet-body", ".tab.check", ".tab.battle", ".window-content"];
@@ -56,6 +56,13 @@ Hooks.once("init", () => {
     config: true,
     type: Boolean,
     default: true,
+    onChange: rerenderSheets,
+  });
+  game.settings.register(MODULE_ID, "view", {
+    scope: "client",
+    config: false,
+    type: String,
+    default: "ability", // "ability" | "package" – the toggle in the card header
     onChange: rerenderSheets,
   });
   game.settings.register(MODULE_ID, "placement", {
@@ -156,42 +163,73 @@ function fromHTML(markup) {
 /*  Check tab: the Skill Checks card            */
 /* -------------------------------------------- */
 
-function buildSection(actor, { editable }) {
-  const skills = [...(actor.itemTypes?.skill ?? actor.items.filter((i) => i.type === "skill"))]
-    .sort((a, b) => a.name.localeCompare(b.name));
-  const advLevel = num(actor.system.attributes?.advlevel?.value);
-  const checks = visibleChecks();
-
-  const groups = [];
-  for (const ab of ABILITIES) {
-    const abilityMod = num(actor.system.abilities?.[ab.key]?.mod);
-    const rows = [];
-    for (const check of checks.filter((c) => c.ability === ab.key)) {
-      const d = describe(actor, check);
-      rows.push(buildRow(d, skills, advLevel, editable));
-    }
-    if (!rows.length) continue;
-    groups.push(`
+function groupMarkup(title, abilityMod, rows) {
+  return `
       <div class="sw25sc-group">
         <h4 class="sw25sc-group-head">
           <span></span>
-          <span>${esc(loc(ab.label))} <em>${signed(abilityMod)}</em></span>
+          <span>${title} <em>${signed(abilityMod)}</em></span>
           <small>${esc(loc("SW25SC.Col.Class"))}</small>
           <small>${esc(loc("SW25SC.Col.Base"))}</small>
           <small>${esc(loc("SW25SC.Col.Mod"))}</small>
         </h4>
         <ol class="sw25sc-list">${rows.join("")}</ol>
-      </div>`);
+      </div>`;
+}
+
+function buildSection(actor, { editable }) {
+  const skills = [...(actor.itemTypes?.skill ?? actor.items.filter((i) => i.type === "skill"))]
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const advLevel = num(actor.system.attributes?.advlevel?.value);
+  const checks = visibleChecks();
+  const byKey = new Map(checks.map((c) => [c.key, c]));
+  const view = game.settings.get(MODULE_ID, "view") === "package" ? "package" : "ability";
+  const abilityMod = (key) => num(actor.system.abilities?.[key]?.mod);
+
+  const groups = [];
+  if (view === "package") {
+    // The package's skills in order, then its specialized checks that aren't one of them.
+    for (const pkg of PACKAGES) {
+      const keys = [...pkg.checks, ...pkg.specialized.filter((k) => !pkg.checks.includes(k))];
+      const pkgName = loc(`SW25SC.Package.${pkg.key}`);
+      const rows = keys
+        .filter((k) => byKey.has(k)) // duplicates of system checks are hidden when the setting is off
+        .map((k) => buildRow(describe(actor, byKey.get(k)), skills, advLevel, editable,
+          pkg.specialized.includes(k) ? pkgName : null));
+      if (!rows.length) continue;
+      const ability = loc(ABILITIES.find((a) => a.key === pkg.ability).label);
+      groups.push(groupMarkup(`${esc(pkgName)} <span class="sw25sc-group-sub">${esc(ability)}</span>`, abilityMod(pkg.ability), rows));
+    }
+  } else {
+    for (const ab of ABILITIES) {
+      const rows = checks
+        .filter((c) => c.ability === ab.key)
+        .map((c) => buildRow(describe(actor, c), skills, advLevel, editable));
+      if (!rows.length) continue;
+      groups.push(groupMarkup(esc(loc(ab.label)), abilityMod(ab.key), rows));
+    }
   }
 
+  const viewButton = (v, icon) => `
+          <a class="sw25sc-view${view === v ? " active" : ""}" data-view="${v}" data-tooltip="${esc(loc(`SW25SC.View.${v}Tip`))}">
+            <i class="fa-solid ${icon}"></i> ${esc(loc(`SW25SC.View.${v}`))}
+          </a>`;
+  const legend = view === "package"
+    ? `<p class="sw25sc-legend"><span class="sw25sc-spec">◆</span> ${esc(loc("SW25SC.SpecializedLegend"))}</p>`
+    : "";
+
   return `
-    <section class="n-card sw25sc-card">
+    <section class="n-card sw25sc-card sw25sc-view-${view}">
       <h3>${esc(loc("SW25SC.Title"))}</h3>
+      <div class="sw25sc-views">${viewButton("ability", "fa-table-list")}${viewButton("package", "fa-layer-group")}
+      </div>
       <div class="sw25sc-groups">${groups.join("")}</div>
+      ${legend}
     </section>`;
 }
 
-function buildRow(d, skills, advLevel, editable) {
+/** @param {string|null} specialized  package name when the check is one of its specialized checks */
+function buildRow(d, skills, advLevel, editable, specialized = null) {
   const { check, state, res } = d;
   const opts = [
     `<option value="none"${state.skill === "none" ? " selected" : ""}>${esc(loc("SW25SC.NoClass"))}</option>`,
@@ -203,6 +241,10 @@ function buildRow(d, skills, advLevel, editable) {
 
   const marks = (check.notes ?? []).length ? `<sup>*</sup>` : "";
   const dupMark = check.dup ? ` <i class="fa-solid fa-clone sw25sc-dup-mark"></i>` : "";
+  const specMark = specialized ? ` <span class="sw25sc-spec">◆</span>` : "";
+  const tipHtml = specialized
+    ? `${d.tipHtml}<br><em>${esc(game.i18n.format("SW25SC.SpecializedTip", { package: specialized }))}</em>`
+    : d.tipHtml;
 
   // Same look as the system's star on its check rows; ours toggles the flag, not item.system.bookmark.
   const starTip = esc(loc(state.star ? "SW25SC.Unpin" : "SW25SC.Pin"));
@@ -219,7 +261,7 @@ function buildRow(d, skills, advLevel, editable) {
   return `
     <li class="${classes.join(" ")}" data-sw25sc-key="${check.key}">
       ${star}
-      <span class="sw25sc-name rollable" ${d.rollAttrs} data-tooltip-html="${esc(d.tipHtml)}" data-tooltip="${esc(d.tipHtml)}" data-tooltip-direction="UP">${esc(d.name)}${marks}${dupMark}</span>
+      <span class="sw25sc-name rollable" ${d.rollAttrs} data-tooltip-html="${esc(tipHtml)}" data-tooltip="${esc(tipHtml)}" data-tooltip-direction="UP">${esc(d.name)}${marks}${specMark}${dupMark}</span>
       <select class="sw25sc-skill" ${editable ? "" : "disabled"}>${opts.join("")}</select>
       <span class="sw25sc-base rollable" ${d.rollAttrs} data-tooltip-text="${esc(d.formula)}" data-tooltip="${esc(d.formula)}">${d.total}</span>
       <input class="sw25sc-mod" type="number" step="1" value="${state.mod}" ${editable ? "" : "disabled"}/>
@@ -330,6 +372,16 @@ async function saveCheck(app, key, patch) {
 }
 
 function activateListeners(app, section) {
+  for (const btn of section.querySelectorAll(".sw25sc-view")) {
+    btn.addEventListener("click", async (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (btn.classList.contains("active")) return;
+      rememberScroll(app);
+      await game.settings.set(MODULE_ID, "view", btn.dataset.view); // re-renders the sheets
+    });
+  }
+
   for (const row of section.querySelectorAll(".sw25sc-row")) {
     const key = row.dataset.sw25scKey;
     const select = row.querySelector(".sw25sc-skill");
