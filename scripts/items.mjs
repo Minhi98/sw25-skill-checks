@@ -279,6 +279,34 @@ export async function fillPackages(actor) {
 }
 
 /* -------------------------------------------- */
+/*  Accuracy / Evasion follow the Battle tab    */
+/* -------------------------------------------- */
+
+/**
+ * The Battle tab's Attack Class and Evasion Class (actor.system.attackskill / dodgeskill)
+ * set the class of the Accuracy and Evasion checks. One way only, and only when that choice
+ * changes: a different class picked on the check itself stays until the Battle tab's choice
+ * changes again, and the Battle tab is never changed from here. No class there ("-") is a
+ * straight roll.
+ */
+export async function followBattleClasses(actor) {
+  if (!actor.isOwner) return;
+  const { byKey } = mapItems(actor);
+  const updates = [];
+  for (const check of CHECKS.filter((c) => c.follows)) {
+    const item = byKey.get(check.key);
+    if (!item) continue;
+    const raw = actor.system?.[check.follows];
+    const wanted = raw && raw !== "-" ? raw : PLAIN;
+    if (item.flags?.[MODULE_ID]?.followed === wanted) continue; // nothing new on the Battle tab
+    const update = { _id: item.id, [`flags.${MODULE_ID}.followed`]: wanted };
+    if (item.system.checkskill !== wanted) update["system.checkskill"] = wanted;
+    updates.push(update);
+  }
+  if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
+}
+
+/* -------------------------------------------- */
 /*  Initiative and Monster Knowledge defaults   */
 /* -------------------------------------------- */
 

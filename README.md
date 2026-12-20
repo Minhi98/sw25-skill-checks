@@ -18,7 +18,8 @@ Turn on the sheet's **edit mode** and click **Add missing skill checks** to add 
 - **Repeats:** checks the character already has are never added twice, so the button is safe to click again.
 - **+ New** adds a custom check. It goes under the ability set on it, or under **No ability**, and is shown in italics.
 
-**Accuracy, Evasion, Death and Spellcasting** are also rolled by the sheet its own way elsewhere, with weapon, armour and school bonuses. They're listed for completeness and marked with a ⧉ icon; the tooltip says where the sheet rolls them.
+**Accuracy and Evasion** take their class from the Battle tab's **Attack Class** and **Evasion Class** (Battle tab → Setting). They follow it one way, and only when it changes: a class you pick on the check itself stays until the Battle tab's choice changes again, and the Battle tab is never changed from here. With no class chosen there, they're a straight roll.
+**Death Check** uses Adventurer level. **Spellcasting** is listed for completeness; the Spells tab has the casting values for each school.
 
 ## Each row
 | Column | What it does |
@@ -46,14 +47,20 @@ The buttons at the top right of the card switch between two layouts. Each user's
   Riding and Weakness come from the Rider's packages in CR3.
 
 ## Sync button
-The **⟳** button (top right, in both views) reads the **Skill Packages** in the descriptions of the character's classes and sets each check it finds to the best class for it, the one with the highest Base.
+The **⟳** button (top right, in both views) sets each check's class:
+- **Adventurer checks** (Swim, Jump, Climb (Adventurer), Strength, Detect, Death, Fortitude, Willpower): Adventurer Level, whatever the class descriptions say.
+- **Accuracy and Evasion:** the Battle tab's Attack Class and Evasion Class, or a straight roll when none is chosen there.
+- **Spellcasting:** a straight roll. The Spells tab has the casting values for each school.
+- **Every other check:** the best class for it, the one with the highest Base, among the classes whose descriptions list it in their **Skill Packages**.
+
+How the Skill Packages are read:
 - These layouts are understood: "Technique: Conceal, Disable Device*, …" (Scout, Ranger), one check per line under "… Check Package" headings (CR3's Alchemist and Rider), and points with only checks on them, such as "• Initiative check" (Tactician) or "• Tumble, Riding". Reading stops at the next part of the description ("Special Resource:", "Note:", "Source:" and so on).
 - A `*` entry (natural environments only, e.g. Ranger's Notice) is only used when no other class has that check.
 - A package that needs something learned first, such as Rider Observation ("※Rider must learn stunt [Search Command]"), is skipped.
 - Checks no class lists keep whatever you set, and checks not on the character yet are skipped. Mods and stars aren't touched. It's a one-off: click it again after levelling up or adding a class.
 
 ## Data
-Everything is stored on the check items themselves: class (`system.checkskill`), Mod (`system.checkmod`), star (`system.bookmark`) and Check Package (`system.checkpackage`).
+Everything is stored on the check items themselves: class (`system.checkskill`), Mod (`system.checkmod`), star (`system.bookmark`) and Check Package (`system.checkpackage`). Accuracy and Evasion also remember the last Battle tab class they followed (`flags.sw25-skill-checks.followed`).
 The module tags the items it adds with `flags.sw25-skill-checks.key`. Other check items are recognised by name, in English, Russian and Japanese.
 **No class = Straight Roll.** Without the right class, a check's class level counts as 0 and the ability bonus can't be added, so it's just 2d6 (plus Mod and effects).
 "— (straight roll)" is stored as the class `—`, which names no class, so the system rolls it straight.

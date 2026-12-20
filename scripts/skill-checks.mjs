@@ -11,15 +11,15 @@
  * Class dropdown, tooltips, the Ranger tree button, the Skill Packages sync button and,
  * in edit mode, "Add missing skill checks".
  */
-import { ABILITIES, PACKAGES } from "./checks-data.mjs";
+import { ABILITIES, CHECKS, PACKAGES } from "./checks-data.mjs";
 import { detectFromPackages } from "./packages.mjs";
 import {
   MODULE_ID, PLAIN, addMissingChecks, checkByKey, classesOf, keyOf, loadStarter, mapItems,
-  fillPackages, fixEmptyClasses, migrateLegacy, norm, registerClassHooks, registerStraightRollHooks, sameClass,
+  fillPackages, fixEmptyClasses, followBattleClasses, migrateLegacy, norm, registerClassHooks, registerStraightRollHooks, sameClass,
 } from "./items.mjs";
 
 /** Bullet points of the sync button's tooltip, in order (lang keys SW25SC.Sync.Points.<key>). */
-const SYNC_POINTS = ["best", "general"];
+const SYNC_POINTS = ["best", "general", "adventurer", "battle"];
 const SCROLL_SELECTORS = [".n-body", ".sheet-body", ".tab.check", ".tab.battle", ".window-content"];
 
 /* -------------------------------------------- */
@@ -159,7 +159,6 @@ function tooltipFor(item, check) {
   const extra = [
     check.time ? `<i class="fa-solid fa-hourglass-half"></i> ${esc(loc(`SW25SC.Time.${check.time}`))}` : null,
     ...(check.notes ?? []).map((n) => `• ${esc(loc(`SW25SC.Note.${n}`))}`),
-    check.dup ? `<em>${esc(loc(`SW25SC.Dup.${check.dup}`))}</em>` : null,
   ].filter(Boolean);
   return `<strong>${esc(item.name)}</strong>`
     + `<p>${esc(loc(`SW25SC.Desc.${check.key}`))}</p>${ref}`
@@ -214,7 +213,6 @@ function buildRow(actor, item, check, { editable, isEdit, ranger }) {
   const tip = tooltipFor(item, check);
   const attrs = rollAttrs(item);
   const marks = (check?.notes ?? []).length ? `<sup>*</sup>` : "";
-  const dupMark = check?.dup ? ` <i class="fa-solid fa-clone sw25sc-dup-mark"></i>` : "";
 
   // The system's own star: the item's bookmark, shown in the Battle tab's Check card.
   const on = !!s.bookmark;
@@ -229,14 +227,13 @@ function buildRow(actor, item, check, { editable, isEdit, ranger }) {
 
   const classes = ["item", "sw25sc-row"];
   if (plain) classes.push("sw25sc-unassigned");
-  if (check?.dup) classes.push("sw25sc-dup");
   if (!check) classes.push("sw25sc-custom");
 
   return `
     <li class="${classes.join(" ")}" data-item-id="${item.id}"${check ? ` data-sw25sc-key="${check.key}"` : ""}>
       ${star}
       <span class="sw25sc-namecell">
-        <span ${withClass(attrs, "sw25sc-name")} data-tooltip-html="${esc(tip)}" data-tooltip="${esc(tip)}" data-tooltip-class="sw25sc-tooltip" data-tooltip-direction="UP">${esc(item.name)}${marks}${dupMark}</span>
+        <span ${withClass(attrs, "sw25sc-name")} data-tooltip-html="${esc(tip)}" data-tooltip="${esc(tip)}" data-tooltip-class="sw25sc-tooltip" data-tooltip-direction="UP">${esc(item.name)}${marks}</span>
         ${natureButton(actor, item, check, ranger)}
       </span>
       <select class="sw25sc-skill" ${editable ? "" : "disabled"}>${classOptions(actor, item)}</select>
@@ -385,29 +382,54 @@ function restoreScroll(app) {
 }
 
 /**
- * The sync button: set each check item's class to the best class whose description
- * lists it in its Skill Packages. Checks no class lists keep whatever they were set to.
+ * The sync button. Some checks are set by rule, the rest from the Skill Packages:
+ * - Adventurer checks (Swim, Jump, Climb (Adventurer), Strength, Detect, Death, Fortitude,
+ *   Willpower): Adventurer Level, whatever the class descriptions say;
+ * - Accuracy / Evasion: the Battle tab's Attack Class / Evasion Class (none = straight roll);
+ * - Spellcasting: a straight roll;
+ * - every other check: the best class whose description lists it in its Skill Packages.
+ *   Checks no class lists keep whatever they were set to.
  */
 async function syncFromPackages(app) {
   const actor = app.actor;
   const { classes, picks } = detectFromPackages(actor);
-  if (!classes.length) return ui.notifications.warn(loc("SW25SC.Sync.NoPackages"));
-  if (!picks.size) return ui.notifications.warn(loc("SW25SC.Sync.NoChecks"));
   const { byKey } = mapItems(actor);
+
+  const plan = new Map(); // check key → class text
+  for (const check of CHECKS) {
+    if (check.adv) plan.set(check.key, "adv");
+    else if (check.follows) {
+      const raw = actor.system?.[check.follows];
+      plan.set(check.key, raw && raw !== "-" ? raw : PLAIN);
+    } else if (check.plainOnSync) plan.set(check.key, PLAIN);
+  }
+  for (const [key, { item: cls }] of picks) if (!plan.has(key)) plan.set(key, cls.name);
+
   const updates = [];
-  let notOnSheet = 0;
-  for (const [key, { item: cls }] of picks) {
-    const check = byKey.get(key);
-    if (!check) { notOnSheet++; continue; }
-    if (check.system.checkskill !== cls.name) updates.push({ _id: check.id, "system.checkskill": cls.name });
+  let set = 0;
+  let fromPackages = 0;
+  for (const [key, value] of plan) {
+    const item = byKey.get(key);
+    if (!item) continue; // not on this character yet
+    set++;
+    if (picks.has(key) && !checkByKey(key).adv && !checkByKey(key).follows && !checkByKey(key).plainOnSync) fromPackages++;
+    const update = { _id: item.id };
+    if (item.system.checkskill !== value) update["system.checkskill"] = value;
+    if (checkByKey(key).follows) update[`flags.${MODULE_ID}.followed`] = value; // in step with the Battle tab again
+    if (Object.keys(update).length > 1) updates.push(update);
   }
   rememberScroll(app);
   if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
-  ui.notifications.info(game.i18n.format(notOnSheet ? "SW25SC.Sync.DoneMissing" : "SW25SC.Sync.Done", {
-    count: picks.size - notOnSheet,
-    missing: notOnSheet,
+
+  const missing = [...plan.keys()].filter((k) => !byKey.has(k)).length;
+  const note = classes.length
+    ? (fromPackages ? "" : ` ${loc("SW25SC.Sync.NoChecks")}`)
+    : ` ${loc("SW25SC.Sync.NoPackages")}`;
+  ui.notifications.info(game.i18n.format(fromPackages ? "SW25SC.Sync.Done" : "SW25SC.Sync.DoneRules", {
+    count: set,
+    packages: fromPackages,
     classes: classes.map((c) => `${c.name} ${num(c.system.skilllevel)}`).join(", "),
-  }));
+  }) + note + (missing ? ` ${game.i18n.format("SW25SC.Sync.Missing", { missing })}` : ""));
 }
 
 function activateListeners(app, section) {
@@ -473,6 +495,7 @@ Hooks.on("renderActorSheet", (app, html) => {
     migrateLegacy(actor).catch((err) => console.error(`${MODULE_ID} | migration`, err));
     fixEmptyClasses(actor).catch((err) => console.error(`${MODULE_ID} | empty classes`, err));
     fillPackages(actor).catch((err) => console.error(`${MODULE_ID} | check packages`, err));
+    followBattleClasses(actor).catch((err) => console.error(`${MODULE_ID} | Battle tab classes`, err));
   }
 
   try {

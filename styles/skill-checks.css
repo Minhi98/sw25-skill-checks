@@ -66,7 +66,6 @@
 .sw25sc-row .sw25sc-star { width: 22px; height: 22px; font-size: 12.5px; color: var(--sc-line); }
 .sw25sc-row a.sw25sc-star { cursor: pointer; }
 .sw25sc-row .sw25sc-star.on { color: #c8960c; }
-.sw25sc-dup-mark { font-size: 10px; color: var(--sc-soft); margin-left: 3px; }
 
 /* Battle tab rows: the system's .n-chk-row styles, with an icon in place of the item picture */
 .sw25sc-chk-icon {

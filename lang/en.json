@@ -15,7 +15,9 @@
       "disguise": "−4 when disguising someone else",
       "tn10": "Target Number 10 (before modifiers)",
       "rider": "Rider cannot identify the weak point",
-      "armor": "Penalty depends on the armor worn"
+      "armor": "Penalty depends on the armor worn",
+      "followsAttack": "Class follows the Battle tab's Attack Class when that changes",
+      "followsEvasion": "Class follows the Battle tab's Evasion Class when that changes"
     },
     "Check": {
       "conceal": "Conceal",
@@ -107,11 +109,6 @@
       "monsterKnowledge": "Identify the monsters you meet.",
       "willpower": "Endure magic and other effects on the spirit."
     },
-    "Dup": {
-      "battle": "The system also rolls this on the Battle tab.",
-      "button": "The system also rolls this with its death check button.",
-      "magic": "The system also rolls this from the casting values."
-    },
     "Pin": "Show in the Battle tab",
     "Unpin": "Remove from the Battle tab",
     "View": {
@@ -138,12 +135,15 @@
       "Title": "Parse class skill packages",
       "Points": {
         "best": "Sets each check to the best class whose description lists it",
-        "general": "Prioritizes general over specific (e.g. Scout > Ranger)"
+        "general": "Prioritizes general over specific (e.g. Scout > Ranger)",
+        "adventurer": "Adventurer checks (Jump, Climb, Swim…) are set to Adventurer Level",
+        "battle": "Accuracy and Evasion take the Battle tab's classes; Spellcasting becomes a straight roll"
       },
-      "Done": "Skill Checks: set {count} checks from the Skill Packages of {classes}.",
-      "NoPackages": "Skill Checks: none of this character's classes has a Skill Packages section in its description.",
-      "NoChecks": "Skill Checks: the Skill Packages found didn't name any check in the list.",
-      "DoneMissing": "Skill Checks: set {count} checks from the Skill Packages of {classes}. {missing} more aren't on this character yet: add them with \"Add missing skill checks\" in edit mode."
+      "Done": "Skill Checks: set {count} checks ({packages} from the Skill Packages of {classes}).",
+      "NoPackages": "None of this character's classes has a Skill Packages section in its description.",
+      "NoChecks": "The Skill Packages found didn't name any other check.",
+      "Missing": "{missing} more aren't on this character yet: add them with \"Add missing skill checks\" in edit mode.",
+      "DoneRules": "Skill Checks: set {count} checks (Adventurer Level, Battle tab classes, Spellcasting)."
     },
     "Ranger": {
       "RollLabel": "{name} ({ranger}, natural environment)",

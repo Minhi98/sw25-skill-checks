@@ -10,9 +10,10 @@
  * adv      – true when the check always uses Adventurer level (pre-selected for new characters)
  * ref      – where the full rules are ("CR1 p102"), shown in the tooltip
  * time     – time required, a SW25SC.Time key: instant | round | minute | tenMinutes | hour | minuteOrRound
- * dup      – the sheet also rolls this check its own way elsewhere (with weapon, armour or school
- *            bonuses); marked ⧉, and the tooltip says where:
- *              battle – the Battle tab;  button – the death check button;  magic – the casting values
+ * follows  – the actor field whose class this check takes when it changes (the Battle tab's
+ *            Attack Class / Evasion Class): attackskill | dodgeskill
+ * plainOnSync – the sync button sets it back to a straight roll (Spellcasting: the Spells tab
+ *            has the real casting values, per school)
  */
 export const ABILITIES = [
   { key: "dex", label: "SW25.Ability.Dex.long" },
@@ -30,13 +31,13 @@ export const CHECKS = [
   { key: "disableDevice", ability: "dex", classes: "Scout, Ranger", notes: ["natural", "tools"], ref: "CR1 p102", time: "minute" },
   { key: "pickpocket", ability: "dex", classes: "Scout", ref: "CR1 p102", time: "round" },
   { key: "disguise", ability: "dex", classes: "Scout", notes: ["disguise"], ref: "CR1 p102", time: "tenMinutes" },
-  { key: "accuracy", ability: "dex", classes: "Warrior-type class", dup: "battle", ref: "CR1 p102", time: "instant" },
+  { key: "accuracy", ability: "dex", classes: "Warrior-type class", follows: "attackskill", notes: ["followsAttack"], ref: "CR1 p102", time: "instant" },
   { key: "setTrap", ability: "dex", classes: "Scout, Ranger", notes: ["natural", "tools"], ref: "CR1 p102", time: "tenMinutes" },
 
   // Agility
   { key: "tumble", ability: "agi", classes: "Scout, Ranger", notes: ["metal"], ref: "CR1 p104", time: "instant" },
   { key: "hide", ability: "agi", classes: "Scout, Ranger", notes: ["metal"], ref: "CR1 p104", time: "minute" },
-  { key: "evasion", ability: "agi", classes: "Fighter, Grappler, Fencer, Battle Dancer", dup: "battle", ref: "CR1 p104", time: "instant" },
+  { key: "evasion", ability: "agi", classes: "Fighter, Grappler, Fencer, Battle Dancer", follows: "dodgeskill", notes: ["followsEvasion"], ref: "CR1 p104", time: "instant" },
   { key: "acrobatics", ability: "agi", classes: "Scout, Ranger", notes: ["metal"], ref: "CR1 p104", time: "minute" },
   { key: "riding", ability: "agi", classes: "Rider", ref: "CR3 p82", time: "minute" },
   { key: "swim", ability: "agi", classes: "Adventurer", adv: true, ref: "CR2 p40", time: "minuteOrRound" },
@@ -50,7 +51,7 @@ export const CHECKS = [
   { key: "strength", ability: "str", classes: "Adventurer", adv: true, ref: "CR1 p111", time: "round" },
 
   // Vitality
-  { key: "death", ability: "vit", classes: "Adventurer", adv: true, dup: "button", ref: "CR1 p110", time: "instant" },
+  { key: "death", ability: "vit", classes: "Adventurer", adv: true, ref: "CR1 p110", time: "instant" },
   { key: "fortitude", ability: "vit", classes: "Adventurer", adv: true, ref: "CR1 p110", time: "instant" },
 
   // Intelligence
@@ -70,7 +71,7 @@ export const CHECKS = [
   { key: "literature", ability: "int", classes: "Sage, Alchemist", ref: "CR1 p106", time: "tenMinutes" },
   { key: "engineering", ability: "int", classes: "Sage", ref: "CR1 p106", time: "tenMinutes" },
   { key: "appraise", ability: "int", classes: "Scout, Sage", ref: "CR1 p106", time: "tenMinutes" },
-  { key: "spellcasting", ability: "int", classes: "Wizard-type class", notes: ["armor"], dup: "magic", ref: "CR1 p106", time: "instant" },
+  { key: "spellcasting", ability: "int", classes: "Wizard-type class", plainOnSync: true, notes: ["armor"], ref: "CR1 p106", time: "instant" },
   { key: "monsterKnowledge", ability: "int", classes: "Sage, Rider", notes: ["rider"], ref: "CR1 p106", time: "instant" },
   { key: "herbology", ability: "int", classes: "Sage, Rider, Alchemist", ref: "CR1 p106", time: "minute" },
   { key: "spotTraps", ability: "int", classes: "Scout, Ranger", notes: ["natural"], ref: "CR1 p106", time: "instant" },
