@@ -2,7 +2,7 @@
   "id": "sw25-skill-checks",
   "title": "SW2.5 Skill Checks",
   "description": "One Check section for sw25-ru character sheets: the 43 core rulebook skill checks as real check items, grouped by ability or check package, with class picking, Ranger natural-environment rolls and Skill Packages sync.",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "authors": [
     {
       "name": "Minhi98",
@@ -33,8 +33,8 @@
     }
   ],
   "url": "https://github.com/Minhi98/sw25-skill-checks",
-  "manifest": "https://github.com/Minhi98/sw25-skill-checks/releases/latest/download/module.json",
-  "download": "https://github.com/Minhi98/sw25-skill-checks/releases/download/v0.9.0/module.zip",
+  "manifest": "https://raw.githubusercontent.com/Minhi98/sw25-skill-checks/main/module.json",
+  "download": "https://github.com/Minhi98/sw25-skill-checks/archive/main.zip",
   "bugs": "https://github.com/Minhi98/sw25-skill-checks/issues",
   "readme": "README.md"
 }

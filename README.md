@@ -61,19 +61,26 @@ The module tags the items it adds with `flags.sw25-skill-checks.key`. Other chec
 Upgrading from v0.8 or earlier: the class, Mod and star saved by the old version move onto the check items the first time an owner opens the sheet. Checks that aren't on the character yet get theirs when **Add missing skill checks** adds them.
 
 ## Install
-In Foundry, open **Add-on Modules → Install Module**, paste this into **Manifest URL** and click **Install**:
+In Foundry, open **Add-on Modules → Install Module**, paste one of these into **Manifest URL** and click **Install**:
 
-```
-https://github.com/Minhi98/sw25-skill-checks/releases/latest/download/module.json
-```
+- **Release** (stable, only what's been published as a release):
+  ```
+  https://github.com/Minhi98/sw25-skill-checks/releases/latest/download/module.json
+  ```
+- **Dev** (straight from `main`, whatever was last pushed):
+  ```
+  https://raw.githubusercontent.com/Minhi98/sw25-skill-checks/main/module.json
+  ```
 
-Then enable **SW2.5 Skill Checks** in your world's **Manage Modules**. Foundry shows an **Update** button whenever there is a newer release.
+Then enable **SW2.5 Skill Checks** in your world's **Manage Modules**.
+Foundry only offers an **Update** when the `version` in the manifest is higher than the installed one. For the dev link, that means bumping `version` in `module.json` when you push a change you want to pick up.
+Each install stays on its own link: a dev install keeps updating from `main`, and a release install from the releases. To switch, uninstall and install again with the other link.
 
 ## Releasing a new version
 1. Commit your changes and push them to `main`.
 2. On GitHub, go to **Releases → Draft a new release**. Create a new tag such as `v0.3.2` and click **Publish release**.
 3. The **Release** workflow (`.github/workflows/release.yml`) does the rest:
-   - sets `version` in `module.json` to the tag (without the `v`), and points `download` at this release;
+   - sets `version` in `module.json` to the tag (without the `v`), and points `manifest` and `download` at the releases (the `module.json` on `main` points at `main` itself: that's the dev link);
    - zips the module and attaches `module.json` and `module.zip` to the release.
 
    You don't need to edit the version in `module.json` by hand. The **Actions** tab shows the workflow's progress.
