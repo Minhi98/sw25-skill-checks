@@ -168,9 +168,15 @@
     "ClassOther": "{name} ({level})",
     "Lang": {
       "Add": "Add standard languages",
-      "AddTip": "Add Trade Common, Regional, Ancient Celestial, Arcana, Magitech, Sylvan, Daemonic and Barbaric if missing (Trade Common spoken and read). Rename Regional to the region, e.g. Regional (Lukis).",
+      "AddTip": "Add Trade Common, Regional, Ancient Celestial, Arcana, Magitech, Sylvan, Daemonic and Barbaric if missing (Trade Common spoken and read). Rename Regional (region) to the region, e.g. Regional (Lukis).",
       "Done": "Languages: added {count}.",
-      "None": "Languages: this character already has every standard language."
+      "None": "Languages: this character already has every standard language.",
+      "CantSpeak": "Can't be spoken (unlock it in edit mode to allow)",
+      "CantRead": "Can't be read (unlock it in edit mode to allow)",
+      "AllowSpeak": "Blocked: this language can't be spoken. Click to allow it anyway",
+      "AllowRead": "Blocked: this language can't be read. Click to allow it anyway",
+      "BlockSpeak": "Click to mark this language as one that can't be spoken",
+      "BlockRead": "Click to mark this language as one that can't be read"
     }
   }
 }

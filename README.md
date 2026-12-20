@@ -78,16 +78,24 @@ In the **Description** tab's language list, turn on the sheet's **edit mode** an
 | Language | Speak | Read |
 |---|---|---|
 | Trade Common | ✓ (ticked) | ✓ (ticked) |
-| Regional (rename it to the region, e.g. "Regional (Lukis)") | ✓ | ✓ |
-| Ancient Celestial | — | ✓ |
+| Regional (region) (rename it to the region, e.g. "Regional (Lukis)") | ✓ | ✓ |
+| Ancient Celestial | 🔒 | ✓ |
 | Arcana | ✓ | ✓ |
 | Magitech | ✓ | ✓ |
-| Sylvan | ✓ | — |
-| Daemonic | ✓ | — |
+| Sylvan | ✓ | 🔒 |
+| Daemonic | ✓ | 🔒 |
 | Barbaric | ✓ | ✓ |
 
-**Trade Common** comes spoken and read, because every character has it. The others start unticked; — marks what a language can't do (the sheet doesn't stop you ticking it yet).
+**Trade Common** comes spoken and read, because every character has it. The others start unticked.
 Languages the character already has are recognised by name in English, Russian and Japanese, including the names other books use, such as "Arcane", "Abyssal" or "Barbarian". Any name starting with "Regional" counts as Regional. They aren't added twice.
+
+### Blocked boxes
+A **🔒** box is blocked: greyed out and can't be ticked, from the sheet, the item sheet or a dragged-in item. Ancient Celestial's Speak, and Sylvan's and Daemonic's Read, start blocked.
+In edit mode every Speak / Read box has a small lock:
+- **Closed lock:** click it to allow that box after all (an override, e.g. for a house rule).
+- **Open lock:** click it to block that box. This is how a **custom language** gets "can't be spoken" or "can't be read". Blocking a ticked box unticks it.
+
+The choice is saved on the language item (`flags.sw25-skill-checks.lang`). A box that was already ticked before the module blocked it is kept, and its lock opens, so nothing anyone ticked is cleared.
 
 ## Install
 In Foundry, open **Add-on Modules → Install Module**, paste one of these into **Manifest URL** and click **Install**:

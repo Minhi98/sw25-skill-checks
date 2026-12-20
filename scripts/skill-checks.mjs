@@ -14,7 +14,7 @@
  */
 import { ABILITIES, CHECKS, PACKAGES } from "./checks-data.mjs";
 import { detectFromPackages } from "./packages.mjs";
-import "./languages.mjs"; // the Description tab's "Add standard languages"
+import { registerLanguageHooks } from "./languages.mjs"; // the Description tab's languages
 import {
   MODULE_ID, PLAIN, addMissingChecks, checkByKey, classesOf, keyOf, loadStarter, mapItems,
   fillPackages, fixEmptyClasses, followBattleClasses, migrateLegacy, norm, registerClassHooks, registerStraightRollHooks, sameClass,
@@ -63,6 +63,7 @@ Hooks.once("init", () => {
   });
   registerClassHooks();
   registerStraightRollHooks();
+  registerLanguageHooks();
 });
 
 // The system's starter data has the check names in every language; read it once, then redraw.
