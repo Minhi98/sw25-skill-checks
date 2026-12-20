@@ -18,6 +18,8 @@ import { ABILITIES, CHECKS, PACKAGES } from "./checks-data.mjs";
 import { detectFromPackages } from "./packages.mjs";
 
 const MODULE_ID = "sw25-skill-checks";
+/** Bullet points of the sync button's tooltip, in order (lang keys SW25SC.Sync.Points.<key>). */
+const SYNC_POINTS = ["best", "general"];
 const SCROLL_SELECTORS = [".n-body", ".sheet-body", ".tab.check", ".tab.battle", ".window-content"];
 
 /* -------------------------------------------- */
@@ -223,8 +225,11 @@ function buildSection(actor, { editable }) {
           </a>`;
 
   // By package view: set the classes from the Skill Packages in the class descriptions.
+  // Tooltip: a title, then one bullet per SW25SC.Sync.Points.<key>.
+  const syncTip = `<strong>${esc(loc("SW25SC.Sync.Title"))}</strong>`
+    + SYNC_POINTS.map((k) => `<br>• ${esc(loc(`SW25SC.Sync.Points.${k}`))}`).join("");
   const sync = view === "package" && editable
-    ? `<a class="sw25sc-sync" data-tooltip="${esc(loc("SW25SC.Sync.Tip"))}"><i class="fa-solid fa-arrows-rotate"></i></a>`
+    ? `<a class="sw25sc-sync" data-tooltip-html="${esc(syncTip)}" data-tooltip="${esc(syncTip)}" data-tooltip-class="sw25sc-tooltip"><i class="fa-solid fa-arrows-rotate"></i></a>`
     : "";
 
   return `

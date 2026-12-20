@@ -154,7 +154,11 @@
       "minuteOrRound": "1 minute (6 rounds) or 10 seconds (1 round)"
     },
     "Sync": {
-      "Tip": "Parse class skill packages: set each check to the best class whose description lists it",
+      "Title": "Parse class skill packages",
+      "Points": {
+        "best": "Sets each check to the best class whose description lists it",
+        "general": "Prioritizes general over specific (e.g. Scout > Ranger)"
+      },
       "Done": "Skill Checks: set {count} checks from the Skill Packages of {classes}.",
       "NoPackages": "Skill Checks: none of this character's classes has a Skill Packages section in its description.",
       "NoChecks": "Skill Checks: the Skill Packages found didn't name any check in the list."
