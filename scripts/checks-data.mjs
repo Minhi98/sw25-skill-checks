@@ -10,8 +10,8 @@
  * adv      – true when the check always uses Adventurer level (pre-selected for new characters)
  * ref      – where the full rules are ("CR1 p102"), shown in the tooltip
  * time     – time required, a SW25SC.Time key: instant | round | minute | tenMinutes | hour | minuteOrRound
- * dup      – the sheet already rolls this check its own way (with weapon, armour or school bonuses);
- *            its check item is added and shown only while "Add Duplicate Skills" is on (the default):
+ * dup      – the sheet also rolls this check its own way elsewhere (with weapon, armour or school
+ *            bonuses); marked ⧉, and the tooltip says where:
  *              battle – the Battle tab;  button – the death check button;  magic – the casting values
  */
 export const ABILITIES = [

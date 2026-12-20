@@ -12,6 +12,10 @@
  *   Weakness check (see p. 85)
  *   Cartography check (see CR I, p. 107)
  *
+ *   Skill Packages:
+ *     • Initiative check                       (a point with no package name: Tactician)
+ *     • Tumble, Riding / Tumble and Riding      (several checks with no package name)
+ *
  * A trailing "*" marks a check the class only gets in natural environments.
  * A package whose heading says it needs something first ("※Rider must learn stunt
  * [Search Command]") is skipped, since the sheet can't tell whether that's been learned.
@@ -78,9 +82,9 @@ export function parsePackages(html) {
   const start = text.search(/skill\s+packages?|check\s+packages?/i);
   if (start < 0) return null;
 
-  // Stop at the footnote or the next section, whichever comes first.
+  // Stop at the footnote or the next section of the description, whichever comes first.
   const rest = text.slice(start);
-  const end = rest.search(/\n\s*(?:\*|source\s*:|note\s*:|weapon restrictions|armou?r restrictions)/i);
+  const end = rest.search(/\n\s*(?:\*|source\s*:|notes?\s*:|special resources?\s*:|class features?\s*:|other requirements?\s*:|(?:weapon|armou?r|shield) restrictions)/i);
   const body = end >= 0 ? rest.slice(0, end) : rest;
 
   const map = getLookup();
@@ -91,6 +95,7 @@ export function parsePackages(html) {
     line = line.replace(/\([^)]*\)/g, " ").replace(/^[\s•·\-–—]+/, "").trim();
     if (!line) continue;
 
+    // "Package: A, B" – or a point with only checks on it ("Initiative check", "Tumble, Riding")
     let list = line;
     const labelled = line.match(/^([^:,]{1,60}):\s*(.*)$/);
     if (labelled) {
@@ -104,7 +109,7 @@ export function parsePackages(html) {
     }
     if (skipping || !list) continue;
 
-    for (let token of list.split(/[,;、，]/)) {
+    for (let token of list.split(/\s*[,;、，]\s*|\s+(?:and|or|и|или)\s+|\s*または\s*/i)) {
       token = token.trim().replace(/\.$/, "");
       if (!token) continue;
       const natural = /[*＊]/.test(token);

@@ -52,15 +52,6 @@ function loadStyles() {
 
 Hooks.once("init", () => {
   loadStyles();
-  game.settings.register(MODULE_ID, "showDuplicates", {
-    name: "SW25SC.Settings.ShowDuplicates.Name",
-    hint: "SW25SC.Settings.ShowDuplicates.Hint",
-    scope: "client",
-    config: true,
-    type: Boolean,
-    default: true,
-    onChange: rerenderSheets,
-  });
   game.settings.register(MODULE_ID, "view", {
     scope: "client",
     config: false,
@@ -85,7 +76,6 @@ Hooks.once("ready", async () => {
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const loc = (k) => game.i18n.localize(k);
 const num = (v) => Number(v) || 0;
-const showDuplicates = () => game.settings.get(MODULE_ID, "showDuplicates");
 
 /** The Ranger class's name in the languages the system's worlds use (when game.sw25.names isn't there). */
 const RANGER_NAMES = new Set(["ranger", "рейнджер", "レンジャー"]);
@@ -291,11 +281,9 @@ function buildSection(actor, { editable }) {
   const abilityMod = (key) => num(actor.system.abilities?.[key]?.mod);
   const byName = (a, b) => a.item.name.localeCompare(b.item.name, game.i18n.lang);
 
-  // Every check item: the 43 known checks (Accuracy, Evasion, Death and Spellcasting only
-  // with "Add Duplicate Skills" on) and the custom ones.
+  // Every check item: the 43 known checks and the custom ones.
   const { byKey, customs } = mapItems(actor);
-  const known = [...byKey].map(([key, item]) => ({ item, check: checkByKey(key) }))
-    .filter((r) => showDuplicates() || !r.check.dup);
+  const known = [...byKey].map(([key, item]) => ({ item, check: checkByKey(key) }));
   const all = [...known, ...customs.map((item) => ({ item, check: null }))];
 
   const groups = [];
@@ -449,7 +437,7 @@ function activateListeners(app, section) {
 
   section.querySelector(".sw25sc-add-missing")?.addEventListener("click", busy(async () => {
     rememberScroll(app);
-    const added = await addMissingChecks(actor, showDuplicates());
+    const added = await addMissingChecks(actor);
     ui.notifications.info(added
       ? game.i18n.format("SW25SC.AddMissing.Done", { count: added })
       : loc("SW25SC.AddMissing.None"));

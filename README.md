@@ -18,7 +18,7 @@ Turn on the sheet's **edit mode** and click **Add missing skill checks** to add 
 - **Repeats:** checks the character already has are never added twice, so the button is safe to click again.
 - **+ New** adds a custom check. It goes under the ability set on it, or under **No ability**, and is shown in italics.
 
-**Accuracy, Evasion, Death and Spellcasting** are rolled by the sheet its own way elsewhere, with weapon, armour and school bonuses. Their check items are added and listed only while **Add Duplicate Skills** is on (the default). They're marked with a ⧉ icon.
+**Accuracy, Evasion, Death and Spellcasting** are also rolled by the sheet its own way elsewhere, with weapon, armour and school bonuses. They're listed for completeness and marked with a ⧉ icon; the tooltip says where the sheet rolls them.
 
 ## Each row
 | Column | What it does |
@@ -26,7 +26,7 @@ Turn on the sheet's **edit mode** and click **Add missing skill checks** to add 
 | **☆** | The item's own star. Starred checks show in the Battle tab's **Check** card. |
 | **Check** | Click to roll. Hover for a one-line description, where the rules are (e.g. CR1 p102), the time required and any rule notes. A small `*` means the check has notes. |
 | **🌲** | On checks a Ranger can do in natural environments only (Cartography, Disable Device, Listen, Notice, Search, Set Trap, Spot Traps), when the character has the Ranger class. Rolls the check with Ranger's level instead of the class in the dropdown, keeping everything else: Mod, effects and gear. Also added to those checks in the Battle tab. |
-| **Class** | **— (straight roll)**, **Adventurer Level**, or one of the character's classes. New checks start on Adventurer Level for Swim, Jump, Climb (Adventurer), Strength, Detect, Death, Fortitude and Willpower, and on a straight roll for the rest. A class the character doesn't have (e.g. "Sage" on a new character's Monster Knowledge) stays selectable, and rolls straight too. So does a class text the system reads but no dropdown offers, such as "Scout or Ranger" on an item dragged in from the starter compendium; it shows the level it takes, the highest of those classes. |
+| **Class** | **— (straight roll)**, **Adventurer Level**, or one of the character's classes. New checks start on Adventurer Level for Swim, Jump, Climb (Adventurer), Strength, Detect, Death, Fortitude and Willpower, and on a straight roll for the rest. That includes Initiative and Monster Knowledge, which the system would give Scout and "Sage or Rider". Other classes have them too (a Tactician's Initiative, for one), so the sync button picks their class. A class the character doesn't have (e.g. "Sage" on a new character's Monster Knowledge) stays selectable, and rolls straight too. So does a class text the system reads but no dropdown offers, such as "Scout or Ranger" on an item dragged in from the starter compendium; it shows the level it takes, the highest of those classes. |
 | **Base** | The item's value, as the system works it out, with every effect included. Click to roll. |
 | **Mod** | The item's Mod, the same field as the Fortitude and Willpower boxes in the header. |
 | **✎ / 🗑** | Open the check item. Delete it (edit mode only). |
@@ -46,13 +46,10 @@ The buttons at the top right of the card switch between two layouts. Each user's
   Riding and Weakness come from the Rider's packages in CR3.
 
   The **⟳** button (By package view only) reads the **Skill Packages** in the descriptions of the character's classes and sets each check it finds to the best class for it, the one with the highest Base.
-  - Both layouts are understood: "Technique: Conceal, Disable Device*, …" (Scout, Ranger) and one check per line under "… Check Package" headings (CR3's Alchemist and Rider).
+  - These layouts are understood: "Technique: Conceal, Disable Device*, …" (Scout, Ranger), one check per line under "… Check Package" headings (CR3's Alchemist and Rider), and points with only checks on them, such as "• Initiative check" (Tactician) or "• Tumble, Riding". Reading stops at the next part of the description ("Special Resource:", "Note:", "Source:" and so on).
   - A `*` entry (natural environments only, e.g. Ranger's Notice) is only used when no other class has that check.
   - A package that needs something learned first, such as Rider Observation ("※Rider must learn stunt [Search Command]"), is skipped.
   - Checks no class lists keep whatever you set, and checks not on the character yet are skipped. Mods and stars aren't touched. It's a one-off: click it again after levelling up or adding a class.
-
-## Settings (per user)
-- **Add Duplicate Skills** (on by default): also list Accuracy, Evasion, Death and Spellcasting, and let "Add missing skill checks" add them.
 
 ## Data
 Everything is stored on the check items themselves: class (`system.checkskill`), Mod (`system.checkmod`), star (`system.bookmark`) and Check Package (`system.checkpackage`).

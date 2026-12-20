@@ -8,12 +8,6 @@
       "Base": "Base",
       "Mod": "Mod"
     },
-    "Settings": {
-      "ShowDuplicates": {
-        "Name": "Add Duplicate Skills",
-        "Hint": "Also list Accuracy, Evasion, Death and Spellcasting, which the sheet rolls its own way elsewhere (with weapon, armour and school bonuses). They are marked with a ⧉ icon. \"Add missing skill checks\" adds their check items only while this is on."
-      }
-    },
     "Note": {
       "natural": "Ranger: natural environments only",
       "tools": "−4 without Scout's Tools",

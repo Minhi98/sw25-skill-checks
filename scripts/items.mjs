@@ -182,13 +182,12 @@ async function itemDataFor(check, compendium) {
 
 /**
  * Add the checks the character doesn't have yet.
- * @param {boolean} withDuplicates  also Accuracy, Evasion, Death and Spellcasting
  * @returns {Promise<number>} how many were added
  */
-export async function addMissingChecks(actor, withDuplicates) {
+export async function addMissingChecks(actor) {
   await loadStarter();
   const { byKey } = mapItems(actor);
-  const missing = CHECKS.filter((c) => !byKey.has(c.key) && (withDuplicates || !c.dup));
+  const missing = CHECKS.filter((c) => !byKey.has(c.key));
   if (!missing.length) return 0;
   const compendium = await compendiumSources();
   const docs = [];
@@ -253,21 +252,52 @@ export async function migrateLegacy(actor) {
 /* -------------------------------------------- */
 
 /**
- * Known checks without a Check Package get theirs, once per item (marked with a flag, so a
- * package you later clear or change on the item sheet stays the way you set it).
+ * Once per item (marked with flags, so later changes on the item sheet stay as you set them):
+ * known checks without a Check Package get theirs, and the system's default Initiative /
+ * Monster Knowledge class becomes a straight roll.
  */
 export async function fillPackages(actor) {
   if (!actor.isOwner) return;
   const { byKey } = mapItems(actor);
   const updates = [];
   for (const [key, item] of byKey) {
-    if (item.flags?.[MODULE_ID]?.packageSet) continue;
-    const update = { _id: item.id, [`flags.${MODULE_ID}.packageSet`]: true };
-    const pkg = packageFor(key);
-    if (pkg && !item.system.checkpackage) update["system.checkpackage"] = pkg;
-    updates.push(update);
+    const flags = item.flags?.[MODULE_ID] ?? {};
+    const update = { _id: item.id };
+    if (!flags.packageSet) {
+      update[`flags.${MODULE_ID}.packageSet`] = true;
+      const pkg = packageFor(key);
+      if (pkg && !item.system.checkpackage) update["system.checkpackage"] = pkg;
+    }
+    // the system's default Initiative / Monster Knowledge class: a straight roll instead (once)
+    if (SYSTEM_DEFAULTS[key] && !flags.defaultReset) {
+      update[`flags.${MODULE_ID}.defaultReset`] = true;
+      if (isSystemDefault(key, item.system.checkskill)) update["system.checkskill"] = PLAIN;
+    }
+    if (Object.keys(update).length > 1) updates.push(update);
   }
   if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
+}
+
+/* -------------------------------------------- */
+/*  Initiative and Monster Knowledge defaults   */
+/* -------------------------------------------- */
+
+/**
+ * The system creates Initiative with the Scout class and Monster Knowledge with "Sage or
+ * Rider", but other classes have these checks too (a Tactician's Initiative, for one).
+ * Like every other check they start as a straight roll; the sync button picks the class
+ * from the Skill Packages in the class descriptions.
+ */
+const SYSTEM_DEFAULTS = {
+  initiative: [["Scout"]],
+  monsterKnowledge: [["Sage", "Rider"], ["Sage"]],
+};
+const splitClasses = (text) => String(text ?? "").split(/\s*[,、]\s*|\s+(?:или|or)\s+|\s*または\s*/i).map((t) => t.trim()).filter(Boolean);
+/** Is this the class text the system gives the check (in any language)? */
+function isSystemDefault(key, text) {
+  const names = splitClasses(text);
+  return (SYSTEM_DEFAULTS[key] ?? []).some((set) =>
+    set.length === names.length && set.every((cls) => names.some((n) => sameClass(n, cls))));
 }
 
 /* -------------------------------------------- */
@@ -278,10 +308,15 @@ const isEmptyClass = (v) => !String(v ?? "").trim();
 const onCharacter = (item) => item.type === "check" && item.parent?.type === "character";
 
 /** Check items created on a character (+ New, dragged in, the system's defaults) or saved
- *  from the item sheet with "-" get the Straight Roll class instead of an empty one. */
+ *  from the item sheet with "-" get the Straight Roll class instead of an empty one; so do
+ *  the system's default Initiative and Monster Knowledge. */
 export function registerStraightRollHooks() {
   Hooks.on("preCreateItem", (item, data) => {
-    if (onCharacter(item) && isEmptyClass(data.system?.checkskill)) item.updateSource({ "system.checkskill": PLAIN });
+    if (!onCharacter(item)) return;
+    const cls = data.system?.checkskill;
+    const key = SYSTEM_DEFAULTS[keyOf(item)] ? keyOf(item) : null;
+    if (isEmptyClass(cls) || (key && isSystemDefault(key, cls)))
+      item.updateSource({ "system.checkskill": PLAIN, [`flags.${MODULE_ID}.defaultReset`]: true });
   });
   Hooks.on("preUpdateItem", (item, changes) => {
     if (!onCharacter(item) || !foundry.utils.hasProperty(changes, "system.checkskill")) return;
