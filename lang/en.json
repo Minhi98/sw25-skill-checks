@@ -5,10 +5,6 @@
     "NoClass": "— (plain 2d6)",
     "MissingClass": "(class removed)",
     "UsualClass": "Usual class",
-    "NoneAssigned": "No check has a class yet. Turn off the filter to see the full list.",
-    "AssignedOnly": "Assigned only",
-    "ShowAll": "Show all",
-    "AssignedOnlyTip": "Hide the checks that have no class set",
     "Collapse": "Collapse",
     "Expand": "Expand",
     "Col": {
@@ -21,10 +17,6 @@
       "ShowDuplicates": {
         "Name": "Add Duplicate Skills",
         "Hint": "Also list the skill checks the system already rolls: Accuracy, Evasion, Initiative, Death, Fortitude, Spellcasting, Monster Knowledge and Willpower. They are marked with a ⧉ icon."
-      },
-      "AssignedOnly": {
-        "Name": "Show only assigned checks",
-        "Hint": "Hide the skill checks that have no class set on the character sheet."
       },
       "Placement": {
         "Name": "Where the list goes",

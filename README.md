@@ -29,7 +29,6 @@ Duplicates stay out of the Battle tab while **Add Duplicate Skills** is off, eve
 
 ## Settings (per user)
 - **Add Duplicate Skills**: also lists the checks the system already rolls (see above).
-- **Show only assigned checks**: hides checks set to plain 2d6. The filter button on the card toggles it too.
 - **Where the list goes**: as its own card below the Check section (default), or inside the Check section.
 
 The chevron on the card collapses it.

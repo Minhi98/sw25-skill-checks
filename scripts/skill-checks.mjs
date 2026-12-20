@@ -58,15 +58,6 @@ Hooks.once("init", () => {
     default: false,
     onChange: rerenderSheets,
   });
-  game.settings.register(MODULE_ID, "assignedOnly", {
-    name: "SW25SC.Settings.AssignedOnly.Name",
-    hint: "SW25SC.Settings.AssignedOnly.Hint",
-    scope: "client",
-    config: true,
-    type: Boolean,
-    default: false,
-    onChange: rerenderSheets,
-  });
   game.settings.register(MODULE_ID, "collapsed", {
     scope: "client",
     config: false,
@@ -172,7 +163,6 @@ function fromHTML(markup) {
 /* -------------------------------------------- */
 
 function buildSection(actor, { editable }) {
-  const assignedOnly = game.settings.get(MODULE_ID, "assignedOnly");
   const collapsed = game.settings.get(MODULE_ID, "collapsed");
   const skills = [...(actor.itemTypes?.skill ?? actor.items.filter((i) => i.type === "skill"))]
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -185,7 +175,6 @@ function buildSection(actor, { editable }) {
     const rows = [];
     for (const check of checks.filter((c) => c.ability === ab.key)) {
       const d = describe(actor, check);
-      if (assignedOnly && !d.res.source) continue;
       rows.push(buildRow(d, skills, advLevel, editable));
     }
     if (!rows.length) continue;
@@ -202,22 +191,15 @@ function buildSection(actor, { editable }) {
       </div>`);
   }
 
-  const body = groups.length
-    ? `<div class="sw25sc-groups">${groups.join("")}</div>`
-    : `<p class="sw25sc-empty">${esc(loc("SW25SC.NoneAssigned"))}</p>`;
-
   return `
     <section class="n-card sw25sc-card${collapsed ? " sw25sc-collapsed" : ""}">
       <h3>${esc(loc("SW25SC.Title"))}</h3>
       <div class="sw25sc-toolbar">
-        <a class="sw25sc-toggle-assigned${assignedOnly ? " active" : ""}" data-tooltip="${esc(loc("SW25SC.AssignedOnlyTip"))}">
-          <i class="fa-solid fa-filter"></i> ${esc(loc(assignedOnly ? "SW25SC.ShowAll" : "SW25SC.AssignedOnly"))}
-        </a>
         <a class="sw25sc-toggle-collapse" data-tooltip="${esc(loc(collapsed ? "SW25SC.Expand" : "SW25SC.Collapse"))}">
           <i class="fa-solid ${collapsed ? "fa-chevron-down" : "fa-chevron-up"}"></i>
         </a>
       </div>
-      ${body}
+      <div class="sw25sc-groups">${groups.join("")}</div>
     </section>`;
 }
 
@@ -360,13 +342,6 @@ async function saveCheck(app, key, patch) {
 }
 
 function activateListeners(app, section) {
-  section.querySelector(".sw25sc-toggle-assigned")?.addEventListener("click", async (ev) => {
-    ev.preventDefault();
-    ev.stopPropagation();
-    rememberScroll(app);
-    await game.settings.set(MODULE_ID, "assignedOnly", !game.settings.get(MODULE_ID, "assignedOnly"));
-  });
-
   section.querySelector(".sw25sc-toggle-collapse")?.addEventListener("click", async (ev) => {
     ev.preventDefault();
     ev.stopPropagation();

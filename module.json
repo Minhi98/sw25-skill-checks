@@ -2,7 +2,7 @@
   "id": "sw25-skill-checks",
   "title": "SW2.5 Skill Checks",
   "description": "Adds the Sword World 2.5 skill checks that sw25-ru does not already roll to the Check tab of character sheets. Pick the class (or Adventurer level) each check uses, add a modifier, and click to roll.",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "authors": [
     {
       "name": "Minhi98",
@@ -34,7 +34,7 @@
   ],
   "url": "https://github.com/Minhi98/sw25-skill-checks",
   "manifest": "https://github.com/Minhi98/sw25-skill-checks/releases/latest/download/module.json",
-  "download": "https://github.com/Minhi98/sw25-skill-checks/releases/download/v0.4.1/module.zip",
+  "download": "https://github.com/Minhi98/sw25-skill-checks/releases/download/v0.4.2/module.zip",
   "bugs": "https://github.com/Minhi98/sw25-skill-checks/issues",
   "readme": "README.md"
 }
