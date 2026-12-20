@@ -93,6 +93,18 @@ const num = (v) => Number(v) || 0;
 const signed = (n) => (n >= 0 ? `+${n}` : `${n}`);
 const sameName = (s) => String(s ?? "").trim().toLocaleLowerCase();
 
+/** The Ranger class's name in the languages the system's worlds use (game terms only). */
+const RANGER_NAMES = new Set(["ranger", "рейнджер", "レンジャー"]);
+
+/** The character's Ranger class (highest level if there are several), or null. */
+function findRanger(actor) {
+  const skills = actor.itemTypes?.skill ?? actor.items.filter((i) => i.type === "skill");
+  const norm = (s) => String(s ?? "").normalize("NFKC").trim().toLocaleLowerCase();
+  return skills
+    .filter((i) => RANGER_NAMES.has(norm(i.name)))
+    .sort((a, b) => num(b.system.skilllevel) - num(a.system.skilllevel))[0] ?? null;
+}
+
 /** Checks to show: the duplicates of system checks only when the setting is on. */
 function visibleChecks() {
   const dups = game.settings.get(MODULE_ID, "showDuplicates");
@@ -123,7 +135,11 @@ function resolve(actor, check, state) {
 const formulaFor = (total) => (total ? `2d6${total > 0 ? "+" : ""}${total}` : "2d6");
 
 /** Everything both tabs need to show and roll one check. */
-function describe(actor, check) {
+/**
+ * @param {Item|null} ranger  the character's Ranger class: for checks a Ranger only has in
+ *                            natural environments, adds a roll with Ranger's level (`nature`)
+ */
+function describe(actor, check, ranger = null) {
   const state = getState(actor, check);
   const res = resolve(actor, check, state);
   const name = loc(`SW25SC.Check.${check.key}`);
@@ -143,7 +159,22 @@ function describe(actor, check) {
     + (extra.length ? `<hr><p class="sw25sc-tip-extra">${extra.join("<br>")}</p>` : "");
 
   const rollAttrs = `data-roll="${formula}" data-label="${esc(rollLabel)}" data-checktype=""`;
-  return { check, state, res, name, rollLabel, total, formula, tipHtml, rollAttrs };
+
+  // The tree button: the same check rolled with Ranger's level, whatever the dropdown says.
+  let nature = null;
+  if (ranger && (check.notes ?? []).includes("natural")) {
+    const nTotal = num(ranger.system.skillbase?.[check.ability]) + state.mod;
+    const nFormula = formulaFor(nTotal);
+    const rangerName = `${ranger.name} ${num(ranger.system.skilllevel)}`;
+    const nLabel = game.i18n.format("SW25SC.Ranger.RollLabel", { name, ranger: ranger.name });
+    const nTip = game.i18n.format("SW25SC.Ranger.Tip", { ranger: rangerName, formula: nFormula });
+    nature = {
+      total: nTotal,
+      formula: nFormula,
+      button: `<a class="sw25sc-ranger rollable" data-roll="${nFormula}" data-label="${esc(nLabel)}" data-checktype="" data-tooltip-text="${esc(nTip)}" data-tooltip="${esc(nTip)}"><i class="fa-solid fa-tree"></i></a>`,
+    };
+  }
+  return { check, state, res, name, rollLabel, total, formula, tipHtml, rollAttrs, nature };
 }
 
 /** Find the first element matching `selector` in a jQuery/HTMLElement render result. */
@@ -196,6 +227,7 @@ function buildSection(actor, { editable }) {
   const advLevel = num(actor.system.attributes?.advlevel?.value);
   const checks = visibleChecks();
   const byKey = new Map(checks.map((c) => [c.key, c]));
+  const ranger = findRanger(actor);
   const view = game.settings.get(MODULE_ID, "view") === "package" ? "package" : "ability";
   const abilityMod = (key) => num(actor.system.abilities?.[key]?.mod);
 
@@ -204,7 +236,7 @@ function buildSection(actor, { editable }) {
     for (const pkg of PACKAGES) {
       const rows = pkg.checks
         .filter((k) => byKey.has(k)) // duplicates of system checks are hidden when the setting is off
-        .map((k) => buildRow(describe(actor, byKey.get(k)), skills, advLevel, editable));
+        .map((k) => buildRow(describe(actor, byKey.get(k), ranger), skills, advLevel, editable));
       if (!rows.length) continue;
       const ability = loc(ABILITIES.find((a) => a.key === pkg.ability).label);
       groups.push(groupMarkup(ability, abilityMod(pkg.ability), rows, loc(`SW25SC.Package.${pkg.key}`)));
@@ -213,7 +245,7 @@ function buildSection(actor, { editable }) {
     for (const ab of ABILITIES) {
       const rows = checks
         .filter((c) => c.ability === ab.key)
-        .map((c) => buildRow(describe(actor, c), skills, advLevel, editable));
+        .map((c) => buildRow(describe(actor, c, ranger), skills, advLevel, editable));
       if (!rows.length) continue;
       groups.push(groupMarkup(loc(ab.label), abilityMod(ab.key), rows));
     }
@@ -269,7 +301,10 @@ function buildRow(d, skills, advLevel, editable) {
   return `
     <li class="${classes.join(" ")}" data-sw25sc-key="${check.key}">
       ${star}
-      <span class="sw25sc-name rollable" ${d.rollAttrs} data-tooltip-html="${esc(d.tipHtml)}" data-tooltip="${esc(d.tipHtml)}" data-tooltip-class="sw25sc-tooltip" data-tooltip-direction="UP">${esc(d.name)}${marks}${dupMark}</span>
+      <span class="sw25sc-namecell">
+        <span class="sw25sc-name rollable" ${d.rollAttrs} data-tooltip-html="${esc(d.tipHtml)}" data-tooltip="${esc(d.tipHtml)}" data-tooltip-class="sw25sc-tooltip" data-tooltip-direction="UP">${esc(d.name)}${marks}${dupMark}</span>
+        ${d.nature?.button ?? ""}
+      </span>
       <select class="sw25sc-skill" ${editable ? "" : "disabled"}>${opts.join("")}</select>
       <span class="sw25sc-base rollable" ${d.rollAttrs} data-tooltip-text="${esc(d.formula)}" data-tooltip="${esc(d.formula)}">${d.total}</span>
       <input class="sw25sc-mod" type="number" step="1" value="${state.mod}" ${editable ? "" : "disabled"}/>
@@ -291,7 +326,8 @@ function addBattleRows(app, actor, battleList, editable) {
     el.textContent = el.dataset.sw25scOrig;
     el.dataset.tooltip = el.dataset.sw25scOrig;
   }
-  const starred = visibleChecks().map((c) => describe(actor, c)).filter((d) => d.state.star);
+  const ranger = findRanger(actor);
+  const starred = visibleChecks().map((c) => describe(actor, c, ranger)).filter((d) => d.state.star);
   if (!starred.length) return;
 
   const systemRows = [...battleList.querySelectorAll(":scope > li.n-chk-row:not(.sw25sc-chk-row)")];
@@ -320,6 +356,7 @@ function addBattleRows(app, actor, battleList, editable) {
       <li class="n-chk-row sw25sc-chk-row" data-sw25sc-key="${d.check.key}">
         <span class="sw25sc-chk-icon"><i class="fa-solid fa-dice"></i></span>
         <span class="n-chk-name" data-tooltip-html="${esc(d.tipHtml)}" data-tooltip="${esc(d.tipHtml)}" data-tooltip-class="sw25sc-tooltip">${esc(label)}</span>
+        ${d.nature?.button ?? ""}
         <a class="rollable n-btn" ${d.rollAttrs}><b>${signed(d.total)}</b></a>
         ${unpin}
       </li>`;

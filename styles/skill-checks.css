@@ -48,7 +48,8 @@
 .sw25sc-row.sw25sc-unassigned .sw25sc-name { color: var(--sc-soft); }
 .sw25sc-row.sw25sc-missing select { outline: 1px solid #c9343f; }
 
-.sw25sc-name { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+.sw25sc-namecell { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.sw25sc-name { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; min-width: 0; }
 .sw25sc-name:hover { text-shadow: 0 0 6px var(--sc-hi); }
 .sw25sc-name sup { color: var(--sc-soft); margin-left: 1px; }
 
@@ -108,3 +109,11 @@
 }
 .sw25sc-sync:hover { color: var(--sc-chip-ink); background: var(--sc-chip); text-shadow: none; }
 .sw25sc-sync.busy i { animation: fa-spin 1s linear infinite; }
+
+/* tree button: roll a Ranger natural-environment check with Ranger's level */
+.sw25sc-ranger {
+  flex: 0 0 auto; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 4px; cursor: pointer;
+  color: #2f6b2a; border: 1px solid #8fb98a; background: rgba(143, 185, 138, .18); font-size: 11px;
+}
+.sw25sc-ranger:hover { color: #fff; background: #2f6b2a; border-color: #2f6b2a; text-shadow: none; }
+.sw25sc-chk-row .sw25sc-ranger { width: 22px; height: 22px; }

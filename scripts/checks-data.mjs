@@ -58,7 +58,7 @@ export const CHECKS = [
   { key: "track", ability: "int", classes: "Scout, Ranger", ref: "CR1 p106", time: "minute" },
   { key: "notice", ability: "int", classes: "Scout, Ranger", notes: ["natural"], ref: "CR1 p106", time: "instant" },
   { key: "investigation", ability: "int", classes: "Any class", ref: "CR2 p40", time: "hour" },
-  { key: "listen", ability: "int", classes: "Scout, Ranger", ref: "CR1 p106", time: "round" },
+  { key: "listen", ability: "int", classes: "Scout, Ranger", notes: ["natural"], ref: "CR1 p106", time: "round" },
   { key: "dangerSense", ability: "int", classes: "Scout, Ranger", ref: "CR1 p106", time: "instant" },
   { key: "insight", ability: "int", classes: "Sage, Alchemist", ref: "CR1 p106", time: "instant" },
   { key: "weakness", ability: "int", classes: "Rider", ref: "CR3 p82", time: "instant" },

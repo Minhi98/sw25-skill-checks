@@ -162,6 +162,10 @@
       "Done": "Skill Checks: set {count} checks from the Skill Packages of {classes}.",
       "NoPackages": "Skill Checks: none of this character's classes has a Skill Packages section in its description.",
       "NoChecks": "Skill Checks: the Skill Packages found didn't name any check in the list."
+    },
+    "Ranger": {
+      "RollLabel": "{name} Check ({ranger}, natural environment)",
+      "Tip": "Natural environment: roll with {ranger} ({formula})"
     }
   }
 }

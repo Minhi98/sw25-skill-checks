@@ -16,6 +16,7 @@ Each row has:
 | **☆** | Shows the check in the Battle tab's **Check** card, next to the system's starred checks. Click again (or the × in the Battle tab) to remove it. |
 | **Check** | Click to roll. Hover for a one-line description, where the rules are (e.g. CR1 p102), the time required and any rule notes (−4 without Scout's Tools, Ranger only in natural environments, and so on). A small `*` means the check has notes. |
 | **Class** | One of the character's classes, **Adventurer Level**, or **— (plain 2d6)**. Swim, Jump, Climb (Str), Strength and Detect start on Adventurer Level. Everything else starts on plain 2d6. |
+| **🌲** | Only on checks a Ranger can do in natural environments only (Disable Device, Set Trap, Notice, Listen, Search, Cartography, Spot Traps), and only when the character has the Ranger class. Rolls the check with Ranger's level (+ the row's Mod) instead of the class picked in the dropdown. Also shown on those checks in the Battle tab. |
 | **Base** | Class level + ability bonus + your modifier. These are the same numbers as the system's Class table, so level-ups and effects carry over automatically. Click to roll. |
 | **Mod** | A free modifier for that check. |
 
