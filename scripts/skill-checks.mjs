@@ -116,20 +116,21 @@ function getState(actor, check) {
   const saved = actor.getFlag(MODULE_ID, `checks.${check.key}`) ?? {};
   let skill = saved.skill ?? (check.adv ? "adv" : "none");
   if (skill === "auto") skill = "none"; // saved by v0.2's auto mode, which was removed
+  // A class that has since been removed from the character: back to plain 2d6.
+  if (skill !== "none" && skill !== "adv" && actor.items.get(skill)?.type !== "skill") skill = "none";
   return { skill, mod: num(saved.mod), star: !!saved.star };
 }
 
 /**
  * Class level + ability bonus for the chosen source, as the system computes it.
- * @returns {{ base:number, source:string|null, missing:boolean }}  source is null for plain 2d6
+ * (getState has already turned a removed class into "none".)
+ * @returns {{ base:number, source:string|null }}  source is null for plain 2d6
  */
 function resolve(actor, check, state) {
-  if (state.skill === "none") return { base: 0, source: null, missing: false };
-  if (state.skill === "adv")
-    return { base: num(actor.system.abilities?.[check.ability]?.advbase), source: "adv", missing: false };
+  if (state.skill === "none") return { base: 0, source: null };
+  if (state.skill === "adv") return { base: num(actor.system.abilities?.[check.ability]?.advbase), source: "adv" };
   const item = actor.items.get(state.skill);
-  if (!item || item.type !== "skill") return { base: 0, source: null, missing: true }; // class removed
-  return { base: num(item.system.skillbase?.[check.ability]), source: item.id, missing: false };
+  return { base: num(item.system.skillbase?.[check.ability]), source: item.id };
 }
 
 const formulaFor = (total) => (total ? `2d6${total > 0 ? "+" : ""}${total}` : "2d6");
@@ -281,7 +282,6 @@ function buildRow(d, skills, advLevel, editable) {
     ...skills.map((s) =>
       `<option value="${esc(s.id)}"${state.skill === s.id ? " selected" : ""}>${esc(s.name)} ${num(s.system.skilllevel)}</option>`),
   ];
-  if (res.missing) opts.unshift(`<option value="${esc(state.skill)}" selected>${esc(loc("SW25SC.MissingClass"))}</option>`);
 
   const marks = (check.notes ?? []).length ? `<sup>*</sup>` : "";
   const dupMark = check.dup ? ` <i class="fa-solid fa-clone sw25sc-dup-mark"></i>` : "";
@@ -295,7 +295,6 @@ function buildRow(d, skills, advLevel, editable) {
 
   const classes = ["sw25sc-row"];
   if (!res.source) classes.push("sw25sc-unassigned");
-  if (res.missing) classes.push("sw25sc-missing");
   if (check.dup) classes.push("sw25sc-dup");
 
   return `

@@ -3,7 +3,6 @@
     "Title": "Skill Checks",
     "RollLabel": "{name} Check",
     "NoClass": "— (plain 2d6)",
-    "MissingClass": "(class removed)",
     "Col": {
       "Check": "Check",
       "Class": "Class",

@@ -46,7 +46,6 @@
 .sw25sc-row { padding: 2px 2px; border-bottom: 1px dotted var(--sc-line); }
 .sw25sc-row:last-child { border-bottom: 0; }
 .sw25sc-row.sw25sc-unassigned .sw25sc-name { color: var(--sc-soft); }
-.sw25sc-row.sw25sc-missing select { outline: 1px solid #c9343f; }
 
 .sw25sc-namecell { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .sw25sc-name { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; min-width: 0; }
