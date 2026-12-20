@@ -1,9 +1,8 @@
 /* SW2.5 Skill Checks — uses the sw25-ru sheet's theme variables where present,
    with fallbacks so the classic sheet looks fine too. */
 
-.sw25sc-card {
-  position: relative;
-  margin-top: 8px;
+/* colours shared by the Check-tab card and the Battle-tab rows */
+.sw25sc-card, .sw25sc-chk-row {
   --sc-ink: var(--sw-ink, #14242b);
   --sc-soft: var(--sw-ink-soft, #4a5f66);
   --sc-line: var(--sw-vellum-line, #9fb1ab);
@@ -13,6 +12,10 @@
   --sc-hi-ink: var(--sw-brass-ink, #3a2a06);
   --sc-num: var(--sw-f-num, "Oswald", sans-serif);
   --sc-label: var(--sw-f-label, inherit);
+}
+.sw25sc-card {
+  position: relative;
+  margin-top: 8px;
   color: var(--sc-ink);
 }
 .sw25sc-card.sw25sc-inside { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--sc-line); }
@@ -29,7 +32,7 @@
 /* rows and group headers share one grid so the columns line up */
 .sw25sc-group-head, .sw25sc-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(90px, 130px) 44px 48px;
+  grid-template-columns: 22px minmax(0, 1fr) minmax(90px, 130px) 44px 48px;
   gap: 6px;
   align-items: center;
 }
@@ -44,6 +47,7 @@
 .sw25sc-group-head em { font-style: normal; font-family: var(--sc-num); color: var(--sc-soft); margin-left: 4px; }
 .sw25sc-group-head small { font-size: 11px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--sc-soft); }
 .sw25sc-group-head small:nth-of-type(n+2) { text-align: center; }
+.sw25sc-group-head { padding-left: 0; }
 .sw25sc-groups { margin-top: 2px; }
 
 .sw25sc-list { list-style: none; margin: 0; padding: 0; }
@@ -67,3 +71,15 @@
 .sw25sc-base:hover { background: var(--sc-hi); color: var(--sc-hi-ink); text-shadow: none; }
 
 .sw25sc-empty { color: var(--sc-soft); font-style: italic; margin: 4px 2px; }
+
+/* star: same look as the system's (.n-star); a little smaller to fit the row */
+.sw25sc-row .sw25sc-star { width: 22px; height: 22px; font-size: 12.5px; color: var(--sc-line); }
+.sw25sc-row a.sw25sc-star { cursor: pointer; }
+.sw25sc-row .sw25sc-star.on { color: #c8960c; }
+.sw25sc-dup-mark { font-size: 10px; color: var(--sc-soft); margin-left: 3px; }
+
+/* Battle tab rows: the system's .n-chk-row styles, with an icon in place of the item picture */
+.sw25sc-chk-icon {
+  flex: 0 0 24px; width: 24px; height: 24px; display: inline-grid; place-items: center; border-radius: 4px;
+  background: var(--sc-chip); color: var(--sc-chip-ink); font-size: 12px;
+}

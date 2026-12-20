@@ -6,6 +6,12 @@
  * classes  – which class (or Adventurer level) normally applies; shown as a hint only
  * notes    – footnote markers from the rulebook table (see SW25SC.Note.*)
  * adv      – true when the check always uses Adventurer level (pre-selected for new characters)
+ * dup      – the sw25-ru sheet already rolls this check; hidden unless the
+ *            "Add Duplicate Skills" setting is on. The value says where the system has it:
+ *              item   – a default check item on every character (Check tab)
+ *              battle – the Battle tab
+ *              button – the death check button
+ *              magic  – the casting values
  */
 export const ABILITIES = [
   { key: "dex", label: "SW25.Ability.Dex.long" },
@@ -16,11 +22,6 @@ export const ABILITIES = [
   { key: "mnd", label: "SW25.Ability.Mnd.long" },
 ];
 
-/*
- * Left out because the sw25-ru sheet already rolls them:
- *   Fortitude, Willpower, Initiative, Monster Knowledge – default check items on every character
- *   Evasion, Accuracy – Battle tab;  Death – death check button;  Spellcasting – casting values
- */
 export const CHECKS = [
   // Dexterity
   { key: "conceal", ability: "dex", classes: "Scout, Ranger" },
@@ -28,14 +29,17 @@ export const CHECKS = [
   { key: "disableDevice", ability: "dex", classes: "Scout, Ranger", notes: ["natural", "tools"] },
   { key: "pickpocket", ability: "dex", classes: "Scout" },
   { key: "disguise", ability: "dex", classes: "Scout", notes: ["disguise"] },
+  { key: "accuracy", ability: "dex", classes: "Warrior-type class", dup: "battle" },
   { key: "setTrap", ability: "dex", classes: "Scout, Ranger", notes: ["natural", "tools"] },
 
   // Agility
   { key: "tumble", ability: "agi", classes: "Scout, Ranger" },
   { key: "hide", ability: "agi", classes: "Scout, Ranger" },
+  { key: "evasion", ability: "agi", classes: "Fighter, Grappler, Fencer, Battle Dancer", dup: "battle" },
   { key: "acrobatics", ability: "agi", classes: "Scout, Ranger", notes: ["tools"] },
   { key: "riding", ability: "agi", classes: "Rider" },
   { key: "swim", ability: "agi", classes: "Adventurer", adv: true },
+  { key: "initiative", ability: "agi", classes: "Scout, Tactician", dup: "item" },
   { key: "jump", ability: "agi", classes: "Adventurer", adv: true, notes: ["tn10"] },
   { key: "climbAgi", ability: "agi", classes: "Scout, Ranger", notes: ["tn10"] },
   { key: "follow", ability: "agi", classes: "Scout, Ranger", notes: ["metal"] },
@@ -43,6 +47,10 @@ export const CHECKS = [
   // Strength
   { key: "climbStr", ability: "str", classes: "Adventurer", adv: true, notes: ["tn10"] },
   { key: "strength", ability: "str", classes: "Adventurer", adv: true },
+
+  // Vitality
+  { key: "death", ability: "vit", classes: "Adventurer", adv: true, dup: "button" },
+  { key: "fortitude", ability: "vit", classes: "Adventurer", adv: true, dup: "item" },
 
   // Intelligence
   { key: "track", ability: "int", classes: "Scout, Ranger" },
@@ -62,10 +70,12 @@ export const CHECKS = [
   { key: "literature", ability: "int", classes: "Sage, Alchemist" },
   { key: "engineering", ability: "int", classes: "Sage" },
   { key: "appraise", ability: "int", classes: "Scout, Sage" },
+  { key: "spellcasting", ability: "int", classes: "Wizard-type class", notes: ["armor"], dup: "magic" },
+  { key: "monsterKnowledge", ability: "int", classes: "Sage, Rider", notes: ["rider"], dup: "item" },
   { key: "herbology", ability: "int", classes: "Sage, Rider, Alchemist" },
   { key: "spotTraps", ability: "int", classes: "Scout, Ranger", notes: ["natural"] },
 
   // Spirit
   { key: "performance", ability: "mnd", classes: "Bard" },
-
+  { key: "willpower", ability: "mnd", classes: "Adventurer", adv: true, dup: "item" },
 ];

@@ -1,10 +1,13 @@
 /**
- * SW2.5 Skill Checks — adds the full list of Sword World 2.5 skill checks to the
- * Check tab of sw25-ru character sheets.
+ * SW2.5 Skill Checks — adds the Sword World 2.5 skill checks to the Check tab of
+ * sw25-ru character sheets, and lets starred ones show in the Battle tab's Check card.
  *
- * Each check stores, per actor, which class (skill item) or the Adventurer level it
- * uses, plus a free modifier:
- *   flags["sw25-skill-checks"].checks.<key> = { skill: "<itemId>" | "adv" | "none", mod: Number }
+ * Each check stores, per actor:
+ *   flags["sw25-skill-checks"].checks.<key> = {
+ *     skill: "<itemId>" | "adv" | "none",   // class (skill item) or Adventurer level
+ *     mod:   Number,                        // free modifier
+ *     star:  Boolean                        // shown in the Battle tab
+ *   }
  *
  * The total is class level + ability bonus (the same numbers the system shows in its
  * Class table), so it follows level-ups and effects automatically. Clicking a check
@@ -14,13 +17,29 @@
 import { ABILITIES, CHECKS } from "./checks-data.mjs";
 
 const MODULE_ID = "sw25-skill-checks";
-const SCROLL_SELECTORS = [".n-body", ".sheet-body", ".tab.check", ".window-content"];
+const SCROLL_SELECTORS = [".n-body", ".sheet-body", ".tab.check", ".tab.battle", ".window-content"];
 
 /* -------------------------------------------- */
 /*  Settings                                    */
 /* -------------------------------------------- */
 
+/** Re-render every open character sheet (after a setting that changes what they show). */
+function rerenderSheets() {
+  for (const app of Object.values(ui.windows ?? {})) {
+    if ((app.actor ?? app.document)?.type === "character") app.render(false);
+  }
+}
+
 Hooks.once("init", () => {
+  game.settings.register(MODULE_ID, "showDuplicates", {
+    name: "SW25SC.Settings.ShowDuplicates.Name",
+    hint: "SW25SC.Settings.ShowDuplicates.Hint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: false,
+    onChange: rerenderSheets,
+  });
   game.settings.register(MODULE_ID, "assignedOnly", {
     name: "SW25SC.Settings.AssignedOnly.Name",
     hint: "SW25SC.Settings.AssignedOnly.Hint",
@@ -28,6 +47,7 @@ Hooks.once("init", () => {
     config: true,
     type: Boolean,
     default: false,
+    onChange: rerenderSheets,
   });
   game.settings.register(MODULE_ID, "collapsed", {
     scope: "client",
@@ -46,6 +66,7 @@ Hooks.once("init", () => {
       inside: "SW25SC.Settings.Placement.Inside",
     },
     default: "after",
+    onChange: rerenderSheets,
   });
 });
 
@@ -57,13 +78,20 @@ const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const loc = (k) => game.i18n.localize(k);
 const num = (v) => Number(v) || 0;
 const signed = (n) => (n >= 0 ? `+${n}` : `${n}`);
+const sameName = (s) => String(s ?? "").trim().toLocaleLowerCase();
+
+/** Checks to show: the duplicates of system checks only when the setting is on. */
+function visibleChecks() {
+  const dups = game.settings.get(MODULE_ID, "showDuplicates");
+  return CHECKS.filter((c) => dups || !c.dup);
+}
 
 /** The saved state of one check, with defaults for checks never touched. */
 function getState(actor, check) {
   const saved = actor.getFlag(MODULE_ID, `checks.${check.key}`) ?? {};
   let skill = saved.skill ?? (check.adv ? "adv" : "none");
   if (skill === "auto") skill = "none"; // saved by v0.2's auto mode, which was removed
-  return { skill, mod: num(saved.mod) };
+  return { skill, mod: num(saved.mod), star: !!saved.star };
 }
 
 /**
@@ -81,6 +109,28 @@ function resolve(actor, check, state) {
 
 const formulaFor = (total) => (total ? `2d6${total > 0 ? "+" : ""}${total}` : "2d6");
 
+/** Everything both tabs need to show and roll one check. */
+function describe(actor, check) {
+  const state = getState(actor, check);
+  const res = resolve(actor, check, state);
+  const name = loc(`SW25SC.Check.${check.key}`);
+  const rollLabel = game.i18n.format("SW25SC.RollLabel", { name });
+  const total = res.base + state.mod;
+  const formula = formulaFor(total);
+
+  // Tooltip: what it does, who normally has it, rule notes, where the system has it too.
+  const tipHtml = [
+    `<strong>${esc(rollLabel)}</strong>`,
+    esc(loc(`SW25SC.Desc.${check.key}`)),
+    `<em>${esc(loc("SW25SC.UsualClass"))}:</em> ${esc(check.classes)}`,
+    ...(check.notes ?? []).map((n) => `• ${esc(loc(`SW25SC.Note.${n}`))}`),
+    ...(check.dup ? [`<em>${esc(loc(`SW25SC.Dup.${check.dup}`))}</em>`] : []),
+  ].join("<br>");
+
+  const rollAttrs = `data-roll="${formula}" data-label="${esc(rollLabel)}" data-checktype=""`;
+  return { check, state, res, name, rollLabel, total, formula, tipHtml, rollAttrs };
+}
+
 /** Find the first element matching `selector` in a jQuery/HTMLElement render result. */
 function findIn(html, selector) {
   const nodes = html?.jquery ? html.toArray() : [html];
@@ -93,8 +143,14 @@ function findIn(html, selector) {
   return null;
 }
 
+function fromHTML(markup) {
+  const tpl = document.createElement("template");
+  tpl.innerHTML = markup.trim();
+  return [...tpl.content.children];
+}
+
 /* -------------------------------------------- */
-/*  Markup                                      */
+/*  Check tab: the Skill Checks card            */
 /* -------------------------------------------- */
 
 function buildSection(actor, { editable }) {
@@ -103,21 +159,22 @@ function buildSection(actor, { editable }) {
   const skills = [...(actor.itemTypes?.skill ?? actor.items.filter((i) => i.type === "skill"))]
     .sort((a, b) => a.name.localeCompare(b.name));
   const advLevel = num(actor.system.attributes?.advlevel?.value);
+  const checks = visibleChecks();
 
   const groups = [];
   for (const ab of ABILITIES) {
     const abilityMod = num(actor.system.abilities?.[ab.key]?.mod);
     const rows = [];
-    for (const check of CHECKS.filter((c) => c.ability === ab.key)) {
-      const state = getState(actor, check);
-      const res = resolve(actor, check, state);
-      if (assignedOnly && !res.source) continue;
-      rows.push(buildRow(actor, check, state, res, skills, advLevel, editable));
+    for (const check of checks.filter((c) => c.ability === ab.key)) {
+      const d = describe(actor, check);
+      if (assignedOnly && !d.res.source) continue;
+      rows.push(buildRow(d, skills, advLevel, editable));
     }
     if (!rows.length) continue;
     groups.push(`
       <div class="sw25sc-group">
         <h4 class="sw25sc-group-head">
+          <span></span>
           <span>${esc(loc(ab.label))} <em>${signed(abilityMod)}</em></span>
           <small>${esc(loc("SW25SC.Col.Class"))}</small>
           <small>${esc(loc("SW25SC.Col.Base"))}</small>
@@ -146,20 +203,8 @@ function buildSection(actor, { editable }) {
     </section>`;
 }
 
-function buildRow(actor, check, state, res, skills, advLevel, editable) {
-  const name = loc(`SW25SC.Check.${check.key}`);
-  const rollLabel = game.i18n.format("SW25SC.RollLabel", { name });
-  const total = res.base + state.mod;
-  const formula = formulaFor(total);
-
-  // Tooltip: what it does, who normally has it, rule notes.
-  const tipHtml = [
-    `<strong>${esc(rollLabel)}</strong>`,
-    esc(loc(`SW25SC.Desc.${check.key}`)),
-    `<em>${esc(loc("SW25SC.UsualClass"))}:</em> ${esc(check.classes)}`,
-    ...(check.notes ?? []).map((n) => `• ${esc(loc(`SW25SC.Note.${n}`))}`),
-  ].join("<br>");
-
+function buildRow(d, skills, advLevel, editable) {
+  const { check, state, res } = d;
   const opts = [
     `<option value="none"${state.skill === "none" ? " selected" : ""}>${esc(loc("SW25SC.NoClass"))}</option>`,
     `<option value="adv"${state.skill === "adv" ? " selected" : ""}>${esc(loc("SW25.Attributes.Advlevel"))} ${advLevel}</option>`,
@@ -169,23 +214,103 @@ function buildRow(actor, check, state, res, skills, advLevel, editable) {
   if (res.missing) opts.unshift(`<option value="${esc(state.skill)}" selected>${esc(loc("SW25SC.MissingClass"))}</option>`);
 
   const marks = (check.notes ?? []).length ? `<sup>*</sup>` : "";
-  const rollAttrs = `data-roll="${formula}" data-label="${esc(rollLabel)}" data-checktype=""`;
+  const dupMark = check.dup ? ` <i class="fa-solid fa-clone sw25sc-dup-mark"></i>` : "";
+
+  // Same look as the system's star on its check rows; ours toggles the flag, not item.system.bookmark.
+  const starTip = esc(loc(state.star ? "SW25SC.Unpin" : "SW25SC.Pin"));
+  const starIcon = `<i class="${state.star ? "fa-solid" : "fa-regular"} fa-star"></i>`;
+  const star = editable
+    ? `<a class="sw25sc-star n-star${state.star ? " on" : ""}" data-tooltip="${starTip}">${starIcon}</a>`
+    : `<span class="sw25sc-star n-star${state.star ? " on" : ""}">${state.star ? starIcon : ""}</span>`;
 
   const classes = ["sw25sc-row"];
   if (!res.source) classes.push("sw25sc-unassigned");
   if (res.missing) classes.push("sw25sc-missing");
+  if (check.dup) classes.push("sw25sc-dup");
 
   return `
     <li class="${classes.join(" ")}" data-sw25sc-key="${check.key}">
-      <span class="sw25sc-name rollable" ${rollAttrs} data-tooltip-html="${esc(tipHtml)}" data-tooltip="${esc(tipHtml)}" data-tooltip-direction="UP">${esc(name)}${marks}</span>
+      ${star}
+      <span class="sw25sc-name rollable" ${d.rollAttrs} data-tooltip-html="${esc(d.tipHtml)}" data-tooltip="${esc(d.tipHtml)}" data-tooltip-direction="UP">${esc(d.name)}${marks}${dupMark}</span>
       <select class="sw25sc-skill" ${editable ? "" : "disabled"}>${opts.join("")}</select>
-      <span class="sw25sc-base rollable" ${rollAttrs} data-tooltip-text="${esc(formula)}" data-tooltip="${esc(formula)}">${total}</span>
+      <span class="sw25sc-base rollable" ${d.rollAttrs} data-tooltip-text="${esc(d.formula)}" data-tooltip="${esc(d.formula)}">${d.total}</span>
       <input class="sw25sc-mod" type="number" step="1" value="${state.mod}" ${editable ? "" : "disabled"}/>
     </li>`;
 }
 
 /* -------------------------------------------- */
-/*  Sheet integration                           */
+/*  Battle tab: starred checks in its Check card */
+/* -------------------------------------------- */
+
+/**
+ * Adds the starred skill checks to the Battle tab's Check card, after the system's
+ * starred check items. When a name appears twice in that card, both get a note in
+ * parentheses: "(Check)" for the system's item, "(Skill Check)" for ours. Our two
+ * Climb checks get their ability instead, e.g. "Climb (Agility)".
+ */
+function addBattleRows(app, actor, battleList, editable) {
+  for (const el of battleList.querySelectorAll(".n-chk-name[data-sw25sc-orig]")) {
+    el.textContent = el.dataset.sw25scOrig;
+    el.dataset.tooltip = el.dataset.sw25scOrig;
+  }
+  const starred = visibleChecks().map((c) => describe(actor, c)).filter((d) => d.state.star);
+  if (!starred.length) return;
+
+  const systemRows = [...battleList.querySelectorAll(":scope > li.n-chk-row:not(.sw25sc-chk-row)")];
+  // The name as the system wrote it (before any "(Check)" note this module added).
+  const originalName = (el) => (el.dataset.sw25scOrig ??= el.textContent.trim());
+  const systemNames = new Set(systemRows.map((li) => {
+    const el = li.querySelector(".n-chk-name");
+    return el ? sameName(originalName(el)) : "";
+  }));
+
+  const ourCount = {};
+  for (const d of starred) ourCount[sameName(d.name)] = (ourCount[sameName(d.name)] ?? 0) + 1;
+
+  const clashing = new Set();
+  const rows = starred.map((d) => {
+    const key = sameName(d.name);
+    const notes = [];
+    if (ourCount[key] > 1) notes.push(loc(ABILITIES.find((a) => a.key === d.check.ability).label));
+    if (systemNames.has(key)) { notes.push(loc("SW25SC.FromSkillCheck")); clashing.add(key); }
+    const label = notes.length ? `${d.name} (${notes.join(", ")})` : d.name;
+
+    const unpin = editable
+      ? `<a class="sw25sc-unpin n-chk-x" data-tooltip="${esc(loc("SW25SC.Unpin"))}"><i class="fa-solid fa-xmark"></i></a>`
+      : "";
+    return `
+      <li class="n-chk-row sw25sc-chk-row" data-sw25sc-key="${d.check.key}">
+        <span class="sw25sc-chk-icon"><i class="fa-solid fa-dice"></i></span>
+        <span class="n-chk-name" data-tooltip-html="${esc(d.tipHtml)}" data-tooltip="${esc(d.tipHtml)}">${esc(label)}</span>
+        <a class="rollable n-btn" ${d.rollAttrs}><b>${signed(d.total)}</b></a>
+        ${unpin}
+      </li>`;
+  });
+
+  // Mark the system's rows that share a name with one of ours.
+  for (const li of systemRows) {
+    const nameEl = li.querySelector(".n-chk-name");
+    if (!nameEl || !clashing.has(sameName(originalName(nameEl)))) continue;
+    const label = `${originalName(nameEl)} (${loc("SW25SC.FromCheck")})`;
+    nameEl.textContent = label;
+    nameEl.dataset.tooltip = label;
+  }
+
+  const nodes = fromHTML(rows.join(""));
+  const hint = battleList.querySelector(":scope > .n-empty");
+  for (const node of nodes) battleList.insertBefore(node, hint);
+
+  for (const li of nodes) {
+    li.querySelector(".sw25sc-unpin")?.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      saveCheck(app, li.dataset.sw25scKey, { star: false });
+    });
+  }
+}
+
+/* -------------------------------------------- */
+/*  Saving and listeners                        */
 /* -------------------------------------------- */
 
 function rememberScroll(app) {
@@ -208,9 +333,12 @@ function restoreScroll(app) {
   });
 }
 
-async function saveCheck(app, key, data) {
+/** Save some fields of one check; the others stay as they are. */
+async function saveCheck(app, key, patch) {
   rememberScroll(app);
-  await app.actor.update({ [`flags.${MODULE_ID}.checks.${key}`]: data });
+  const update = {};
+  for (const [field, value] of Object.entries(patch)) update[`flags.${MODULE_ID}.checks.${key}.${field}`] = value;
+  await app.actor.update(update);
 }
 
 function activateListeners(app, section) {
@@ -219,7 +347,6 @@ function activateListeners(app, section) {
     ev.stopPropagation();
     rememberScroll(app);
     await game.settings.set(MODULE_ID, "assignedOnly", !game.settings.get(MODULE_ID, "assignedOnly"));
-    app.render(false);
   });
 
   section.querySelector(".sw25sc-toggle-collapse")?.addEventListener("click", async (ev) => {
@@ -238,6 +365,12 @@ function activateListeners(app, section) {
     const select = row.querySelector(".sw25sc-skill");
     const input = row.querySelector(".sw25sc-mod");
 
+    row.querySelector("a.sw25sc-star")?.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      saveCheck(app, key, { star: !ev.currentTarget.classList.contains("on") });
+    });
+
     // Keep these changes away from the sheet's own submit-on-change form handler.
     for (const el of [select, input]) {
       el.addEventListener("change", (ev) => ev.stopPropagation());
@@ -245,44 +378,53 @@ function activateListeners(app, section) {
         if (ev.key === "Enter") { ev.preventDefault(); ev.currentTarget.blur(); }
       });
     }
-
-    select.addEventListener("change", () => {
-      saveCheck(app, key, { skill: select.value, mod: num(input.value) });
-    });
-    input.addEventListener("change", () => {
-      saveCheck(app, key, { skill: select.value, mod: num(input.value) });
-    });
+    select.addEventListener("change", () => saveCheck(app, key, { skill: select.value }));
+    input.addEventListener("change", () => saveCheck(app, key, { mod: num(input.value) }));
   }
 }
 
+/* -------------------------------------------- */
+/*  Hook                                        */
+/* -------------------------------------------- */
+
 Hooks.on("renderActorSheet", (app, html) => {
+  const actor = app.actor ?? app.document;
+  if (actor?.type !== "character") return;
+  const editable = app.isEditable;
+
   try {
-    const actor = app.actor ?? app.document;
-    if (actor?.type !== "character") return;
-
     const checkTab = findIn(html, '.tab[data-tab="check"]');
-    if (!checkTab) return;
-    checkTab.querySelector(".sw25sc-card")?.remove();
+    if (checkTab) {
+      checkTab.querySelector(".sw25sc-card")?.remove();
+      const [section] = fromHTML(buildSection(actor, { editable }));
 
-    const tpl = document.createElement("template");
-    tpl.innerHTML = buildSection(actor, { editable: app.isEditable }).trim();
-    const section = tpl.content.firstElementChild;
-
-    const checksCard = checkTab.querySelector(".n-checks-card");
-    const placement = game.settings.get(MODULE_ID, "placement");
-    if (checksCard && placement === "inside") {
-      section.classList.remove("n-card");
-      section.classList.add("sw25sc-inside");
-      checksCard.append(section);
-    } else if (checksCard) {
-      checksCard.after(section);
-    } else {
-      checkTab.append(section); // classic sheet
+      const checksCard = checkTab.querySelector(".n-checks-card");
+      const placement = game.settings.get(MODULE_ID, "placement");
+      if (checksCard && placement === "inside") {
+        section.classList.remove("n-card");
+        section.classList.add("sw25sc-inside");
+        checksCard.append(section);
+      } else if (checksCard) {
+        checksCard.after(section);
+      } else {
+        checkTab.append(section); // classic sheet
+      }
+      activateListeners(app, section);
     }
-
-    activateListeners(app, section);
-    restoreScroll(app);
   } catch (err) {
-    console.error(`${MODULE_ID} | could not add the skill checks to the sheet`, err);
+    console.error(`${MODULE_ID} | could not add the skill checks to the Check tab`, err);
   }
+
+  try {
+    // The new sheet's Battle tab only; the classic sheet has no Check card there.
+    const battleList = findIn(html, '.tab[data-tab="battle"] .n-skillchecks ol.n-chk');
+    if (battleList) {
+      battleList.querySelectorAll(".sw25sc-chk-row").forEach((li) => li.remove());
+      addBattleRows(app, actor, battleList, editable);
+    }
+  } catch (err) {
+    console.error(`${MODULE_ID} | could not add the starred skill checks to the Battle tab`, err);
+  }
+
+  restoreScroll(app);
 });

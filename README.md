@@ -3,16 +3,17 @@
 A Foundry VTT v14 module for the **Sword World 2.5 Plus** system (`sw25-ru`).
 It adds the Sword World 2.5 skill checks to the **Check** tab of character sheets, grouped by ability.
 
-Checks the system already rolls are left out:
+Checks the system already rolls are hidden by default:
 - **Default check items:** Fortitude, Willpower, Initiative, Monster Knowledge.
 - **Elsewhere on the sheet:** Evasion and Accuracy (Battle tab), Death (death check button), Spellcasting (casting values).
 
-To bring any of them back, restore its line in `scripts/checks-data.mjs` and its name and description in `lang/en.json`.
+Turn on **Add Duplicate Skills** in the module settings to list them too. They're marked with a ⧉ icon.
 
 Each row has:
 
 | Column | What it does |
 |---|---|
+| **☆** | Shows the check in the Battle tab's **Check** card, next to the system's starred checks. Click again (or the × in the Battle tab) to remove it. |
 | **Check** | Click to roll. Hover to see what the check does, which class usually has it, and any rule notes (−4 without Scout's Tools, Ranger only in natural environments, and so on). A small `*` means the check has notes. |
 | **Class** | One of the character's classes, **Adventurer Level**, or **— (plain 2d6)**. Swim, Jump, Climb (Str), Strength and Detect start on Adventurer Level. Everything else starts on plain 2d6. |
 | **Base** | Class level + ability bonus + your modifier. These are the same numbers as the system's Class table, so level-ups and effects carry over automatically. Click to roll. |
@@ -20,7 +21,14 @@ Each row has:
 
 Rolls use the system's own roll handler, so they produce the system's usual chat card.
 
+## Battle tab
+Starred skill checks appear in the Battle tab's **Check** card, after the system's starred checks, with the same roll button.
+When the same name appears twice in that card, both get a note in brackets saying where each comes from, for example **Fortitude (Check)** and **Fortitude (Skill Check)**.
+The two Climb checks are told apart by ability instead: **Climb (Agility)** and **Climb (Strength)**.
+Duplicates stay out of the Battle tab while **Add Duplicate Skills** is off, even if starred.
+
 ## Settings (per user)
+- **Add Duplicate Skills**: also lists the checks the system already rolls (see above).
 - **Show only assigned checks**: hides checks set to plain 2d6. The filter button on the card toggles it too.
 - **Where the list goes**: as its own card below the Check section (default), or inside the Check section.
 
@@ -28,7 +36,7 @@ The chevron on the card collapses it.
 
 ## Data
 The choices are saved on each actor in
-`flags.sw25-skill-checks.checks.<key> = { skill: "<skill item id>" | "adv" | "none", mod: <number> }`.
+`flags.sw25-skill-checks.checks.<key> = { skill: "<skill item id>" | "adv" | "none", mod: <number>, star: <boolean> }`.
 Nothing is created or changed in the actor's items.
 
 ## Install

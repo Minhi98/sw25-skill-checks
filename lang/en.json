@@ -18,6 +18,10 @@
       "Mod": "Mod"
     },
     "Settings": {
+      "ShowDuplicates": {
+        "Name": "Add Duplicate Skills",
+        "Hint": "Also list the skill checks the system already rolls: Accuracy, Evasion, Initiative, Death, Fortitude, Spellcasting, Monster Knowledge and Willpower. They are marked with a ⧉ icon."
+      },
       "AssignedOnly": {
         "Name": "Show only assigned checks",
         "Hint": "Hide the skill checks that have no class set on the character sheet."
@@ -34,7 +38,9 @@
       "tools": "−4 without Scout's Tools",
       "metal": "−4 in metal armor",
       "disguise": "−4 when disguising someone else",
-      "tn10": "Target Number 10"
+      "tn10": "Target Number 10",
+      "rider": "Rider cannot identify the weak point",
+      "armor": "Penalty depends on the armor worn"
     },
     "Check": {
       "conceal": "Conceal",
@@ -72,7 +78,15 @@
       "herbology": "Herbology",
       "spotTraps": "Spot Traps",
       "evocation": "Evocation",
-      "performance": "Performance"
+      "performance": "Performance",
+      "accuracy": "Accuracy",
+      "evasion": "Evasion",
+      "initiative": "Initiative",
+      "death": "Death",
+      "fortitude": "Fortitude",
+      "spellcasting": "Spellcasting",
+      "monsterKnowledge": "Monster Knowledge",
+      "willpower": "Willpower"
     },
     "Desc": {
       "conceal": "Cover tracks, or hide items and entrances.",
@@ -110,7 +124,25 @@
       "herbology": "Judge how well herbs and medicines work.",
       "spotTraps": "Notice a trap in the moment.",
       "evocation": "Use Evocation.",
-      "performance": "Perform as a Bard for special effects."
-    }
+      "performance": "Perform as a Bard for special effects.",
+      "accuracy": "Hit with a weapon.",
+      "evasion": "Dodge weapon attacks and projectiles.",
+      "initiative": "Decide who acts first in combat.",
+      "death": "At 0 HP or less, decides whether the character lives.",
+      "fortitude": "Resist poison and disease.",
+      "spellcasting": "Cast magic.",
+      "monsterKnowledge": "Identify the monsters you meet.",
+      "willpower": "Endure magic and other effects on the spirit."
+    },
+    "Dup": {
+      "item": "The system also has this as a default check (Check tab).",
+      "battle": "The system also rolls this on the Battle tab.",
+      "button": "The system also rolls this with its death check button.",
+      "magic": "The system also rolls this from the casting values."
+    },
+    "Pin": "Show in the Battle tab",
+    "Unpin": "Remove from the Battle tab",
+    "FromCheck": "Check",
+    "FromSkillCheck": "Skill Check"
   }
 }
