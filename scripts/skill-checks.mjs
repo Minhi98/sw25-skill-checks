@@ -314,10 +314,10 @@ function buildSection(actor, { editable }) {
             <i class="fa-solid ${icon}"></i> ${esc(loc(`SW25SC.View.${v}`))}
           </a>`;
 
-  // By package view: set the classes from the Skill Packages in the class descriptions.
+  // Both views: set the classes from the Skill Packages in the class descriptions.
   const syncTip = `<strong>${esc(loc("SW25SC.Sync.Title"))}</strong>`
     + SYNC_POINTS.map((k) => `<br>• ${esc(loc(`SW25SC.Sync.Points.${k}`))}`).join("");
-  const sync = view === "package" && editable
+  const sync = editable
     ? `<a class="sw25sc-sync" data-tooltip-html="${esc(syncTip)}" data-tooltip="${esc(syncTip)}" data-tooltip-class="sw25sc-tooltip"><i class="fa-solid fa-arrows-rotate"></i></a>`
     : "";
 

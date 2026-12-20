@@ -45,11 +45,12 @@ The buttons at the top right of the card switch between two layouts. Each user's
 
   Riding and Weakness come from the Rider's packages in CR3.
 
-  The **⟳** button (By package view only) reads the **Skill Packages** in the descriptions of the character's classes and sets each check it finds to the best class for it, the one with the highest Base.
-  - These layouts are understood: "Technique: Conceal, Disable Device*, …" (Scout, Ranger), one check per line under "… Check Package" headings (CR3's Alchemist and Rider), and points with only checks on them, such as "• Initiative check" (Tactician) or "• Tumble, Riding". Reading stops at the next part of the description ("Special Resource:", "Note:", "Source:" and so on).
-  - A `*` entry (natural environments only, e.g. Ranger's Notice) is only used when no other class has that check.
-  - A package that needs something learned first, such as Rider Observation ("※Rider must learn stunt [Search Command]"), is skipped.
-  - Checks no class lists keep whatever you set, and checks not on the character yet are skipped. Mods and stars aren't touched. It's a one-off: click it again after levelling up or adding a class.
+## Sync button
+The **⟳** button (top right, in both views) reads the **Skill Packages** in the descriptions of the character's classes and sets each check it finds to the best class for it, the one with the highest Base.
+- These layouts are understood: "Technique: Conceal, Disable Device*, …" (Scout, Ranger), one check per line under "… Check Package" headings (CR3's Alchemist and Rider), and points with only checks on them, such as "• Initiative check" (Tactician) or "• Tumble, Riding". Reading stops at the next part of the description ("Special Resource:", "Note:", "Source:" and so on).
+- A `*` entry (natural environments only, e.g. Ranger's Notice) is only used when no other class has that check.
+- A package that needs something learned first, such as Rider Observation ("※Rider must learn stunt [Search Command]"), is skipped.
+- Checks no class lists keep whatever you set, and checks not on the character yet are skipped. Mods and stars aren't touched. It's a one-off: click it again after levelling up or adding a class.
 
 ## Data
 Everything is stored on the check items themselves: class (`system.checkskill`), Mod (`system.checkmod`), star (`system.bookmark`) and Check Package (`system.checkpackage`).
