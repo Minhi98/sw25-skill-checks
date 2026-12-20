@@ -7,7 +7,8 @@
  *
  * Pick one or more checks (the 43 checks, Adventurer Level + an ability, or a custom check
  * that a party character has), a target number (or several), a modifier, and whether it is a
- * natural environment or rolled blind. The preview shows the links, ready to copy into a journal.
+ * natural environment or rolled blind. The target number and the modifier are either typed in
+ * (Custom) or picked from the core rulebook's guidelines for GMs (Guideline). The preview shows the links, ready to copy into a journal.
  */
 import { ABILITIES, CHECKS } from "./checks-data.mjs";
 import { MODULE_ID, mapItems, norm } from "./items.mjs";
@@ -16,6 +17,52 @@ import { checkLabel, isNaturalCheck, parseTN, specText } from "./checklinks.mjs"
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const loc = (k) => game.i18n.localize(k);
 const byName = (a, b) => a.label.localeCompare(b.label, game.i18n.lang);
+
+/** The core rulebook's guideline target numbers (lang SW25SC.Prompt.TNGuide.<tn>). */
+const TN_GUIDE = [5, 7, 9, 11, 13, 15, 17, 19, 21];
+/** The guideline modifiers: advantage / disadvantage of four degrees (lang SW25SC.Prompt.Tier.<key>). */
+const MOD_TIERS = [["overwhelming", 4], ["severe", 3], ["apparent", 2], ["slight", 1]];
+
+/** The 43-check keys with the same name as this one (Climb: Agility and Strength), itself first. */
+function twinsOf(head) {
+  if (head.includes(":")) return [head];
+  const name = loc(`SW25SC.Check.${head}`);
+  return [head, ...CHECKS.filter((c) => c.key !== head && loc(`SW25SC.Check.${c.key}`) === name).map((c) => c.key)];
+}
+
+/** A Custom / Guideline switch with the two inputs for one field. */
+function modeField(field, label, custom, guide) {
+  return `
+      <div class="form-group sw25sa-prompt-mode" data-field="${field}" data-mode="custom">
+        <label>${esc(label)}</label>
+        <div class="form-fields">
+          <span class="sw25sa-prompt-switch">
+            <button type="button" data-mode="custom" class="active">${esc(loc("SW25SC.Prompt.Custom"))}</button>
+            <button type="button" data-mode="guide">${esc(loc("SW25SC.Prompt.Guide"))}</button>
+          </span>
+          <span class="sw25sa-prompt-input" data-mode="custom">${custom}</span>
+          <span class="sw25sa-prompt-input" data-mode="guide" hidden>${guide}</span>
+        </div>
+      </div>`;
+}
+
+function tnField() {
+  const custom = `<input type="text" name="tn" inputmode="numeric" placeholder="${esc(loc("SW25SC.Prompt.TNHint"))}">`;
+  const guide = `<select name="tnGuide"><option value="">—</option>${TN_GUIDE
+    .map((tn) => `<option value="${tn}">${tn} — ${esc(loc(`SW25SC.Prompt.TNGuide.${tn}`))}</option>`).join("")}</select>`;
+  return modeField("tn", loc("SW25SC.Prompt.TN"), custom, guide);
+}
+
+function modField() {
+  const custom = `<input type="number" name="mod" step="1" placeholder="0">`;
+  const tier = (key, n, side) => `<option value="${side * n}">${esc(game.i18n.format(`SW25SC.Prompt.${side > 0 ? "Advantage" : "Disadvantage"}`, { tier: loc(`SW25SC.Prompt.Tier.${key}`), mod: side > 0 ? `+${n}` : `−${n}` }))}</option>`;
+  const guide = `<select name="modGuide">
+      ${MOD_TIERS.map(([k, n]) => tier(k, n, 1)).join("")}
+      <option value="0" selected>${esc(loc("SW25SC.Prompt.NoMod"))}</option>
+      ${MOD_TIERS.slice().reverse().map(([k, n]) => tier(k, n, -1)).join("")}
+    </select>`;
+  return modeField("mod", loc("SW25SC.Prompt.Mod"), custom, guide);
+}
 
 /** The characters players own (for their custom checks). */
 const partyCharacters = () => game.actors.filter((a) => a.type === "character" && a.hasPlayerOwner);
@@ -37,7 +84,7 @@ function checkOptions() {
       if (name && !customs.has(norm(name))) customs.set(norm(name), { head: `name:${name}`, label: name });
     }
   }
-  if (customs.size) groups.push({ group: loc("SW25SC.Prompt.Custom"), items: [...customs.values()].sort(byName) });
+  if (customs.size) groups.push({ group: loc("SW25SC.Prompt.CustomChecks"), items: [...customs.values()].sort(byName) });
   return groups;
 }
 
@@ -75,14 +122,8 @@ class CheckPrompt extends foundry.applications.api.ApplicationV2 {
         <select name="add"><option value="">${esc(loc("SW25SC.Prompt.Add"))}</option>${options}</select>
       </div>
       <ul class="sw25sa-prompt-chips"></ul>
-      <div class="form-group">
-        <label>${esc(loc("SW25SC.Prompt.TN"))}</label>
-        <input type="text" name="tn" inputmode="numeric" placeholder="${esc(loc("SW25SC.Prompt.TNHint"))}">
-      </div>
-      <div class="form-group">
-        <label>${esc(loc("SW25SC.Prompt.Mod"))}</label>
-        <input type="number" name="mod" step="1" placeholder="0">
-      </div>
+      ${tnField()}
+      ${modField()}
       <div class="form-group">
         <label><i class="fa-solid fa-tree"></i> ${esc(loc("SW25SC.Prompt.Natural"))}</label>
         <div class="form-fields"><input type="checkbox" name="natural"></div>
@@ -106,7 +147,8 @@ class CheckPrompt extends foundry.applications.api.ApplicationV2 {
     content.innerHTML = result;
     const add = content.querySelector('select[name="add"]');
     add.addEventListener("change", () => {
-      if (add.value && !this.#picked.includes(add.value)) this.#picked.push(add.value);
+      // a check that shares its name (Climb) comes with its twin; either can be removed after
+      for (const head of add.value ? twinsOf(add.value) : []) if (!this.#picked.includes(head)) this.#picked.push(head);
       add.value = "";
       this.#refresh();
     });
@@ -126,16 +168,32 @@ class CheckPrompt extends foundry.applications.api.ApplicationV2 {
         content.querySelector(".sw25sa-prompt-preview").select();
       }
     });
+    for (const group of content.querySelectorAll(".sw25sa-prompt-mode")) {
+      group.querySelector(".sw25sa-prompt-switch").addEventListener("click", (ev) => {
+        const mode = ev.target.closest("button[data-mode]")?.dataset.mode;
+        if (!mode) return;
+        group.dataset.mode = mode;
+        for (const b of group.querySelectorAll(".sw25sa-prompt-switch button")) b.classList.toggle("active", b.dataset.mode === mode);
+        for (const i of group.querySelectorAll(".sw25sa-prompt-input")) i.hidden = i.dataset.mode !== mode;
+        this.#refresh();
+      });
+    }
     content.addEventListener("input", () => this.#refresh());
+    content.addEventListener("change", () => this.#refresh());
     this.#refresh();
+  }
+
+  /** "custom" or "guide" for the target number / the modifier. */
+  #mode(field) {
+    return this.element.querySelector(`.sw25sa-prompt-mode[data-field="${field}"]`)?.dataset.mode ?? "custom";
   }
 
   /** The form's settings (other than the checks). */
   #settings() {
     const f = this.element;
     return {
-      tn: parseTN(f.querySelector('[name="tn"]').value),
-      mod: Math.trunc(Number(f.querySelector('[name="mod"]').value) || 0),
+      tn: this.#mode("tn") === "guide" ? parseTN(f.querySelector('[name="tnGuide"]').value) : parseTN(f.querySelector('[name="tn"]').value),
+      mod: Math.trunc(Number(f.querySelector(this.#mode("mod") === "guide" ? '[name="modGuide"]' : '[name="mod"]').value) || 0),
       natural: f.querySelector('[name="natural"]').checked,
       secret: f.querySelector('[name="secret"]').checked,
     };

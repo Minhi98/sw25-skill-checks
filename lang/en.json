@@ -204,10 +204,10 @@
     "Prompt": {
       "Title": "Check Prompt",
       "Message": "Message",
-      "MessageHint": "Optional, e.g. \"Something moves in the reeds…\"",
+      "MessageHint": "Message Title",
       "Checks": "Checks",
       "Add": "Add a check…",
-      "Custom": "Custom checks (party)",
+      "Custom": "Custom",
       "None": "No checks yet",
       "Remove": "Remove",
       "TN": "Target number",
@@ -221,7 +221,29 @@
       "Copy": "Copy the links (to paste in a journal)",
       "Copied": "Check links copied.",
       "Post": "Post to chat",
-      "SecretHint": "Only the GM sees the results."
+      "SecretHint": "Only the GM sees the results.",
+      "CustomChecks": "Custom checks (party)",
+      "Guide": "Guideline",
+      "NoMod": "None (0)",
+      "Advantage": "{tier} advantage ({mod})",
+      "Disadvantage": "{tier} disadvantage ({mod})",
+      "Tier": {
+        "slight": "Slight",
+        "apparent": "Apparent",
+        "severe": "Severe",
+        "overwhelming": "Overwhelming"
+      },
+      "TNGuide": {
+        "5": "Almost anyone manages it, class or not",
+        "7": "An untrained person gets there in a few minutes",
+        "9": "Easy with the class, hard without",
+        "11": "A coin flip for someone untrained",
+        "13": "The class alone needs some luck",
+        "15": "Takes real experience in the class",
+        "17": "High class level and a trained ability",
+        "19": "Only a well-trained master",
+        "21": "Ability, class and luck all at once"
+      }
     }
   }
 }

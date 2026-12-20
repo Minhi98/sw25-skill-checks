@@ -209,3 +209,15 @@ a.sw25sa-check-link .sw25sa-check-tn { opacity: .75; font-size: .92em; }
 .sw25sa-prompt-chips li a:hover { opacity: 1; }
 .sw25sa-prompt-preview { font-family: var(--font-mono, monospace); font-size: 12px; resize: vertical; }
 .sw25sa-prompt-copy { margin-left: 6px; cursor: pointer; }
+.sw25sa-prompt-mode .form-fields { gap: 6px; }
+.sw25sa-prompt-switch { display: inline-flex; flex: 0 0 auto; }
+.sw25sa-prompt-switch button {
+  flex: 0 0 auto; width: auto; height: auto; line-height: 1.6; margin: 0; padding: 0 8px; font-size: 12px;
+  border-radius: 0; opacity: .65;
+}
+.sw25sa-prompt-switch button:first-child { border-radius: 4px 0 0 4px; }
+.sw25sa-prompt-switch button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
+.sw25sa-prompt-switch button.active { opacity: 1; font-weight: 700; box-shadow: inset 0 -2px 0 var(--color-border-highlight, #d2a94e); }
+.sw25sa-prompt-input { flex: 1; display: flex; min-width: 0; }
+.sw25sa-prompt-input[hidden] { display: none; }
+.sw25sa-prompt-input > input, .sw25sa-prompt-input > select { flex: 1; min-width: 0; }

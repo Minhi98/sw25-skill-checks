@@ -115,12 +115,12 @@ Only combat feats (the system's Feats items) go in the slots. The slot is saved 
 ```js
 game.modules.get("sw25-skill-checks").api.checkPrompt();
 ```
-- **Checks:** pick one or more: any of the 43 checks (grouped by ability), Adventurer Level + an ability, or a custom check that a player's character has.
-- **Target number:** one (12) or several (10/13/16, e.g. for Monster Knowledge): with several, the roll says how many it beat.
-- **Modifier:** added to everyone's roll.
+- **Checks:** pick one or more: any of the 43 checks (grouped by ability), Adventurer Level + an ability, or a custom check that a player's character has. A check that comes in two abilities (Climb) adds both; remove the one you don't want.
+- **Target number:** **Custom** takes one (12) or several (10/13/16, e.g. for Monster Knowledge): with several, the roll says how many it beat. **Guideline** picks one from the core rulebook's target-number guidelines for GMs (5 to 21, from "almost anyone manages it" to "ability, class and luck all at once").
+- **Modifier:** added to everyone's roll. **Custom** takes any number; **Guideline** picks a degree of advantage or disadvantage from the core rulebook's guidelines (slight ±1, apparent ±2, severe ±3, overwhelming ±4).
 - **Natural environment** 🌲: for the checks a Ranger can make only outdoors (Listen, Search, Notice…), a character with Ranger rolls with it when that's higher.
 - **Roll blind:** only the GM sees the results.
-- **Message:** an optional line above the buttons.
+- **Message:** an optional title above the buttons.
 
 **Post to chat** posts one button per check. The **Links** box shows the same as text: copy it into a journal and the buttons work there too.
 
