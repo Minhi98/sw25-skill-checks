@@ -10,7 +10,7 @@
  * the settings saved by earlier versions of the module onto the items, and keeps the
  * items' class names right when a class is deleted or renamed.
  */
-import { CHECKS, ITEM_NAMES_EN } from "./checks-data.mjs";
+import { CHECKS, ITEM_NAMES_EN, PACKAGES } from "./checks-data.mjs";
 
 export const MODULE_ID = "sw25-skill-checks";
 
@@ -27,6 +27,9 @@ export const PLAIN = "—";
 
 const BY_KEY = new Map(CHECKS.map((c) => [c.key, c]));
 export const checkByKey = (key) => BY_KEY.get(key) ?? null;
+
+/** The Check Package a known check starts in (the system's value: fine / move / obse / know), or null. */
+export const packageFor = (key) => PACKAGES.find((p) => p.checks.includes(key))?.system ?? null;
 
 export const norm = (s) => String(s ?? "").normalize("NFKC").trim().toLocaleLowerCase().replace(/ё/g, "е");
 const lang = () => (["ru", "ja"].includes(game.i18n.lang) ? game.i18n.lang : "en");
@@ -172,7 +175,8 @@ async function itemDataFor(check, compendium) {
   data.system ??= {};
   data.system.checkabi ||= check.ability;
   data.system.checkskill = fallbackFor(check.key); // chosen with the dropdown or the sync button
-  data.flags = foundry.utils.mergeObject(data.flags ?? {}, { [MODULE_ID]: { key: check.key } });
+  data.system.checkpackage ||= packageFor(check.key) ?? "";
+  data.flags = foundry.utils.mergeObject(data.flags ?? {}, { [MODULE_ID]: { key: check.key, packageSet: true } });
   return data;
 }
 
@@ -242,6 +246,28 @@ export async function migrateLegacy(actor) {
   }
   if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
   await clearLegacy(actor, done);
+}
+
+/* -------------------------------------------- */
+/*  Check Packages                              */
+/* -------------------------------------------- */
+
+/**
+ * Known checks without a Check Package get theirs, once per item (marked with a flag, so a
+ * package you later clear or change on the item sheet stays the way you set it).
+ */
+export async function fillPackages(actor) {
+  if (!actor.isOwner) return;
+  const { byKey } = mapItems(actor);
+  const updates = [];
+  for (const [key, item] of byKey) {
+    if (item.flags?.[MODULE_ID]?.packageSet) continue;
+    const update = { _id: item.id, [`flags.${MODULE_ID}.packageSet`]: true };
+    const pkg = packageFor(key);
+    if (pkg && !item.system.checkpackage) update["system.checkpackage"] = pkg;
+    updates.push(update);
+  }
+  if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
 }
 
 /* -------------------------------------------- */

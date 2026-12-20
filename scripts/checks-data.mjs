@@ -81,17 +81,21 @@ export const CHECKS = [
 ];
 
 /**
- * Check packages, for the "By package" view: which checks each package has (the sheet lists them A–Z).
- * Every check in a package uses that package's ability. Riding (Movement) and Weakness
- * (Knowledge) come from the Rider's packages in CR3.
+ * Check packages, for the "By package" view.
+ * system – the value of the check item's own Check Package field (system.checkpackage);
+ *          the view groups the items by that field, custom checks included
+ * checks – the package each of the 43 checks starts in: "Add missing skill checks" fills it
+ *          in, and so does the first visit for existing checks that have none yet. Riding
+ *          (Movement) and Weakness (Knowledge) come from the Rider's packages in CR3.
  */
 export const PACKAGES = [
-  { key: "technique", ability: "dex", checks: ["conceal", "firstAid", "disableDevice", "pickpocket", "disguise", "setTrap"] },
-  { key: "movement", ability: "agi", checks: ["tumble", "hide", "acrobatics", "climbAgi", "follow", "initiative", "riding"] },
-  { key: "observation", ability: "int", checks: ["track", "notice", "listen", "dangerSense", "search", "meteorology", "spotTraps"] },
+  { key: "technique", ability: "dex", system: "fine", checks: ["conceal", "firstAid", "disableDevice", "pickpocket", "disguise", "setTrap"] },
+  { key: "movement", ability: "agi", system: "move", checks: ["tumble", "hide", "acrobatics", "climbAgi", "follow", "initiative", "riding"] },
+  { key: "observation", ability: "int", system: "obse", checks: ["track", "notice", "listen", "dangerSense", "search", "meteorology", "spotTraps"] },
   {
     key: "knowledge",
     ability: "int",
+    system: "know",
     checks: ["insight", "cartography", "appraise", "pathology", "literature", "engineering", "herbology", "monsterKnowledge", "weakness"],
   },
 ];

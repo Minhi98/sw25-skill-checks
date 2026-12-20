@@ -124,7 +124,7 @@
       "ability": "By ability",
       "abilityTip": "Group the checks by the ability they use",
       "package": "By package",
-      "packageTip": "Show the check packages: Technique, Movement, Observation and Knowledge"
+      "packageTip": "Show the checks by their Check Package (set on each check item): Technique, Movement, Observation and Knowledge"
     },
     "Package": {
       "technique": "Technique",
@@ -170,6 +170,7 @@
       "None": "Skill Checks: this character already has every skill check."
     },
     "ViewItem": "View check",
-    "ClassNotOwned": "{name} (not on this character: straight roll)"
+    "ClassNotOwned": "{name} (not on this character: straight roll)",
+    "ClassOther": "{name} ({level})"
   }
 }

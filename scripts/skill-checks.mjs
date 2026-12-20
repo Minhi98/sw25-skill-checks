@@ -15,7 +15,7 @@ import { ABILITIES, PACKAGES } from "./checks-data.mjs";
 import { detectFromPackages } from "./packages.mjs";
 import {
   MODULE_ID, PLAIN, addMissingChecks, checkByKey, classesOf, keyOf, loadStarter, mapItems,
-  fixEmptyClasses, migrateLegacy, norm, registerClassHooks, registerStraightRollHooks, sameClass,
+  fillPackages, fixEmptyClasses, migrateLegacy, norm, registerClassHooks, registerStraightRollHooks, sameClass,
 } from "./items.mjs";
 
 /** Bullet points of the sync button's tooltip, in order (lang keys SW25SC.Sync.Points.<key>). */
@@ -143,11 +143,23 @@ function rollAttrs(item, { formula, label } = {}) {
 /** Add classes to the `class="…"` the roll attributes start with. */
 const withClass = (attrs, cls) => attrs.replace(/^class="([^"]*)"/, `class="$1 ${cls}"`);
 
+/**
+ * The class texts the system itself understands besides a class name and "adv" (its check
+ * items can hold them, e.g. from the starter compendium, though no dropdown offers them):
+ * a type of class, or a book-style list of classes, which takes the highest of them.
+ */
+const FIGHTER_TYPE = ["Боевой тип", "Fighter type", "Warrior type", "戦士系技能"];
+const MAGIC_TYPE = ["Магический тип (Мощность магии)", "Magic type (Magic Power)", "Magic-user type", "魔法使い系技能（魔力）"];
+const alternatives = (text) => String(text ?? "").split(/\s*[,、]\s*|\s+(?:или|or)\s+|\s*または\s*/i).map((t) => t.trim()).filter(Boolean);
+
 /** Class level the check item currently takes (what the system added for it). */
 function levelOf(actor, checkskill) {
   if (checkskill === "adv") return num(actor.system.attributes?.advlevel?.value);
   if (!checkskill || checkskill === PLAIN) return 0;
-  return Math.max(0, ...classesOf(actor).filter((s) => sameClass(checkskill, s.name)).map((s) => num(s.system.skilllevel)));
+  const type = FIGHTER_TYPE.includes(checkskill) ? "fighterskill" : MAGIC_TYPE.includes(checkskill) ? "magicuserskill" : null;
+  const names = alternatives(checkskill);
+  const fits = (s) => (type ? s.system.skilltype === type : names.some((n) => sameClass(n, s.name)));
+  return Math.max(0, ...classesOf(actor).filter(fits).map((s) => num(s.system.skilllevel)));
 }
 
 /** Tooltip of a row: one line, where the rules are, then time and notes below a line. */
@@ -192,9 +204,15 @@ function classOptions(actor, item) {
       .slice().sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang))
       .map((s) => [s.name, `${s.name} ${num(s.system.skilllevel)}`]),
   ];
-  // a class set elsewhere that this character doesn't have (e.g. "Sage"): keep it, it rolls straight too
-  if (current && !opts.some(([v]) => v === current))
-    opts.push([current, game.i18n.format("SW25SC.ClassNotOwned", { name: current })]);
+  // a class text set elsewhere (the item sheet, a dragged-in compendium item): keep it selectable.
+  // "Sage" the character doesn't have rolls straight; a list like "Scout or Ranger" takes the highest.
+  if (current && !opts.some(([v]) => v === current)) {
+    const level = levelOf(actor, current);
+    const label = level > 0
+      ? game.i18n.format("SW25SC.ClassOther", { name: current, level })
+      : game.i18n.format("SW25SC.ClassNotOwned", { name: current });
+    opts.push([current, label]);
+  }
   return opts
     .map(([v, label]) => `<option value="${esc(v)}"${v === current ? " selected" : ""}>${esc(label)}</option>`)
     .join("");
@@ -282,8 +300,9 @@ function buildSection(actor, { editable }) {
 
   const groups = [];
   if (view === "package") {
+    // grouped by the item's own Check Package field; checks without one are left out
     for (const pkg of PACKAGES) {
-      const rows = known.filter((r) => pkg.checks.includes(r.check.key)).sort(byName)
+      const rows = all.filter((r) => r.item.system.checkpackage === pkg.system).sort(byName)
         .map((r) => buildRow(actor, r.item, r.check, opts));
       if (!rows.length) continue;
       const ability = loc(ABILITIES.find((a) => a.key === pkg.ability).label);
@@ -465,6 +484,7 @@ Hooks.on("renderActorSheet", (app, html) => {
   if (editable) {
     migrateLegacy(actor).catch((err) => console.error(`${MODULE_ID} | migration`, err));
     fixEmptyClasses(actor).catch((err) => console.error(`${MODULE_ID} | empty classes`, err));
+    fillPackages(actor).catch((err) => console.error(`${MODULE_ID} | check packages`, err));
   }
 
   try {

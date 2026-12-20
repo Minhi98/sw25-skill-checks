@@ -26,7 +26,7 @@ Turn on the sheet's **edit mode** and click **Add missing skill checks** to add 
 | **☆** | The item's own star. Starred checks show in the Battle tab's **Check** card. |
 | **Check** | Click to roll. Hover for a one-line description, where the rules are (e.g. CR1 p102), the time required and any rule notes. A small `*` means the check has notes. |
 | **🌲** | On checks a Ranger can do in natural environments only (Cartography, Disable Device, Listen, Notice, Search, Set Trap, Spot Traps), when the character has the Ranger class. Rolls the check with Ranger's level instead of the class in the dropdown, keeping everything else: Mod, effects and gear. Also added to those checks in the Battle tab. |
-| **Class** | **— (straight roll)**, **Adventurer Level**, or one of the character's classes. New checks start on Adventurer Level for Swim, Jump, Climb (Adventurer), Strength, Detect, Death, Fortitude and Willpower, and on a straight roll for the rest. A class the character doesn't have (e.g. "Sage" on a new character's Monster Knowledge) stays selectable, and rolls straight too. |
+| **Class** | **— (straight roll)**, **Adventurer Level**, or one of the character's classes. New checks start on Adventurer Level for Swim, Jump, Climb (Adventurer), Strength, Detect, Death, Fortitude and Willpower, and on a straight roll for the rest. A class the character doesn't have (e.g. "Sage" on a new character's Monster Knowledge) stays selectable, and rolls straight too. So does a class text the system reads but no dropdown offers, such as "Scout or Ranger" on an item dragged in from the starter compendium; it shows the level it takes, the highest of those classes. |
 | **Base** | The item's value, as the system works it out, with every effect included. Click to roll. |
 | **Mod** | The item's Mod, the same field as the Fortitude and Willpower boxes in the header. |
 | **✎ / 🗑** | Open the check item. Delete it (edit mode only). |
@@ -36,7 +36,8 @@ When a class is **deleted**, its checks go back to their default: Adventurer Lev
 ## Views
 The buttons at the top right of the card switch between two layouts. Each user's choice is remembered. In both, the checks in each group are listed A–Z.
 - **By ability**: every check, grouped by Dexterity, Agility, Strength, Vitality, Intelligence and Spirit, then **No ability**.
-- **By package**: only the four check packages.
+- **By package**: the checks by their **Check Package**, the field on each check item (the item sheet calls Technique "Finesse"). Custom checks show up under theirs, and checks with no package are left out. The system also uses this field for package-wide bonuses.
+  The 43 checks start in these packages. "Add missing skill checks" sets them, and existing checks without a package get theirs once, so a package you clear or change on the item sheet stays as you set it:
   - **Technique** (Dex): Conceal, Disable Device, Disguise, First Aid, Pickpocket, Set Trap
   - **Movement** (Agi): Acrobatics, Climb, Follow, Hide, Initiative, Riding, Tumble
   - **Observation** (Int): Danger Sense, Listen, Meteorology, Notice, Search, Spot Traps, Track
@@ -54,7 +55,7 @@ The buttons at the top right of the card switch between two layouts. Each user's
 - **Add Duplicate Skills** (on by default): also list Accuracy, Evasion, Death and Spellcasting, and let "Add missing skill checks" add them.
 
 ## Data
-Everything is stored on the check items themselves: class (`system.checkskill`), Mod (`system.checkmod`) and star (`system.bookmark`).
+Everything is stored on the check items themselves: class (`system.checkskill`), Mod (`system.checkmod`), star (`system.bookmark`) and Check Package (`system.checkpackage`).
 The module tags the items it adds with `flags.sw25-skill-checks.key`. Other check items are recognised by name, in English, Russian and Japanese.
 **No class = Straight Roll.** Without the right class, a check's class level counts as 0 and the ability bonus can't be added, so it's just 2d6 (plus Mod and effects).
 "— (straight roll)" is stored as the class `—`, which names no class, so the system rolls it straight.

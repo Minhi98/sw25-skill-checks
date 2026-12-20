@@ -2,7 +2,7 @@
   "id": "sw25-skill-checks",
   "title": "SW2.5 Skill Checks",
   "description": "One Check section for sw25-ru character sheets: the 43 core rulebook skill checks as real check items, grouped by ability or check package, with class picking, Ranger natural-environment rolls and Skill Packages sync.",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "authors": [
     {
       "name": "Minhi98",
