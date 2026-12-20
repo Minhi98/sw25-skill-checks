@@ -75,8 +75,9 @@
 }
 
 /* view toggle (By ability / By package) on the right of the card title */
+.sw25sc-tools { position: absolute; top: 5px; right: 8px; display: flex; align-items: center; gap: 6px; }
 .sw25sc-views {
-  position: absolute; top: 5px; right: 8px; display: flex;
+  display: flex;
   border: 1px solid var(--sc-line); border-radius: 4px; overflow: hidden; font-size: 12px;
 }
 .sw25sc-views .sw25sc-view { padding: 1px 8px; color: var(--sc-soft); cursor: pointer; white-space: nowrap; }
@@ -99,3 +100,11 @@
 .sw25sc-tooltip hr { margin: 6px 0 4px; border: 0; border-top: 1px solid currentColor; opacity: .35; }
 .sw25sc-tooltip .sw25sc-tip-extra { margin: 0; font-size: .92em; }
 .sw25sc-tooltip .sw25sc-tip-extra .fa-hourglass-half { width: 1em; text-align: center; opacity: .85; }
+
+/* sync button (By package view) */
+.sw25sc-sync {
+  display: inline-grid; place-items: center; width: 22px; height: 20px; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--sc-line); color: var(--sc-soft); font-size: 11px;
+}
+.sw25sc-sync:hover { color: var(--sc-chip-ink); background: var(--sc-chip); text-shadow: none; }
+.sw25sc-sync.busy i { animation: fa-spin 1s linear infinite; }

@@ -15,6 +15,7 @@
  * criticals and fumbles look exactly like the system's other checks.
  */
 import { ABILITIES, CHECKS, PACKAGES } from "./checks-data.mjs";
+import { detectFromPackages } from "./packages.mjs";
 
 const MODULE_ID = "sw25-skill-checks";
 const SCROLL_SELECTORS = [".n-body", ".sheet-body", ".tab.check", ".tab.battle", ".window-content"];
@@ -221,11 +222,16 @@ function buildSection(actor, { editable }) {
             <i class="fa-solid ${icon}"></i> ${esc(loc(`SW25SC.View.${v}`))}
           </a>`;
 
+  // By package view: set the classes from the Skill Packages in the class descriptions.
+  const sync = view === "package" && editable
+    ? `<a class="sw25sc-sync" data-tooltip="${esc(loc("SW25SC.Sync.Tip"))}"><i class="fa-solid fa-arrows-rotate"></i></a>`
+    : "";
+
   return `
     <section class="n-card sw25sc-card sw25sc-view-${view}">
       <h3>${esc(loc("SW25SC.Title"))}</h3>
-      <div class="sw25sc-views">${viewButton("ability", "fa-table-list")}${viewButton("package", "fa-layer-group")}
-      </div>
+      <div class="sw25sc-tools">${sync}<div class="sw25sc-views">${viewButton("ability", "fa-table-list")}${viewButton("package", "fa-layer-group")}
+      </div></div>
       <div class="sw25sc-groups">${groups.join("")}</div>
     </section>`;
 }
@@ -360,6 +366,31 @@ function restoreScroll(app) {
   });
 }
 
+/**
+ * The sync button: set each check's class to the best class whose description lists it
+ * in its Skill Packages. Checks no class lists keep whatever they were set to.
+ */
+async function syncFromPackages(app) {
+  const actor = app.actor;
+  const { classes, picks } = detectFromPackages(actor);
+  if (!classes.length) {
+    ui.notifications.warn(loc("SW25SC.Sync.NoPackages"));
+    return;
+  }
+  if (!picks.size) {
+    ui.notifications.warn(loc("SW25SC.Sync.NoChecks"));
+    return;
+  }
+  const update = {};
+  for (const [key, { item }] of picks) update[`flags.${MODULE_ID}.checks.${key}.skill`] = item.id;
+  rememberScroll(app);
+  await actor.update(update);
+  ui.notifications.info(game.i18n.format("SW25SC.Sync.Done", {
+    count: picks.size,
+    classes: classes.map((c) => `${c.name} ${num(c.system.skilllevel)}`).join(", "),
+  }));
+}
+
 /** Save some fields of one check; the others stay as they are. */
 async function saveCheck(app, key, patch) {
   rememberScroll(app);
@@ -369,6 +400,21 @@ async function saveCheck(app, key, patch) {
 }
 
 function activateListeners(app, section) {
+  section.querySelector(".sw25sc-sync")?.addEventListener("click", async (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const btn = ev.currentTarget;
+    if (btn.classList.contains("busy")) return;
+    btn.classList.add("busy");
+    try {
+      await syncFromPackages(app);
+    } catch (err) {
+      console.error(`${MODULE_ID} | could not read the Skill Packages`, err);
+    } finally {
+      btn.classList.remove("busy");
+    }
+  });
+
   for (const btn of section.querySelectorAll(".sw25sc-view")) {
     btn.addEventListener("click", async (ev) => {
       ev.preventDefault();

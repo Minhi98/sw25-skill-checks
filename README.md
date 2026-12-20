@@ -31,6 +31,12 @@ The buttons at the top right of the card switch between two layouts. Each user's
   - **Knowledge** (Int): Insight, Cartography, Appraise, Pathology, Literature, Engineering, Herbology, Monster Knowledge, Weakness
 
   Riding and Weakness come from the Rider's packages in CR3. Initiative and Monster Knowledge are duplicates of system checks, so they only appear while **Add Duplicate Skills** is on.
+
+  The **⟳** button (By package view only) reads the **Skill Packages** in the descriptions of the character's classes and sets each check it finds to the best class for it, the one with the highest Base.
+  - Both layouts are understood: "Technique: Conceal, Disable Device*, …" (Scout, Ranger) and one check per line under "… Check Package" headings (CR3's Alchemist and Rider).
+  - A `*` entry (natural environments only, e.g. Ranger's Notice) is only used when no other class has that check.
+  - A package that needs something learned first, such as Rider Observation ("※Rider must learn stunt [Search Command]"), is skipped.
+  - Checks no class lists keep whatever you set. Mods and stars aren't touched. It's a one-off: click it again after levelling up or adding a class.
   Checks outside the packages (Swim, Jump, Strength, Detect and so on) are only in the By ability view.
 
 ## Battle tab
