@@ -1,0 +1,4 @@
+module.zip
+*.tmp.json
+.DS_Store
+Thumbs.db

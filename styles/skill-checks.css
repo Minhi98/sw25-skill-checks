@@ -1,0 +1,69 @@
+/* SW2.5 Skill Checks — uses the sw25-ru sheet's theme variables where present,
+   with fallbacks so the classic sheet looks fine too. */
+
+.sw25sc-card {
+  position: relative;
+  margin-top: 8px;
+  --sc-ink: var(--sw-ink, #14242b);
+  --sc-soft: var(--sw-ink-soft, #4a5f66);
+  --sc-line: var(--sw-vellum-line, #9fb1ab);
+  --sc-chip: var(--sw-steel-3, #17323d);
+  --sc-chip-ink: var(--sw-pale, #e9f1d6);
+  --sc-hi: var(--sw-brass, #d2a94e);
+  --sc-hi-ink: var(--sw-brass-ink, #3a2a06);
+  --sc-num: var(--sw-f-num, "Oswald", sans-serif);
+  --sc-label: var(--sw-f-label, inherit);
+  color: var(--sc-ink);
+}
+.sw25sc-card.sw25sc-inside { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--sc-line); }
+.sw25sc-card.sw25sc-inside > h3 { margin: 0 0 6px; font-size: 14px; border: 0; }
+
+/* toolbar on the right of the card title */
+.sw25sc-toolbar { position: absolute; top: 4px; right: 8px; display: flex; gap: 10px; align-items: center; font-size: 12.5px; }
+.sw25sc-toolbar a { color: var(--sc-soft); cursor: pointer; }
+.sw25sc-toolbar a:hover, .sw25sc-toolbar a.active { color: var(--sc-ink); text-shadow: none; }
+.sw25sc-toolbar a.active i { color: var(--sc-hi); }
+
+.sw25sc-collapsed > :not(h3):not(.sw25sc-toolbar) { display: none; }
+
+/* rows and group headers share one grid so the columns line up */
+.sw25sc-group-head, .sw25sc-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(90px, 130px) 44px 48px;
+  gap: 6px;
+  align-items: center;
+}
+
+/* two columns of ability groups when there is room */
+.sw25sc-groups { columns: 2 320px; column-gap: 18px; }
+.sw25sc-group { break-inside: avoid; margin-bottom: 8px; }
+.sw25sc-group-head {
+  margin: 4px 0 2px; padding: 1px 2px 1px 6px; border: 0; border-radius: 3px;
+  background: rgba(0, 0, 0, .07); font-family: var(--sc-label); font-size: 13px; font-weight: 700;
+}
+.sw25sc-group-head em { font-style: normal; font-family: var(--sc-num); color: var(--sc-soft); margin-left: 4px; }
+.sw25sc-group-head small { font-size: 11px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--sc-soft); }
+.sw25sc-group-head small:nth-of-type(n+2) { text-align: center; }
+.sw25sc-groups { margin-top: 2px; }
+
+.sw25sc-list { list-style: none; margin: 0; padding: 0; }
+.sw25sc-row { padding: 2px 2px; border-bottom: 1px dotted var(--sc-line); }
+.sw25sc-row:last-child { border-bottom: 0; }
+.sw25sc-row.sw25sc-unassigned .sw25sc-name { color: var(--sc-soft); }
+.sw25sc-row.sw25sc-missing select { outline: 1px solid #c9343f; }
+
+.sw25sc-name { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+.sw25sc-name:hover { text-shadow: 0 0 6px var(--sc-hi); }
+.sw25sc-name sup { color: var(--sc-soft); margin-left: 1px; }
+
+.sw25sc-row select.sw25sc-skill { width: 100%; height: 24px; font-size: 12.5px; padding: 0 2px; }
+.sw25sc-row input.sw25sc-mod { width: 100%; height: 24px; text-align: center; padding: 0 2px; }
+
+.sw25sc-base {
+  display: flex; align-items: center; justify-content: center; height: 26px; cursor: pointer;
+  border-radius: 4px; background: var(--sc-chip); color: var(--sc-chip-ink);
+  font-family: var(--sc-num); font-size: 16px; box-shadow: 1px 2px 0 rgba(0, 0, 0, .3);
+}
+.sw25sc-base:hover { background: var(--sc-hi); color: var(--sc-hi-ink); text-shadow: none; }
+
+.sw25sc-empty { color: var(--sc-soft); font-style: italic; margin: 4px 2px; }
