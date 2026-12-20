@@ -3,11 +3,11 @@
 A Foundry VTT v14 module for the **Sword World 2.5 Plus** system (`sw25-ru`).
 It adds the Sword World 2.5 skill checks to the **Check** tab of character sheets, grouped by ability.
 
-Checks the system already rolls are hidden by default:
+It also lists the checks the system already rolls, marked with a ⧉ icon:
 - **Default check items:** Fortitude, Willpower, Initiative, Monster Knowledge.
 - **Elsewhere on the sheet:** Evasion and Accuracy (Battle tab), Death (death check button), Spellcasting (casting values).
 
-Turn on **Add Duplicate Skills** in the module settings to list them too. They're marked with a ⧉ icon.
+To hide them, turn off **Add Duplicate Skills** in the module settings (it's on by default).
 
 Each row has:
 
@@ -28,10 +28,8 @@ The two Climb checks are told apart by ability instead: **Climb (Agility)** and 
 Duplicates stay out of the Battle tab while **Add Duplicate Skills** is off, even if starred.
 
 ## Settings (per user)
-- **Add Duplicate Skills**: also lists the checks the system already rolls (see above).
+- **Add Duplicate Skills** (on by default): also lists the checks the system already rolls (see above).
 - **Where the list goes**: as its own card below the Check section (default), or inside the Check section.
-
-The chevron on the card collapses it.
 
 ## Data
 The choices are saved on each actor in

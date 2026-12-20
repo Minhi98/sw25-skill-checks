@@ -55,14 +55,8 @@ Hooks.once("init", () => {
     scope: "client",
     config: true,
     type: Boolean,
-    default: false,
+    default: true,
     onChange: rerenderSheets,
-  });
-  game.settings.register(MODULE_ID, "collapsed", {
-    scope: "client",
-    config: false,
-    type: Boolean,
-    default: false,
   });
   game.settings.register(MODULE_ID, "placement", {
     name: "SW25SC.Settings.Placement.Name",
@@ -163,7 +157,6 @@ function fromHTML(markup) {
 /* -------------------------------------------- */
 
 function buildSection(actor, { editable }) {
-  const collapsed = game.settings.get(MODULE_ID, "collapsed");
   const skills = [...(actor.itemTypes?.skill ?? actor.items.filter((i) => i.type === "skill"))]
     .sort((a, b) => a.name.localeCompare(b.name));
   const advLevel = num(actor.system.attributes?.advlevel?.value);
@@ -192,13 +185,8 @@ function buildSection(actor, { editable }) {
   }
 
   return `
-    <section class="n-card sw25sc-card${collapsed ? " sw25sc-collapsed" : ""}">
+    <section class="n-card sw25sc-card">
       <h3>${esc(loc("SW25SC.Title"))}</h3>
-      <div class="sw25sc-toolbar">
-        <a class="sw25sc-toggle-collapse" data-tooltip="${esc(loc(collapsed ? "SW25SC.Expand" : "SW25SC.Collapse"))}">
-          <i class="fa-solid ${collapsed ? "fa-chevron-down" : "fa-chevron-up"}"></i>
-        </a>
-      </div>
       <div class="sw25sc-groups">${groups.join("")}</div>
     </section>`;
 }
@@ -342,17 +330,6 @@ async function saveCheck(app, key, patch) {
 }
 
 function activateListeners(app, section) {
-  section.querySelector(".sw25sc-toggle-collapse")?.addEventListener("click", async (ev) => {
-    ev.preventDefault();
-    ev.stopPropagation();
-    const collapsed = !game.settings.get(MODULE_ID, "collapsed");
-    await game.settings.set(MODULE_ID, "collapsed", collapsed);
-    section.classList.toggle("sw25sc-collapsed", collapsed);
-    const icon = ev.currentTarget.querySelector("i");
-    icon?.classList.toggle("fa-chevron-down", collapsed);
-    icon?.classList.toggle("fa-chevron-up", !collapsed);
-  });
-
   for (const row of section.querySelectorAll(".sw25sc-row")) {
     const key = row.dataset.sw25scKey;
     const select = row.querySelector(".sw25sc-skill");

@@ -6,8 +6,8 @@
  * classes  – which class (or Adventurer level) normally applies; shown as a hint only
  * notes    – footnote markers from the rulebook table (see SW25SC.Note.*)
  * adv      – true when the check always uses Adventurer level (pre-selected for new characters)
- * dup      – the sw25-ru sheet already rolls this check; hidden unless the
- *            "Add Duplicate Skills" setting is on. The value says where the system has it:
+ * dup      – the sw25-ru sheet already rolls this check; shown only while the
+ *            "Add Duplicate Skills" setting is on (the default). The value says where the system has it:
  *              item   – a default check item on every character (Check tab)
  *              battle – the Battle tab
  *              button – the death check button

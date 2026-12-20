@@ -21,13 +21,6 @@
 .sw25sc-card.sw25sc-inside { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--sc-line); }
 .sw25sc-card.sw25sc-inside > h3 { margin: 0 0 6px; font-size: 14px; border: 0; }
 
-/* toolbar on the right of the card title */
-.sw25sc-toolbar { position: absolute; top: 4px; right: 8px; display: flex; gap: 10px; align-items: center; font-size: 12.5px; }
-.sw25sc-toolbar a { color: var(--sc-soft); cursor: pointer; }
-.sw25sc-toolbar a:hover { color: var(--sc-ink); text-shadow: none; }
-
-.sw25sc-collapsed > :not(h3):not(.sw25sc-toolbar) { display: none; }
-
 /* rows and group headers share one grid so the columns line up */
 .sw25sc-card .sw25sc-group-head, .sw25sc-card .sw25sc-row {
   display: grid;
