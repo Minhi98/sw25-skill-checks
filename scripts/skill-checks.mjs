@@ -114,16 +114,18 @@ function visibleChecks() {
 /** The saved state of one check, with defaults for checks never touched. */
 function getState(actor, check) {
   const saved = actor.getFlag(MODULE_ID, `checks.${check.key}`) ?? {};
-  let skill = saved.skill ?? (check.adv ? "adv" : "none");
+  const fallback = check.adv ? "adv" : "none"; // the check's default
+  let skill = saved.skill ?? fallback;
   if (skill === "auto") skill = "none"; // saved by v0.2's auto mode, which was removed
-  // A class that has since been removed from the character: back to plain 2d6.
-  if (skill !== "none" && skill !== "adv" && actor.items.get(skill)?.type !== "skill") skill = "none";
+  // A class that has since been removed from the character: back to the default
+  // (Adventurer Level for the Adventurer checks, plain 2d6 for the rest).
+  if (skill !== "none" && skill !== "adv" && actor.items.get(skill)?.type !== "skill") skill = fallback;
   return { skill, mod: num(saved.mod), star: !!saved.star };
 }
 
 /**
  * Class level + ability bonus for the chosen source, as the system computes it.
- * (getState has already turned a removed class into "none".)
+ * (getState has already turned a removed class into the check's default.)
  * @returns {{ base:number, source:string|null }}  source is null for plain 2d6
  */
 function resolve(actor, check, state) {
