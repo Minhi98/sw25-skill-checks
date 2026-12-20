@@ -221,3 +221,7 @@ a.sw25sa-check-link .sw25sa-check-tn { opacity: .75; font-size: .92em; }
 .sw25sa-prompt-input { flex: 1; display: flex; min-width: 0; }
 .sw25sa-prompt-input[hidden] { display: none; }
 .sw25sa-prompt-input > input, .sw25sa-prompt-input > select { flex: 1; min-width: 0; }
+.sw25sa-prompt .sw25sa-prompt-flag > label { flex: 1 1 auto; white-space: nowrap; }
+.sw25sa-prompt .sw25sa-prompt-flag > .form-fields { flex: 0 0 auto; }
+.sw25sa-outcome.pending { font-weight: 400; font-style: italic; opacity: .75; }
+a.sw25sa-check-link .sw25sa-check-hidden { font-size: .8em; opacity: .6; }

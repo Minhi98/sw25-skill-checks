@@ -67,6 +67,15 @@ Hooks.once("init", () => {
     default: "ability", // "ability" | "package" – the toggle in the card header
     onChange: rerenderSheets,
   });
+  game.settings.register(MODULE_ID, "hideTN", {
+    name: "SW25SC.Settings.HideTN.Name",
+    hint: "SW25SC.Settings.HideTN.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: () => ui.chat?.render?.(),
+  });
   registerClassHooks();
   registerStraightRollHooks();
   registerLanguageHooks();

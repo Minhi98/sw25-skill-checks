@@ -199,7 +199,10 @@
       "Failure": "Failure",
       "Successes": "{n} of {of} succeeded",
       "AutoSuccess": "automatic success (6-6)",
-      "AutoFailure": "automatic failure (1-1)"
+      "AutoFailure": "automatic failure (1-1)",
+      "HiddenTip": "Players don't see the target number",
+      "Pending": "Waiting for the GM…",
+      "NoTN": "The GM's target number for this check wasn't found."
     },
     "Prompt": {
       "Title": "Check Prompt",
@@ -234,15 +237,22 @@
         "overwhelming": "Overwhelming"
       },
       "TNGuide": {
-        "5": "Almost anyone manages it, class or not",
+        "5": "Even someone without the class almost always succeeds",
         "7": "An untrained person gets there in a few minutes",
-        "9": "Easy with the class, hard without",
+        "9": "A person with class knowledge should make it; otherwise, it will be tough",
         "11": "A coin flip for someone untrained",
-        "13": "The class alone needs some luck",
+        "13": "You are lucky to succeed with only class knowledge",
         "15": "Takes real experience in the class",
-        "17": "High class level and a trained ability",
+        "17": "In addition to a high class level, you will also need special training",
         "19": "Only a well-trained master",
-        "21": "Ability, class and luck all at once"
+        "21": "Requires abilities, an applicable class, and even a bit of luck"
+      },
+      "HiddenNote": "Target number (hidden from players): {tn}"
+    },
+    "Settings": {
+      "HideTN": {
+        "Name": "Hide target numbers from players",
+        "Hint": "Check prompt buttons and rolls don't show players the target number, only whether they succeeded. The prompt keeps the number in a message to the GM only, so players' clients never receive it; the GM's client judges the roll (a GM needs to be logged in)."
       }
     }
   }

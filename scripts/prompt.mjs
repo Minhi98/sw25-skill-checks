@@ -12,7 +12,7 @@
  */
 import { ABILITIES, CHECKS } from "./checks-data.mjs";
 import { MODULE_ID, mapItems, norm } from "./items.mjs";
-import { checkLabel, isNaturalCheck, parseTN, specText } from "./checklinks.mjs";
+import { checkLabel, hideTN, isNaturalCheck, parseTN, specText } from "./checklinks.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const loc = (k) => game.i18n.localize(k);
@@ -124,12 +124,12 @@ class CheckPrompt extends foundry.applications.api.ApplicationV2 {
       <ul class="sw25sa-prompt-chips"></ul>
       ${tnField()}
       ${modField()}
-      <div class="form-group">
+      <div class="form-group sw25sa-prompt-flag">
         <label><i class="fa-solid fa-tree"></i> ${esc(loc("SW25SC.Prompt.Natural"))}</label>
         <div class="form-fields"><input type="checkbox" name="natural"></div>
         <p class="hint">${esc(loc("SW25SC.Prompt.NaturalHint"))}</p>
       </div>
-      <div class="form-group">
+      <div class="form-group sw25sa-prompt-flag">
         <label><i class="fa-solid fa-eye-slash"></i> ${esc(loc("SW25SC.Prompt.Secret"))}</label>
         <div class="form-fields"><input type="checkbox" name="secret"></div>
         <p class="hint">${esc(loc("SW25SC.Prompt.SecretHint"))}</p>
@@ -220,10 +220,24 @@ class CheckPrompt extends foundry.applications.api.ApplicationV2 {
   }
 
   static async #onSubmit() {
-    const links = this.#links();
-    if (!links.length) return;
+    if (!this.#picked.length) return;
+    const settings = this.#settings();
     const title = this.element.querySelector('[name="title"]').value.trim();
-    const content = (title ? `<h3 class="sw25sa-prompt-title">${esc(title)}</h3>` : "") + links.map((l) => `<p>${l}</p>`).join("");
+    const heading = title ? `<h3 class="sw25sa-prompt-title">${esc(title)}</h3>` : "";
+    let links = this.#links();
+    if (hideTN() && settings.tn.length) {
+      // the TN goes in a message to the GM only (players' clients never get it); the links point to it
+      const ref = foundry.utils.randomID();
+      links = this.#picked.map((head) => `@SWCheck[${specText({ ...specOfHead(head), ...settings, tn: [], ref })}]`);
+      const names = this.#picked.map((head) => esc(checkLabel(specOfHead(head)))).join(", ");
+      await ChatMessage.create({
+        speaker: { alias: game.user.name },
+        whisper: game.users.filter((u) => u.isGM).map((u) => u.id),
+        content: `<p><i class="fa-solid fa-lock"></i> ${esc(game.i18n.format("SW25SC.Prompt.HiddenNote", { tn: settings.tn.join("/") }))}</p>${heading}<p>${names}</p>`,
+        flags: { [MODULE_ID]: { hiddenTN: { [ref]: settings.tn } } },
+      });
+    }
+    const content = heading + links.map((l) => `<p>${l}</p>`).join("");
     await ChatMessage.create({ speaker: { alias: game.user.name }, content, flags: { [MODULE_ID]: { checkPrompt: true } } });
   }
 }

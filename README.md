@@ -116,13 +116,19 @@ Only combat feats (the system's Feats items) go in the slots. The slot is saved 
 game.modules.get("sw25-skill-checks").api.checkPrompt();
 ```
 - **Checks:** pick one or more: any of the 43 checks (grouped by ability), Adventurer Level + an ability, or a custom check that a player's character has. A check that comes in two abilities (Climb) adds both; remove the one you don't want.
-- **Target number:** **Custom** takes one (12) or several (10/13/16, e.g. for Monster Knowledge): with several, the roll says how many it beat. **Guideline** picks one from the core rulebook's target-number guidelines for GMs (5 to 21, from "almost anyone manages it" to "ability, class and luck all at once").
+- **Target number:** **Custom** takes one (12) or several (10/13/16, e.g. for Monster Knowledge): with several, the roll says how many it beat. **Guideline** picks one from the target-number guidelines for GMs (5 to 21, from "even someone without the class almost always succeeds" to "requires abilities, an applicable class, and even a bit of luck").
 - **Modifier:** added to everyone's roll. **Custom** takes any number; **Guideline** picks a degree of advantage or disadvantage from the core rulebook's guidelines (slight ±1, apparent ±2, severe ±3, overwhelming ±4).
 - **Natural environment** 🌲: for the checks a Ranger can make only outdoors (Listen, Search, Notice…), a character with Ranger rolls with it when that's higher.
 - **Roll blind:** only the GM sees the results.
 - **Message:** an optional title above the buttons.
 
 **Post to chat** posts one button per check. The **Links** box shows the same as text: copy it into a journal and the buttons work there too.
+
+**Hidden target numbers.** The module setting **Hide target numbers from players** (on by default) keeps the TN to the GM:
+- The prompt posts its buttons without the TN and sends the TN to the GM in a whisper (🔒). Players' clients never receive a whisper meant for someone else, so the number isn't anywhere on their side.
+- A player's roll shows "Waiting for the GM…" until the GM's client fills in Success or Failure (a GM needs to be logged in). With several TNs it says how many it beat, not which.
+- The GM's buttons still show the TN, with a 🔒.
+- A link written by hand with `tn:` has the number in its text. Its button hides it from players, but the text itself isn't secret.
 
 **The buttons.** Clicking one rolls that check for the clicker's own character: the tokens they control, or else their assigned character. The roll is the check item's own: 2d6 + its Base (class, ability, Mod, effects and gear), then the prompt's modifier. 6-6 is an automatic success and 1-1 an automatic failure (the system's session tally counts it). A character without that check rolls it straight (2d6). The check is found by the module's key, so it works whatever language the item's name is in.
 

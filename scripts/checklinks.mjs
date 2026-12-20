@@ -13,6 +13,12 @@
  *     secret:  rolled blind (only the GM sees the result)
  *     {…}:     the button's text (otherwise the check's name in the reader's language, and the TN)
  *
+ * Hidden target numbers (the module setting "Hide target numbers from players", on by default):
+ * the prompt posts its links without the TN (…|ref:<id>) and puts the TN in a message whispered
+ * to the GM, which players' clients never receive. A player's roll then waits for the GM's
+ * client, which adds Success / Failure to it. Buttons and rolls show the TN to the GM only.
+ * (A link written by hand with tn: still has the number in its text; its button hides it.)
+ *
  * The roll is the check item's own: 2d6 (or the item's formula) + its Base, which has the
  * class, ability, Mod, effects and gear in it, then the link's modifier. 6-6 is an automatic
  * success and 1-1 an automatic failure. A character without the check rolls it straight (2d6).
@@ -25,6 +31,22 @@ const loc = (k) => game.i18n.localize(k);
 const fmt = (k, d) => game.i18n.format(k, d);
 const num = (v) => Number(v) || 0;
 const ABILITY_KEYS = ABILITIES.map((a) => a.key);
+/** Is the module set to keep target numbers from players? */
+export function hideTN() {
+  try { return !!game.settings.get(MODULE_ID, "hideTN"); } catch { return false; }
+}
+
+/** The target numbers kept for a hidden-TN link (only the GM's client has them). */
+export function hiddenTN(ref) {
+  if (!ref || !game.messages) return null;
+  const msgs = game.messages.contents ?? [...game.messages];
+  for (let i = msgs.length - 1; i >= 0; i--) {
+    const tn = msgs[i].flags?.[MODULE_ID]?.hiddenTN?.[ref];
+    if (tn) return tn;
+  }
+  return null;
+}
+
 const PATTERN = /@SWCheck\[([^\]\n]+)\](?:\{([^}\n]+)\})?/gi;
 
 /* -------------------------------------------- */
@@ -57,6 +79,7 @@ export function parseSpec(text) {
       case "mod": spec.mod = Math.trunc(num(v)); break;
       case "natural": spec.natural = true; break;
       case "secret": case "blind": spec.secret = true; break;
+      case "ref": spec.ref = v.replace(/[^A-Za-z0-9]/g, ""); break;
     }
   }
   return spec;
@@ -74,6 +97,7 @@ export function specText(spec) {
   if (spec.mod) parts.push(`mod:${spec.mod > 0 ? "+" : ""}${spec.mod}`);
   if (spec.natural && isNaturalCheck(spec)) parts.push("natural");
   if (spec.secret) parts.push("secret");
+  if (spec.ref) parts.push(`ref:${spec.ref}`);
   return parts.join("|");
 }
 
@@ -97,10 +121,20 @@ export function checkLabel(spec) {
 
 const signed = (n) => (n > 0 ? `+${n}` : `${n}`);
 
-/** "TN 12", "TN 10/13/16", with the modifier: what the button and the roll show. */
-function tnText(spec) {
+/** The link's target numbers as this user may know them (the GM looks up hidden ones). */
+function knownTN(spec) {
+  if (spec.tn.length) return spec.tn;
+  return spec.ref && game.user.isGM ? hiddenTN(spec.ref) ?? [] : [];
+}
+
+/**
+ * "TN 12", "TN 10/13/16", with the modifier: what the button and the roll show.
+ * forAll: text everyone sees (the roll's chat message), so a hidden TN is left out.
+ */
+function tnText(spec, { forAll = false } = {}) {
   const bits = [];
-  if (spec.tn.length) bits.push(fmt("SW25SC.Link.TN", { tn: spec.tn.join("/") }));
+  const tn = forAll ? (hideTN() ? [] : spec.tn) : hideTN() && !game.user.isGM ? [] : knownTN(spec);
+  if (tn.length) bits.push(fmt("SW25SC.Link.TN", { tn: tn.join("/") }));
   if (spec.mod) bits.push(signed(spec.mod));
   return bits.join(" ");
 }
@@ -113,6 +147,7 @@ function linkElement(raw, spec, label) {
   const icons = [
     spec.natural && isNaturalCheck(spec) ? '<i class="fa-solid fa-tree" inert></i>' : "",
     spec.secret ? '<i class="fa-solid fa-eye-slash" inert></i>' : "",
+    game.user.isGM && hideTN() && (spec.ref || spec.tn.length) ? '<i class="fa-solid fa-lock sw25sa-check-hidden" inert></i>' : "",
   ].join("");
   const text = label ? esc(label) : `${esc(checkLabel(spec))}${tnText(spec) ? ` <span class="sw25sa-check-tn">${esc(tnText(spec))}</span>` : ""}`;
   a.innerHTML = `<i class="fa-solid fa-dice-d6" inert></i>${text}${icons}`;
@@ -120,6 +155,7 @@ function linkElement(raw, spec, label) {
     loc("SW25SC.Link.Tip"),
     spec.natural && isNaturalCheck(spec) ? loc("SW25SC.Link.NaturalTip") : "",
     spec.secret ? loc("SW25SC.Link.SecretTip") : "",
+    game.user.isGM && hideTN() && (spec.ref || spec.tn.length) ? loc("SW25SC.Link.HiddenTip") : "",
   ].filter(Boolean).join("<br>");
   a.dataset.tooltip = tip;
   return a;
@@ -172,7 +208,7 @@ function rollPlan(actor, spec) {
   return { dice: item.system.formula || "2d6", base, label };
 }
 
-/** Success / failure text for a roll against the link's target numbers. */
+/** Success / failure text for a roll against the link's target numbers (spec.tn). */
 function outcome(roll, spec) {
   const d = roll.dice?.[0];
   const pair = d && d.faces === 6 && d.results.length === 2 ? d.results.map((r) => r.result) : null;
@@ -186,8 +222,9 @@ function outcome(roll, spec) {
   let text;
   if (spec.tn.length === 1) text = loc(wins ? "SW25SC.Link.Success" : "SW25SC.Link.Failure");
   else {
-    const list = spec.tn.map((tn, i) => `${tn} ${passes[i] ? "✓" : "✗"}`).join(" · ");
-    text = `${fmt("SW25SC.Link.Successes", { n: wins, of: spec.tn.length })} (${list})`;
+    text = fmt("SW25SC.Link.Successes", { n: wins, of: spec.tn.length });
+    // which ones it beat would give the numbers away
+    if (!hideTN()) text += ` (${spec.tn.map((tn, i) => `${tn} ${passes[i] ? "✓" : "✗"}`).join(" · ")})`;
   }
   return `<div class="sw25sa-outcome ${cls}">${esc(text)}${auto ? ` <span class="sw25sa-outcome-auto">— ${esc(auto)}</span>` : ""}</div>`;
 }
@@ -203,18 +240,38 @@ export async function rollLink(raw) {
     const terms = [plan.dice, plan.base, spec.mod].filter((t, i) => i === 0 || t);
     const formula = terms.map((t, i) => (i === 0 ? t : t > 0 ? `+ ${t}` : `- ${-t}`)).join(" ");
     const roll = await new Roll(formula, actor.getRollData()).evaluate();
-    const flavor = `${esc(plan.label)} (${esc(loc("SW25.Check"))})${tnText(spec) ? ` · ${esc(tnText(spec))}` : ""}`;
+    const shown = tnText(spec, { forAll: true });
+    const flavor = `${esc(plan.label)} (${esc(loc("SW25.Check"))})${shown ? ` · ${esc(shown)}` : ""}`;
+    // a hidden TN: the GM's client judges it (see judgePending); the GM can judge it right away
+    const tn = knownTN(spec);
+    const waiting = !!spec.ref && !tn.length;
+    const result = waiting
+      ? `<div class="sw25sa-outcome pending">${esc(loc("SW25SC.Link.Pending"))}</div>`
+      : outcome(roll, { ...spec, tn });
     const data = {
       speaker: ChatMessage.getSpeaker({ actor, token }),
       flavor,
-      content: `${await roll.render()}${outcome(roll, spec)}`,
+      content: `${await roll.render()}${result}`,
       rolls: [roll],
       sound: CONFIG.sounds?.dice,
-      flags: { [MODULE_ID]: { checkLink: raw } },
+      flags: { [MODULE_ID]: { checkLink: raw, ...(waiting ? { pending: spec.ref } : {}) } },
     };
     ChatMessage.applyRollMode(data, spec.secret ? "blindroll" : game.settings.get("core", "rollMode"));
     await ChatMessage.create(data);
   }
+}
+
+/** The GM's client adds Success / Failure to a player's roll against a hidden TN. */
+export async function judgePending(message) {
+  const ref = message.flags?.[MODULE_ID]?.pending;
+  if (!ref || !game.user.isGM || game.users.activeGM?.id !== game.user.id) return;
+  const spec = parseSpec(message.flags[MODULE_ID].checkLink);
+  const roll = message.rolls?.[0];
+  if (!spec || !roll) return;
+  const tn = hiddenTN(ref);
+  const result = tn ? outcome(roll, { ...spec, tn }) : `<div class="sw25sa-outcome">${esc(loc("SW25SC.Link.NoTN"))}</div>`;
+  const content = String(message.content).replace(/<div class="sw25sa-outcome pending">[\s\S]*?<\/div>/, result);
+  await message.update({ content, [`flags.${MODULE_ID}.pending`]: null });
 }
 
 /* -------------------------------------------- */
@@ -244,6 +301,10 @@ export function registerCheckLinks() {
     try { await rollLink(link.dataset.swCheck); }
     catch (err) { console.error(`${MODULE_ID} | check link`, err); }
     finally { setTimeout(() => busy.delete(link), 800); }
+  });
+
+  Hooks.on("createChatMessage", (message) => {
+    judgePending(message).catch((err) => console.error(`${MODULE_ID} | hidden target number`, err));
   });
 
   // a chat message whose text wasn't enriched still gets its buttons
