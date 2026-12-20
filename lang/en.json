@@ -4,7 +4,6 @@
     "RollLabel": "{name} Check",
     "NoClass": "— (plain 2d6)",
     "MissingClass": "(class removed)",
-    "UsualClass": "Usual class",
     "Col": {
       "Check": "Check",
       "Class": "Class",
@@ -28,7 +27,7 @@
       "tools": "−4 without Scout's Tools",
       "metal": "−4 in metal armor",
       "disguise": "−4 when disguising someone else",
-      "tn10": "Target Number 10",
+      "tn10": "Target Number 10 (before modifiers)",
       "rider": "Rider cannot identify the weak point",
       "armor": "Penalty depends on the armor worn"
     },
@@ -89,7 +88,7 @@
       "hide": "Stay in the shadows and move silently.",
       "acrobatics": "Keep your balance on bad footing.",
       "riding": "Control a mount ridden with the Rider class.",
-      "swim": "Swim through water.",
+      "swim": "Swim across water, and cope better while in it.",
       "jump": "Leap far or high.",
       "climbAgi": "Climb walls and cliffs.",
       "follow": "Trail another party without being noticed.",
@@ -97,11 +96,11 @@
       "strength": "Do something by raw strength.",
       "track": "Find footprints and other traces, and where they lead.",
       "notice": "Spot something unusual or unnatural.",
-      "investigation": "Get a clue from an NPC.",
+      "investigation": "Use your contacts to get a clue from an NPC.",
       "listen": "Hear speech and sounds through walls or far away.",
       "dangerSense": "Sense danger that is about to strike.",
       "insight": "Find out whether you know about a subject.",
-      "weakness": "Keep the mount's weak point from being found.",
+      "weakness": "Keep enemies from learning your mount's weak point.",
       "detect": "See through lies, illusions and disguises.",
       "banish": "Send a summoned Daemon back to its realm.",
       "search": "Find traps, hidden doors and hidden objects.",
@@ -113,8 +112,8 @@
       "appraise": "Examine an item or tool to learn its use and effects.",
       "herbology": "Judge how well herbs and medicines work.",
       "spotTraps": "Notice a trap in the moment.",
-      "evocation": "Use Evocation.",
-      "performance": "Perform as a Bard for special effects.",
+      "evocation": "Use an Evocation.",
+      "performance": "Perform Spellsongs and Finales.",
       "accuracy": "Hit with a weapon.",
       "evasion": "Dodge weapon attacks and projectiles.",
       "initiative": "Decide who acts first in combat.",
@@ -145,6 +144,14 @@
       "movement": "Movement",
       "observation": "Observation",
       "knowledge": "Knowledge"
+    },
+    "Time": {
+      "instant": "Instant",
+      "round": "10 seconds (1 round)",
+      "minute": "1 minute (6 rounds)",
+      "tenMinutes": "10 minutes (60 rounds)",
+      "hour": "1 hour",
+      "minuteOrRound": "1 minute (6 rounds) or 10 seconds (1 round)"
     }
   }
 }

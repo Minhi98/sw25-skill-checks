@@ -14,7 +14,7 @@ Each row has:
 | Column | What it does |
 |---|---|
 | **☆** | Shows the check in the Battle tab's **Check** card, next to the system's starred checks. Click again (or the × in the Battle tab) to remove it. |
-| **Check** | Click to roll. Hover to see what the check does, which class usually has it, and any rule notes (−4 without Scout's Tools, Ranger only in natural environments, and so on). A small `*` means the check has notes. |
+| **Check** | Click to roll. Hover for a one-line description, where the rules are (e.g. CR1 p102), the time required and any rule notes (−4 without Scout's Tools, Ranger only in natural environments, and so on). A small `*` means the check has notes. |
 | **Class** | One of the character's classes, **Adventurer Level**, or **— (plain 2d6)**. Swim, Jump, Climb (Str), Strength and Detect start on Adventurer Level. Everything else starts on plain 2d6. |
 | **Base** | Class level + ability bonus + your modifier. These are the same numbers as the system's Class table, so level-ups and effects carry over automatically. Click to roll. |
 | **Mod** | A free modifier for that check. |
@@ -26,11 +26,11 @@ The buttons at the top right of the card switch between two layouts. Each user's
 - **By ability**: every check, grouped by Dexterity, Agility, Strength, Vitality, Intelligence and Spirit.
 - **By package**: only the four check packages, each with its checks in rulebook order.
   - **Technique** (Dex): Conceal, First Aid, Disable Device, Pickpocket, Disguise, Set Trap
-  - **Movement** (Agi): Tumble, Hide, Acrobatics, Climb, Follow, Initiative
+  - **Movement** (Agi): Tumble, Hide, Acrobatics, Climb, Follow, Initiative, Riding
   - **Observation** (Int): Track, Notice, Listen, Danger Sense, Search, Meteorology, Spot Traps
-  - **Knowledge** (Int): Insight, Cartography, Appraise, Pathology, Literature, Engineering, Herbology, Monster Knowledge
+  - **Knowledge** (Int): Insight, Cartography, Appraise, Pathology, Literature, Engineering, Herbology, Monster Knowledge, Weakness
 
-  Initiative and Monster Knowledge are duplicates of system checks, so they only appear while **Add Duplicate Skills** is on.
+  Riding and Weakness come from the Rider's packages in CR3. Initiative and Monster Knowledge are duplicates of system checks, so they only appear while **Add Duplicate Skills** is on.
   Checks outside the packages (Swim, Jump, Strength, Detect and so on) are only in the By ability view.
 
 ## Battle tab

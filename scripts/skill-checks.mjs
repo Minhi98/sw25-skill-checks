@@ -128,14 +128,16 @@ function describe(actor, check) {
   const total = res.base + state.mod;
   const formula = formulaFor(total);
 
-  // Tooltip: what it does, who normally has it, rule notes, where the system has it too.
-  const tipHtml = [
-    `<strong>${esc(rollLabel)}</strong>`,
-    esc(loc(`SW25SC.Desc.${check.key}`)),
-    `<em>${esc(loc("SW25SC.UsualClass"))}:</em> ${esc(check.classes)}`,
+  // Tooltip: a one-line description and where the rules are ("CR1 p102"); below a line, the extra info.
+  const ref = check.ref ? `<p class="sw25sc-tip-ref">${esc(check.ref)}</p>` : "";
+  const extra = [
+    check.time ? `<i class="fa-solid fa-hourglass-half"></i> ${esc(loc(`SW25SC.Time.${check.time}`))}` : null,
     ...(check.notes ?? []).map((n) => `• ${esc(loc(`SW25SC.Note.${n}`))}`),
-    ...(check.dup ? [`<em>${esc(loc(`SW25SC.Dup.${check.dup}`))}</em>`] : []),
-  ].join("<br>");
+    check.dup ? `<em>${esc(loc(`SW25SC.Dup.${check.dup}`))}</em>` : null,
+  ].filter(Boolean);
+  const tipHtml = `<strong>${esc(rollLabel)}</strong>`
+    + `<p>${esc(loc(`SW25SC.Desc.${check.key}`))}</p>${ref}`
+    + (extra.length ? `<hr><p class="sw25sc-tip-extra">${extra.join("<br>")}</p>` : "");
 
   const rollAttrs = `data-roll="${formula}" data-label="${esc(rollLabel)}" data-checktype=""`;
   return { check, state, res, name, rollLabel, total, formula, tipHtml, rollAttrs };
@@ -256,7 +258,7 @@ function buildRow(d, skills, advLevel, editable) {
   return `
     <li class="${classes.join(" ")}" data-sw25sc-key="${check.key}">
       ${star}
-      <span class="sw25sc-name rollable" ${d.rollAttrs} data-tooltip-html="${esc(d.tipHtml)}" data-tooltip="${esc(d.tipHtml)}" data-tooltip-direction="UP">${esc(d.name)}${marks}${dupMark}</span>
+      <span class="sw25sc-name rollable" ${d.rollAttrs} data-tooltip-html="${esc(d.tipHtml)}" data-tooltip="${esc(d.tipHtml)}" data-tooltip-class="sw25sc-tooltip" data-tooltip-direction="UP">${esc(d.name)}${marks}${dupMark}</span>
       <select class="sw25sc-skill" ${editable ? "" : "disabled"}>${opts.join("")}</select>
       <span class="sw25sc-base rollable" ${d.rollAttrs} data-tooltip-text="${esc(d.formula)}" data-tooltip="${esc(d.formula)}">${d.total}</span>
       <input class="sw25sc-mod" type="number" step="1" value="${state.mod}" ${editable ? "" : "disabled"}/>
@@ -306,7 +308,7 @@ function addBattleRows(app, actor, battleList, editable) {
     return `
       <li class="n-chk-row sw25sc-chk-row" data-sw25sc-key="${d.check.key}">
         <span class="sw25sc-chk-icon"><i class="fa-solid fa-dice"></i></span>
-        <span class="n-chk-name" data-tooltip-html="${esc(d.tipHtml)}" data-tooltip="${esc(d.tipHtml)}">${esc(label)}</span>
+        <span class="n-chk-name" data-tooltip-html="${esc(d.tipHtml)}" data-tooltip="${esc(d.tipHtml)}" data-tooltip-class="sw25sc-tooltip">${esc(label)}</span>
         <a class="rollable n-btn" ${d.rollAttrs}><b>${signed(d.total)}</b></a>
         ${unpin}
       </li>`;

@@ -91,3 +91,11 @@
 .sw25sc-group-name, .sw25sc-group-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sw25sc-group-sub { font-weight: 400; font-size: 11.5px; color: var(--sc-soft); }
 .sw25sc-group-sub em { margin-left: 3px; }
+
+/* check tooltips (Foundry's tooltip element, given this class) */
+.sw25sc-tooltip { max-width: 320px; text-align: left; line-height: 1.35; }
+.sw25sc-tooltip p { margin: 3px 0 0; }
+.sw25sc-tooltip .sw25sc-tip-ref { font-style: italic; opacity: .8; }
+.sw25sc-tooltip hr { margin: 6px 0 4px; border: 0; border-top: 1px solid currentColor; opacity: .35; }
+.sw25sc-tooltip .sw25sc-tip-extra { margin: 0; font-size: .92em; }
+.sw25sc-tooltip .sw25sc-tip-extra .fa-hourglass-half { width: 1em; text-align: center; opacity: .85; }

@@ -3,9 +3,11 @@
  *
  * key      – stable id, used for the actor flag and the lang key (SW25SC.Check.<key>)
  * ability  – sw25-ru ability key: dex | agi | str | vit | int | mnd (Spirit)
- * classes  – which class (or Adventurer level) normally applies; shown as a hint only
+ * classes  – which class (or Adventurer level) normally applies; reference only, not shown
  * notes    – footnote markers from the rulebook table (see SW25SC.Note.*)
  * adv      – true when the check always uses Adventurer level (pre-selected for new characters)
+ * ref      – where the full rules are ("CR1 p102"), shown in the tooltip
+ * time     – time required, a SW25SC.Time key: instant | round | minute | tenMinutes | hour | minuteOrRound
  * dup      – the sw25-ru sheet already rolls this check; shown only while the
  *            "Add Duplicate Skills" setting is on (the default). The value says where the system has it:
  *              item   – a default check item on every character (Check tab)
@@ -24,73 +26,74 @@ export const ABILITIES = [
 
 export const CHECKS = [
   // Dexterity
-  { key: "conceal", ability: "dex", classes: "Scout, Ranger" },
-  { key: "firstAid", ability: "dex", classes: "Ranger" },
-  { key: "disableDevice", ability: "dex", classes: "Scout, Ranger", notes: ["natural", "tools"] },
-  { key: "pickpocket", ability: "dex", classes: "Scout" },
-  { key: "disguise", ability: "dex", classes: "Scout", notes: ["disguise"] },
-  { key: "accuracy", ability: "dex", classes: "Warrior-type class", dup: "battle" },
-  { key: "setTrap", ability: "dex", classes: "Scout, Ranger", notes: ["natural", "tools"] },
+  { key: "conceal", ability: "dex", classes: "Scout, Ranger", ref: "CR1 p102", time: "minute" },
+  { key: "firstAid", ability: "dex", classes: "Ranger", ref: "CR1 p102", time: "tenMinutes" },
+  { key: "disableDevice", ability: "dex", classes: "Scout, Ranger", notes: ["natural", "tools"], ref: "CR1 p102", time: "minute" },
+  { key: "pickpocket", ability: "dex", classes: "Scout", ref: "CR1 p102", time: "round" },
+  { key: "disguise", ability: "dex", classes: "Scout", notes: ["disguise"], ref: "CR1 p102", time: "tenMinutes" },
+  { key: "accuracy", ability: "dex", classes: "Warrior-type class", dup: "battle", ref: "CR1 p102", time: "instant" },
+  { key: "setTrap", ability: "dex", classes: "Scout, Ranger", notes: ["natural", "tools"], ref: "CR1 p102", time: "tenMinutes" },
 
   // Agility
-  { key: "tumble", ability: "agi", classes: "Scout, Ranger" },
-  { key: "hide", ability: "agi", classes: "Scout, Ranger" },
-  { key: "evasion", ability: "agi", classes: "Fighter, Grappler, Fencer, Battle Dancer", dup: "battle" },
-  { key: "acrobatics", ability: "agi", classes: "Scout, Ranger", notes: ["tools"] },
-  { key: "riding", ability: "agi", classes: "Rider" },
-  { key: "swim", ability: "agi", classes: "Adventurer", adv: true },
-  { key: "initiative", ability: "agi", classes: "Scout, Tactician", dup: "item" },
-  { key: "jump", ability: "agi", classes: "Adventurer", adv: true, notes: ["tn10"] },
-  { key: "climbAgi", ability: "agi", classes: "Scout, Ranger", notes: ["tn10"] },
-  { key: "follow", ability: "agi", classes: "Scout, Ranger", notes: ["metal"] },
+  { key: "tumble", ability: "agi", classes: "Scout, Ranger", notes: ["metal"], ref: "CR1 p104", time: "instant" },
+  { key: "hide", ability: "agi", classes: "Scout, Ranger", notes: ["metal"], ref: "CR1 p104", time: "minute" },
+  { key: "evasion", ability: "agi", classes: "Fighter, Grappler, Fencer, Battle Dancer", dup: "battle", ref: "CR1 p104", time: "instant" },
+  { key: "acrobatics", ability: "agi", classes: "Scout, Ranger", notes: ["metal"], ref: "CR1 p104", time: "minute" },
+  { key: "riding", ability: "agi", classes: "Rider", ref: "CR3 p82", time: "minute" },
+  { key: "swim", ability: "agi", classes: "Adventurer", adv: true, ref: "CR2 p40", time: "minuteOrRound" },
+  { key: "initiative", ability: "agi", classes: "Scout, Tactician", dup: "item", ref: "CR1 p104", time: "instant" },
+  { key: "jump", ability: "agi", classes: "Adventurer", adv: true, notes: ["tn10"], ref: "CR1 p104", time: "round" },
+  { key: "climbAgi", ability: "agi", classes: "Scout, Ranger", notes: ["tn10"], ref: "CR1 p104, p111", time: "minute" },
+  { key: "follow", ability: "agi", classes: "Scout, Ranger", notes: ["metal"], ref: "CR1 p104", time: "tenMinutes" },
 
   // Strength
-  { key: "climbStr", ability: "str", classes: "Adventurer", adv: true, notes: ["tn10"] },
-  { key: "strength", ability: "str", classes: "Adventurer", adv: true },
+  { key: "climbStr", ability: "str", classes: "Adventurer", adv: true, notes: ["tn10"], ref: "CR1 p111", time: "minute" },
+  { key: "strength", ability: "str", classes: "Adventurer", adv: true, ref: "CR1 p111", time: "round" },
 
   // Vitality
-  { key: "death", ability: "vit", classes: "Adventurer", adv: true, dup: "button" },
-  { key: "fortitude", ability: "vit", classes: "Adventurer", adv: true, dup: "item" },
+  { key: "death", ability: "vit", classes: "Adventurer", adv: true, dup: "button", ref: "CR1 p110", time: "instant" },
+  { key: "fortitude", ability: "vit", classes: "Adventurer", adv: true, dup: "item", ref: "CR1 p110", time: "instant" },
 
   // Intelligence
-  { key: "track", ability: "int", classes: "Scout, Ranger" },
-  { key: "notice", ability: "int", classes: "Scout, Ranger", notes: ["natural"] },
-  { key: "investigation", ability: "int", classes: "Any class" },
-  { key: "listen", ability: "int", classes: "Scout, Ranger" },
-  { key: "dangerSense", ability: "int", classes: "Scout, Ranger" },
-  { key: "insight", ability: "int", classes: "Sage, Alchemist" },
-  { key: "weakness", ability: "int", classes: "Rider" },
-  { key: "detect", ability: "int", classes: "Adventurer", adv: true },
-  { key: "banish", ability: "int", classes: "Warlock" },
-  { key: "search", ability: "int", classes: "Scout, Ranger, Geomancer", notes: ["natural"] },
-  { key: "cartography", ability: "int", classes: "Scout, Ranger, Sage, Rider" },
-  { key: "meteorology", ability: "int", classes: "Scout, Ranger, Geomancer" },
-  { key: "pathology", ability: "int", classes: "Sage, Ranger" },
-  { key: "evocation", ability: "int", classes: "Alchemist" },
-  { key: "literature", ability: "int", classes: "Sage, Alchemist" },
-  { key: "engineering", ability: "int", classes: "Sage" },
-  { key: "appraise", ability: "int", classes: "Scout, Sage" },
-  { key: "spellcasting", ability: "int", classes: "Wizard-type class", notes: ["armor"], dup: "magic" },
-  { key: "monsterKnowledge", ability: "int", classes: "Sage, Rider", notes: ["rider"], dup: "item" },
-  { key: "herbology", ability: "int", classes: "Sage, Rider, Alchemist" },
-  { key: "spotTraps", ability: "int", classes: "Scout, Ranger", notes: ["natural"] },
+  { key: "track", ability: "int", classes: "Scout, Ranger", ref: "CR1 p106", time: "minute" },
+  { key: "notice", ability: "int", classes: "Scout, Ranger", notes: ["natural"], ref: "CR1 p106", time: "instant" },
+  { key: "investigation", ability: "int", classes: "Any class", ref: "CR2 p40", time: "hour" },
+  { key: "listen", ability: "int", classes: "Scout, Ranger", ref: "CR1 p106", time: "round" },
+  { key: "dangerSense", ability: "int", classes: "Scout, Ranger", ref: "CR1 p106", time: "instant" },
+  { key: "insight", ability: "int", classes: "Sage, Alchemist", ref: "CR1 p106", time: "instant" },
+  { key: "weakness", ability: "int", classes: "Rider", ref: "CR3 p82", time: "instant" },
+  { key: "detect", ability: "int", classes: "Adventurer", adv: true, ref: "CR1 p106", time: "round" },
+  { key: "banish", ability: "int", classes: "Warlock", ref: "ML p34" },
+  { key: "search", ability: "int", classes: "Scout, Ranger, Geomancer", notes: ["natural"], ref: "CR1 p106", time: "tenMinutes" },
+  { key: "cartography", ability: "int", classes: "Scout, Ranger, Sage, Rider", notes: ["natural"], ref: "CR1 p106", time: "tenMinutes" },
+  { key: "meteorology", ability: "int", classes: "Scout, Ranger, Geomancer", ref: "CR1 p106", time: "minute" },
+  { key: "pathology", ability: "int", classes: "Sage, Ranger", ref: "CR1 p106", time: "tenMinutes" },
+  { key: "evocation", ability: "int", classes: "Alchemist", ref: "CR3 p82", time: "instant" },
+  { key: "literature", ability: "int", classes: "Sage, Alchemist", ref: "CR1 p106", time: "tenMinutes" },
+  { key: "engineering", ability: "int", classes: "Sage", ref: "CR1 p106", time: "tenMinutes" },
+  { key: "appraise", ability: "int", classes: "Scout, Sage", ref: "CR1 p106", time: "tenMinutes" },
+  { key: "spellcasting", ability: "int", classes: "Wizard-type class", notes: ["armor"], dup: "magic", ref: "CR1 p106", time: "instant" },
+  { key: "monsterKnowledge", ability: "int", classes: "Sage, Rider", notes: ["rider"], dup: "item", ref: "CR1 p106", time: "instant" },
+  { key: "herbology", ability: "int", classes: "Sage, Rider, Alchemist", ref: "CR1 p106", time: "minute" },
+  { key: "spotTraps", ability: "int", classes: "Scout, Ranger", notes: ["natural"], ref: "CR1 p106", time: "instant" },
 
   // Spirit
-  { key: "performance", ability: "mnd", classes: "Bard" },
-  { key: "willpower", ability: "mnd", classes: "Adventurer", adv: true, dup: "item" },
+  { key: "performance", ability: "mnd", classes: "Bard", ref: "CR2 p40", time: "instant" },
+  { key: "willpower", ability: "mnd", classes: "Adventurer", adv: true, dup: "item", ref: "CR1 p110", time: "instant" },
 ];
 
 /**
  * Check packages, for the "By package" view: each package's checks, in order.
- * Every check in a package uses that package's ability.
+ * Every check in a package uses that package's ability. Riding (Movement) and Weakness
+ * (Knowledge) come from the Rider's packages in CR3.
  */
 export const PACKAGES = [
   { key: "technique", ability: "dex", checks: ["conceal", "firstAid", "disableDevice", "pickpocket", "disguise", "setTrap"] },
-  { key: "movement", ability: "agi", checks: ["tumble", "hide", "acrobatics", "climbAgi", "follow", "initiative"] },
+  { key: "movement", ability: "agi", checks: ["tumble", "hide", "acrobatics", "climbAgi", "follow", "initiative", "riding"] },
   { key: "observation", ability: "int", checks: ["track", "notice", "listen", "dangerSense", "search", "meteorology", "spotTraps"] },
   {
     key: "knowledge",
     ability: "int",
-    checks: ["insight", "cartography", "appraise", "pathology", "literature", "engineering", "herbology", "monsterKnowledge"],
+    checks: ["insight", "cartography", "appraise", "pathology", "literature", "engineering", "herbology", "monsterKnowledge", "weakness"],
   },
 ];
