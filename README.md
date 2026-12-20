@@ -3,6 +3,7 @@
 A Foundry VTT v14 module for the **Sword World 2.5 Plus** system (`sw25-ru`), with additions to its character sheets:
 - **Skill checks:** a single Check section with the 43 skill checks of the core rulebooks, grouped by ability. See below.
 - **Languages:** a button that adds the standard languages. See [Languages](#languages).
+- **Combat Feats:** a slot on the Features tab for each adventurer level that grants a combat feat. See [Combat Feats](#combat-feats).
 
 (The module's id is still `sw25-skill-checks`, so existing installs and links keep working.)
 
@@ -97,6 +98,15 @@ In edit mode every Speak / Read box has a small lock:
 - **Open lock:** click it to block that box. This is how a **custom language** gets "can't be spoken" or "can't be read". Blocking a ticked box unticks it.
 
 The choice is saved on the language item (`flags.sw25-skill-checks.lang`). A box that was already ticked before the module blocked it is kept, and its lock opens, so nothing anyone ticked is cleared.
+
+## Combat Feats
+The Features tab gets a **Combat Feats** section, right under the system's own Feats list, with a slot for each adventurer level that grants a combat feat: **1, 3, 5, 7, 9, 11, 13 and 15**.
+- **Drag a combat feat onto a slot** from a compendium, the Items sidebar, the Feats list on the sheet, or another slot. A feat from outside the character is added to it, already in that slot. One the character already has just moves there. If the slot was taken, the feat that was there leaves the slot but stays on the sheet.
+- A slot **above the character's adventurer level** is locked (🔒, greyed) and takes no drop. A feat already in it stays there, greyed, if the level goes down.
+- Click a slotted feat's name to open it, or its picture to post it to chat. **×** takes it out of the slot; the feat stays on the sheet.
+- The count next to the title shows filled slots out of the slots open at the current level.
+
+Only combat feats (the system's Feats items) go in the slots. The slot is saved on the feat item (`flags.sw25-skill-checks.featSlot`), and the system's own Feats list is unchanged.
 
 ## Install
 In Foundry, open **Add-on Modules → Install Module**, paste one of these into **Manifest URL** and click **Install**:
