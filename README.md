@@ -87,6 +87,7 @@ In the **Description** tab's language list, turn on the sheet's **edit mode** an
 | Barbaric | ✓ | ✓ |
 
 **Trade Common** comes spoken and read, because every character has it. The others start unticked.
+New languages go after the ones already there, in the table's order. Languages added by v0.10.3 or earlier had no fixed order; the first time an owner opens the sheet they're put in order once (standard languages first, in the table's order, then the others). A list you've arranged yourself is left as it is.
 Languages the character already has are recognised by name in English, Russian and Japanese, including the names other books use, such as "Arcane", "Abyssal" or "Barbarian". Any name starting with "Regional" counts as Regional. They aren't added twice.
 
 ### Blocked boxes

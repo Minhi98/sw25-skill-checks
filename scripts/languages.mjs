@@ -96,7 +96,7 @@ export function registerLanguageHooks() {
 async function keepExistingTicks(actor) {
   if (!actor.isOwner) return;
   const updates = [];
-  for (const item of actor.itemTypes?.language ?? actor.items.filter((i) => i.type === "language")) {
+  for (const item of languagesOf(actor)) {
     const fix = {};
     for (const field of Object.keys(FIELDS))
       if (item.system[field] && isBlocked(item, field)) fix[`flags.${MODULE_ID}.lang.${field}`] = "allow";
@@ -117,17 +117,44 @@ async function toggleLock(item, field) {
 /*  Adding the standard languages               */
 /* -------------------------------------------- */
 
-/** Add the standard languages the character doesn't have. @returns {Promise<number>} */
+const languagesOf = (actor) => actor.itemTypes?.language ?? actor.items.filter((i) => i.type === "language");
+const SORT_STEP = globalThis.CONST?.SORT_INTEGER_DENSITY ?? 100000;
+
+/**
+ * Add the standard languages the character doesn't have, after the ones it has, in the
+ * table's order (each with its own sort value, so the order survives a reload).
+ * @returns {Promise<number>}
+ */
 export async function addStandardLanguages(actor) {
-  const have = new Set((actor.itemTypes?.language ?? actor.items.filter((i) => i.type === "language"))
-    .map((i) => languageOf(i)?.key).filter(Boolean));
+  const own = languagesOf(actor);
+  const have = new Set(own.map((i) => languageOf(i)?.key).filter(Boolean));
+  let sort = Math.max(0, ...own.map((i) => Number(i.sort) || 0));
   const docs = LANGUAGES.filter((l) => !have.has(l.key)).map((l) => ({
     name: (l.names[lang()] ?? l.names.en)[0],
     type: "language",
+    sort: (sort += SORT_STEP),
     system: { conversation: !!l.known, reading: !!l.known },
   }));
   if (docs.length) await actor.createEmbeddedDocuments("Item", docs);
   return docs.length;
+}
+
+/**
+ * Languages that share a sort value (added before each got its own) have no fixed order, so
+ * they can come back in a different one after a reload. If any do, number them all once:
+ * standard languages first in the table's order, then the others in their current order.
+ * A list whose languages all have their own values (one you arranged) is left alone.
+ */
+async function fixLanguageOrder(actor) {
+  if (!actor.isOwner) return;
+  const own = languagesOf(actor);
+  const sorts = own.map((i) => Number(i.sort) || 0);
+  if (own.length < 2 || new Set(sorts).size === sorts.length) return;
+  const rank = (i) => { const k = LANGUAGES.findIndex((l) => l === languageOf(i)); return k < 0 ? LANGUAGES.length : k; };
+  const ordered = own.map((item, at) => ({ item, at }))
+    .sort((a, b) => rank(a.item) - rank(b.item) || (Number(a.item.sort) || 0) - (Number(b.item.sort) || 0) || a.at - b.at);
+  const updates = ordered.map(({ item }, n) => ({ _id: item.id, sort: (n + 1) * SORT_STEP }));
+  await actor.updateEmbeddedDocuments("Item", updates);
 }
 
 /* -------------------------------------------- */
@@ -198,7 +225,10 @@ Hooks.on("renderActorSheet", (app, html) => {
       for (const head of list.querySelectorAll(".items-header .item-element")) head.style.flex = "0 0 44px";
     }
 
-    if (app.isEditable) keepExistingTicks(actor).catch((err) => console.error(`${MODULE_ID} | languages`, err));
+    if (app.isEditable) {
+      keepExistingTicks(actor).catch((err) => console.error(`${MODULE_ID} | languages`, err));
+      fixLanguageOrder(actor).catch((err) => console.error(`${MODULE_ID} | language order`, err));
+    }
 
     // edit mode: Add standard languages
     list.parentElement?.querySelector(".sw25sa-lang-actions")?.remove();
