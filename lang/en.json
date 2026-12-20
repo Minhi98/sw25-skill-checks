@@ -200,9 +200,7 @@
       "Successes": "{n} of {of} succeeded",
       "AutoSuccess": "automatic success (6-6)",
       "AutoFailure": "automatic failure (1-1)",
-      "HiddenTip": "Players don't see the target number",
-      "Pending": "Waiting for the GM…",
-      "NoTN": "The GM's target number for this check wasn't found."
+      "HiddenTip": "Players don't see the target number"
     },
     "Prompt": {
       "Title": "Check Prompt",
@@ -227,9 +225,9 @@
       "SecretHint": "Only the GM sees the results.",
       "CustomChecks": "Custom checks (party)",
       "Guide": "Guideline",
-      "NoMod": "None (0)",
-      "Advantage": "{tier} advantage ({mod})",
-      "Disadvantage": "{tier} disadvantage ({mod})",
+      "NoMod": "None",
+      "Advantage": "{tier} advantage",
+      "Disadvantage": "{tier} disadvantage",
       "Tier": {
         "slight": "Slight",
         "apparent": "Apparent",
@@ -246,13 +244,12 @@
         "17": "In addition to a high class level, you will also need special training",
         "19": "Only a well-trained master",
         "21": "Requires abilities, an applicable class, and even a bit of luck"
-      },
-      "HiddenNote": "Target number (hidden from players): {tn}"
+      }
     },
     "Settings": {
       "HideTN": {
         "Name": "Hide target numbers from players",
-        "Hint": "Check prompt buttons and rolls don't show players the target number, only whether they succeeded. The prompt keeps the number in a message to the GM only, so players' clients never receive it; the GM's client judges the roll (a GM needs to be logged in)."
+        "Hint": "Players' check buttons and everyone's check rolls leave the target number out; players still see whether they succeeded. Your own buttons show it, with a lock."
       }
     }
   }

@@ -1,12 +1,12 @@
 /**
- * Check links: @SWCheck[…] in chat messages and journals becomes a button. Whoever clicks it
+ * Check links: @Check[…] in chat messages and journals becomes a button. Whoever clicks it
  * rolls that check for their own character: the tokens they control, or else their assigned
  * character. (Like PF2e's @Check links; the GM's dialog that writes them is in prompt.mjs.)
  *
- *   @SWCheck[listen|tn:12]                 one of the 43 checks, by key or by name in any language
- *   @SWCheck[adv:int|tn:14]                Adventurer Level + an ability (dex agi str vit int mnd)
- *   @SWCheck[name:Alchemy Lore|tn:12]      a custom check, by its item name
- *   @SWCheck[search|tn:10/13/16|mod:-2|natural|secret]{Search the clearing}
+ *   @Check[listen|tn:12]                   one of the 43 checks, by key or by name in any language
+ *   @Check[adv:int|tn:14]                  Adventurer Level + an ability (dex agi str vit int mnd)
+ *   @Check[name:Alchemy Lore|tn:12]        a custom check, by its item name
+ *   @Check[search|tn:10/13/16|mod:-2|natural|secret]{Search the clearing}
  *     tn:      target number; several (10/13/16) count the successes
  *     mod:     a modifier for everyone who rolls it
  *     natural: natural environment, so Ranger may be used for the checks that allow it
@@ -14,10 +14,9 @@
  *     {…}:     the button's text (otherwise the check's name in the reader's language, and the TN)
  *
  * Hidden target numbers (the module setting "Hide target numbers from players", on by default):
- * the prompt posts its links without the TN (…|ref:<id>) and puts the TN in a message whispered
- * to the GM, which players' clients never receive. A player's roll then waits for the GM's
- * client, which adds Success / Failure to it. Buttons and rolls show the TN to the GM only.
- * (A link written by hand with tn: still has the number in its text; its button hides it.)
+ * players' buttons and everyone's rolls leave the TN out; the GM's buttons show it. Players
+ * still see Success / Failure. (The number is in the link's text, so it's hidden from view, not
+ * from someone reading the message's data.)
  *
  * The roll is the check item's own: 2d6 (or the item's formula) + its Base, which has the
  * class, ability, Mod, effects and gear in it, then the link's modifier. 6-6 is an automatic
@@ -36,24 +35,14 @@ export function hideTN() {
   try { return !!game.settings.get(MODULE_ID, "hideTN"); } catch { return false; }
 }
 
-/** The target numbers kept for a hidden-TN link (only the GM's client has them). */
-export function hiddenTN(ref) {
-  if (!ref || !game.messages) return null;
-  const msgs = game.messages.contents ?? [...game.messages];
-  for (let i = msgs.length - 1; i >= 0; i--) {
-    const tn = msgs[i].flags?.[MODULE_ID]?.hiddenTN?.[ref];
-    if (tn) return tn;
-  }
-  return null;
-}
-
-const PATTERN = /@SWCheck\[([^\]\n]+)\](?:\{([^}\n]+)\})?/gi;
+/** @Check[…]{…}; @SWCheck[…] (v0.12.0–v0.12.2) still works. */
+const PATTERN = /@(?:SW)?Check\[([^\]\n]+)\](?:\{([^}\n]+)\})?/gi;
 
 /* -------------------------------------------- */
 /*  The link's text                             */
 /* -------------------------------------------- */
 
-/** Parse what is inside @SWCheck[…]. Returns null when there's no check in it. */
+/** Parse what is inside @Check[…]. Returns null when there's no check in it. */
 export function parseSpec(text) {
   const [head, ...opts] = String(text ?? "").split("|").map((p) => p.trim());
   if (!head) return null;
@@ -79,7 +68,6 @@ export function parseSpec(text) {
       case "mod": spec.mod = Math.trunc(num(v)); break;
       case "natural": spec.natural = true; break;
       case "secret": case "blind": spec.secret = true; break;
-      case "ref": spec.ref = v.replace(/[^A-Za-z0-9]/g, ""); break;
     }
   }
   return spec;
@@ -89,7 +77,7 @@ export function parseSpec(text) {
 export const parseTN = (text) =>
   String(text ?? "").split(/[\/,;\s]+/).map((v) => parseInt(v, 10)).filter((v) => Number.isFinite(v) && v > 0);
 
-/** The text inside @SWCheck[…] for a spec (the dialog writes links with it). */
+/** The text inside @Check[…] for a spec (the dialog writes links with it). */
 export function specText(spec) {
   const head = spec.adv ? `adv:${spec.adv}` : spec.key ? spec.key : `name:${String(spec.name).replace(/[\[\]{}|]/g, "")}`;
   const parts = [head];
@@ -97,7 +85,6 @@ export function specText(spec) {
   if (spec.mod) parts.push(`mod:${spec.mod > 0 ? "+" : ""}${spec.mod}`);
   if (spec.natural && isNaturalCheck(spec)) parts.push("natural");
   if (spec.secret) parts.push("secret");
-  if (spec.ref) parts.push(`ref:${spec.ref}`);
   return parts.join("|");
 }
 
@@ -121,19 +108,13 @@ export function checkLabel(spec) {
 
 const signed = (n) => (n > 0 ? `+${n}` : `${n}`);
 
-/** The link's target numbers as this user may know them (the GM looks up hidden ones). */
-function knownTN(spec) {
-  if (spec.tn.length) return spec.tn;
-  return spec.ref && game.user.isGM ? hiddenTN(spec.ref) ?? [] : [];
-}
-
 /**
  * "TN 12", "TN 10/13/16", with the modifier: what the button and the roll show.
  * forAll: text everyone sees (the roll's chat message), so a hidden TN is left out.
  */
 function tnText(spec, { forAll = false } = {}) {
   const bits = [];
-  const tn = forAll ? (hideTN() ? [] : spec.tn) : hideTN() && !game.user.isGM ? [] : knownTN(spec);
+  const tn = hideTN() && (forAll || !game.user.isGM) ? [] : spec.tn;
   if (tn.length) bits.push(fmt("SW25SC.Link.TN", { tn: tn.join("/") }));
   if (spec.mod) bits.push(signed(spec.mod));
   return bits.join(" ");
@@ -147,7 +128,7 @@ function linkElement(raw, spec, label) {
   const icons = [
     spec.natural && isNaturalCheck(spec) ? '<i class="fa-solid fa-tree" inert></i>' : "",
     spec.secret ? '<i class="fa-solid fa-eye-slash" inert></i>' : "",
-    game.user.isGM && hideTN() && (spec.ref || spec.tn.length) ? '<i class="fa-solid fa-lock sw25sa-check-hidden" inert></i>' : "",
+    game.user.isGM && hideTN() && spec.tn.length ? '<i class="fa-solid fa-lock sw25sa-check-hidden" inert></i>' : "",
   ].join("");
   const text = label ? esc(label) : `${esc(checkLabel(spec))}${tnText(spec) ? ` <span class="sw25sa-check-tn">${esc(tnText(spec))}</span>` : ""}`;
   a.innerHTML = `<i class="fa-solid fa-dice-d6" inert></i>${text}${icons}`;
@@ -155,7 +136,7 @@ function linkElement(raw, spec, label) {
     loc("SW25SC.Link.Tip"),
     spec.natural && isNaturalCheck(spec) ? loc("SW25SC.Link.NaturalTip") : "",
     spec.secret ? loc("SW25SC.Link.SecretTip") : "",
-    game.user.isGM && hideTN() && (spec.ref || spec.tn.length) ? loc("SW25SC.Link.HiddenTip") : "",
+    game.user.isGM && hideTN() && spec.tn.length ? loc("SW25SC.Link.HiddenTip") : "",
   ].filter(Boolean).join("<br>");
   a.dataset.tooltip = tip;
   return a;
@@ -242,36 +223,17 @@ export async function rollLink(raw) {
     const roll = await new Roll(formula, actor.getRollData()).evaluate();
     const shown = tnText(spec, { forAll: true });
     const flavor = `${esc(plan.label)} (${esc(loc("SW25.Check"))})${shown ? ` · ${esc(shown)}` : ""}`;
-    // a hidden TN: the GM's client judges it (see judgePending); the GM can judge it right away
-    const tn = knownTN(spec);
-    const waiting = !!spec.ref && !tn.length;
-    const result = waiting
-      ? `<div class="sw25sa-outcome pending">${esc(loc("SW25SC.Link.Pending"))}</div>`
-      : outcome(roll, { ...spec, tn });
     const data = {
       speaker: ChatMessage.getSpeaker({ actor, token }),
       flavor,
-      content: `${await roll.render()}${result}`,
+      content: `${await roll.render()}${outcome(roll, spec)}`,
       rolls: [roll],
       sound: CONFIG.sounds?.dice,
-      flags: { [MODULE_ID]: { checkLink: raw, ...(waiting ? { pending: spec.ref } : {}) } },
+      flags: { [MODULE_ID]: { checkLink: raw } },
     };
     ChatMessage.applyRollMode(data, spec.secret ? "blindroll" : game.settings.get("core", "rollMode"));
     await ChatMessage.create(data);
   }
-}
-
-/** The GM's client adds Success / Failure to a player's roll against a hidden TN. */
-export async function judgePending(message) {
-  const ref = message.flags?.[MODULE_ID]?.pending;
-  if (!ref || !game.user.isGM || game.users.activeGM?.id !== game.user.id) return;
-  const spec = parseSpec(message.flags[MODULE_ID].checkLink);
-  const roll = message.rolls?.[0];
-  if (!spec || !roll) return;
-  const tn = hiddenTN(ref);
-  const result = tn ? outcome(roll, { ...spec, tn }) : `<div class="sw25sa-outcome">${esc(loc("SW25SC.Link.NoTN"))}</div>`;
-  const content = String(message.content).replace(/<div class="sw25sa-outcome pending">[\s\S]*?<\/div>/, result);
-  await message.update({ content, [`flags.${MODULE_ID}.pending`]: null });
 }
 
 /* -------------------------------------------- */
@@ -303,14 +265,10 @@ export function registerCheckLinks() {
     finally { setTimeout(() => busy.delete(link), 800); }
   });
 
-  Hooks.on("createChatMessage", (message) => {
-    judgePending(message).catch((err) => console.error(`${MODULE_ID} | hidden target number`, err));
-  });
-
   // a chat message whose text wasn't enriched still gets its buttons
   Hooks.on("renderChatMessageHTML", async (message, element) => {
     const content = element?.querySelector?.(".message-content");
-    if (!content || !content.innerHTML.includes("@SWCheck[")) return;
+    if (!content || !/@(?:SW)?Check\[/i.test(content.innerHTML)) return;
     const TE = foundry.applications?.ux?.TextEditor?.implementation ?? globalThis.TextEditor;
     content.innerHTML = await TE.enrichHTML(content.innerHTML, { relativeTo: message });
   });

@@ -1,5 +1,5 @@
 /**
- * The check prompt: a GM dialog that posts check links (@SWCheck, see checklinks.mjs) to chat,
+ * The check prompt: a GM dialog that posts check links (@Check, see checklinks.mjs) to chat,
  * for every player to click and roll for their own character.
  *
  * Open it from the token controls (GM), or from a macro:
@@ -12,7 +12,7 @@
  */
 import { ABILITIES, CHECKS } from "./checks-data.mjs";
 import { MODULE_ID, mapItems, norm } from "./items.mjs";
-import { checkLabel, hideTN, isNaturalCheck, parseTN, specText } from "./checklinks.mjs";
+import { checkLabel, isNaturalCheck, parseTN, specText } from "./checklinks.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const loc = (k) => game.i18n.localize(k);
@@ -49,16 +49,16 @@ function modeField(field, label, custom, guide) {
 function tnField() {
   const custom = `<input type="text" name="tn" inputmode="numeric" placeholder="${esc(loc("SW25SC.Prompt.TNHint"))}">`;
   const guide = `<select name="tnGuide"><option value="">—</option>${TN_GUIDE
-    .map((tn) => `<option value="${tn}">${tn} — ${esc(loc(`SW25SC.Prompt.TNGuide.${tn}`))}</option>`).join("")}</select>`;
+    .map((tn) => `<option value="${tn}">${tn} (${esc(loc(`SW25SC.Prompt.TNGuide.${tn}`))})</option>`).join("")}</select>`;
   return modeField("tn", loc("SW25SC.Prompt.TN"), custom, guide);
 }
 
 function modField() {
   const custom = `<input type="number" name="mod" step="1" placeholder="0">`;
-  const tier = (key, n, side) => `<option value="${side * n}">${esc(game.i18n.format(`SW25SC.Prompt.${side > 0 ? "Advantage" : "Disadvantage"}`, { tier: loc(`SW25SC.Prompt.Tier.${key}`), mod: side > 0 ? `+${n}` : `−${n}` }))}</option>`;
+  const tier = (key, n, side) => `<option value="${side * n}">${side > 0 ? "+" : "−"}${n} (${esc(game.i18n.format(`SW25SC.Prompt.${side > 0 ? "Advantage" : "Disadvantage"}`, { tier: loc(`SW25SC.Prompt.Tier.${key}`) }))})</option>`;
   const guide = `<select name="modGuide">
       ${MOD_TIERS.map(([k, n]) => tier(k, n, 1)).join("")}
-      <option value="0" selected>${esc(loc("SW25SC.Prompt.NoMod"))}</option>
+      <option value="0" selected>0 (${esc(loc("SW25SC.Prompt.NoMod"))})</option>
       ${MOD_TIERS.slice().reverse().map(([k, n]) => tier(k, n, -1)).join("")}
     </select>`;
   return modeField("mod", loc("SW25SC.Prompt.Mod"), custom, guide);
@@ -124,14 +124,12 @@ class CheckPrompt extends foundry.applications.api.ApplicationV2 {
       <ul class="sw25sa-prompt-chips"></ul>
       ${tnField()}
       ${modField()}
-      <div class="form-group sw25sa-prompt-flag">
-        <label><i class="fa-solid fa-tree"></i> ${esc(loc("SW25SC.Prompt.Natural"))}</label>
-        <div class="form-fields"><input type="checkbox" name="natural"></div>
+      <div class="sw25sa-prompt-flag">
+        <label><span><i class="fa-solid fa-tree"></i> ${esc(loc("SW25SC.Prompt.Natural"))}</span><input type="checkbox" name="natural"></label>
         <p class="hint">${esc(loc("SW25SC.Prompt.NaturalHint"))}</p>
       </div>
-      <div class="form-group sw25sa-prompt-flag">
-        <label><i class="fa-solid fa-eye-slash"></i> ${esc(loc("SW25SC.Prompt.Secret"))}</label>
-        <div class="form-fields"><input type="checkbox" name="secret"></div>
+      <div class="sw25sa-prompt-flag">
+        <label><span><i class="fa-solid fa-eye-slash"></i> ${esc(loc("SW25SC.Prompt.Secret"))}</span><input type="checkbox" name="secret"></label>
         <p class="hint">${esc(loc("SW25SC.Prompt.SecretHint"))}</p>
       </div>
       <div class="form-group stacked">
@@ -202,7 +200,7 @@ class CheckPrompt extends foundry.applications.api.ApplicationV2 {
   /** One link per picked check. */
   #links() {
     const s = this.#settings();
-    return this.#picked.map((head) => `@SWCheck[${specText({ ...specOfHead(head), ...s })}]`);
+    return this.#picked.map((head) => `@Check[${specText({ ...specOfHead(head), ...s })}]`);
   }
 
   #refresh() {
@@ -220,23 +218,10 @@ class CheckPrompt extends foundry.applications.api.ApplicationV2 {
   }
 
   static async #onSubmit() {
-    if (!this.#picked.length) return;
-    const settings = this.#settings();
+    const links = this.#links();
+    if (!links.length) return;
     const title = this.element.querySelector('[name="title"]').value.trim();
     const heading = title ? `<h3 class="sw25sa-prompt-title">${esc(title)}</h3>` : "";
-    let links = this.#links();
-    if (hideTN() && settings.tn.length) {
-      // the TN goes in a message to the GM only (players' clients never get it); the links point to it
-      const ref = foundry.utils.randomID();
-      links = this.#picked.map((head) => `@SWCheck[${specText({ ...specOfHead(head), ...settings, tn: [], ref })}]`);
-      const names = this.#picked.map((head) => esc(checkLabel(specOfHead(head)))).join(", ");
-      await ChatMessage.create({
-        speaker: { alias: game.user.name },
-        whisper: game.users.filter((u) => u.isGM).map((u) => u.id),
-        content: `<p><i class="fa-solid fa-lock"></i> ${esc(game.i18n.format("SW25SC.Prompt.HiddenNote", { tn: settings.tn.join("/") }))}</p>${heading}<p>${names}</p>`,
-        flags: { [MODULE_ID]: { hiddenTN: { [ref]: settings.tn } } },
-      });
-    }
     const content = heading + links.map((l) => `<p>${l}</p>`).join("");
     await ChatMessage.create({ speaker: { alias: game.user.name }, content, flags: { [MODULE_ID]: { checkPrompt: true } } });
   }

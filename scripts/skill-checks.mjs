@@ -1,7 +1,7 @@
 /**
  * SW25+ Additions — additions to sw25-ru character sheets. This file: one Check section.
  * (The standard languages for the Description tab are in languages.mjs, the Combat Feats
- * slots for the Features tab in feats.mjs, the @SWCheck links in checklinks.mjs and the GM's
+ * slots for the Features tab in feats.mjs, the @Check links in checklinks.mjs and the GM's
  * check prompt in prompt.mjs.)
  *
  * The card replaces the system's Check list. Every row is a real check item on the
@@ -18,7 +18,7 @@ import { ABILITIES, CHECKS, PACKAGES } from "./checks-data.mjs";
 import { detectFromPackages } from "./packages.mjs";
 import { registerLanguageHooks } from "./languages.mjs"; // the Description tab's languages
 import "./feats.mjs"; // the Features tab's Combat Feats slots
-import { registerCheckLinks } from "./checklinks.mjs"; // @SWCheck links in chat and journals
+import { registerCheckLinks } from "./checklinks.mjs"; // @Check links in chat and journals
 import { checkPrompt, registerPromptButton } from "./prompt.mjs"; // the GM's check prompt
 import {
   MODULE_ID, PLAIN, addMissingChecks, checkByKey, classesOf, keyOf, loadStarter, mapItems,
