@@ -1,5 +1,6 @@
 /**
- * The Sword World 2.5 skill checks, grouped by the ability they use.
+ * The Sword World 2.5 skill checks, grouped by the ability they use. The sheet lists
+ * them A–Z by name within each group, so the order here doesn't matter.
  *
  * key      – stable id, used for the actor flag and the lang key (SW25SC.Check.<key>)
  * ability  – sw25-ru ability key: dex | agi | str | vit | int | mnd (Spirit)
@@ -83,7 +84,7 @@ export const CHECKS = [
 ];
 
 /**
- * Check packages, for the "By package" view: each package's checks, in order.
+ * Check packages, for the "By package" view: which checks each package has (the sheet lists them A–Z).
  * Every check in a package uses that package's ability. Riding (Movement) and Weakness
  * (Knowledge) come from the Rider's packages in CR3.
  */

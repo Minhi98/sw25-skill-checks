@@ -23,13 +23,13 @@ Each row has:
 Rolls use the system's own roll handler, so they produce the system's usual chat card.
 
 ## Views
-The buttons at the top right of the card switch between two layouts. Each user's choice is remembered.
+The buttons at the top right of the card switch between two layouts. Each user's choice is remembered. In both, the checks in each group are listed A–Z.
 - **By ability**: every check, grouped by Dexterity, Agility, Strength, Vitality, Intelligence and Spirit.
-- **By package**: only the four check packages, each with its checks in rulebook order.
-  - **Technique** (Dex): Conceal, First Aid, Disable Device, Pickpocket, Disguise, Set Trap
-  - **Movement** (Agi): Tumble, Hide, Acrobatics, Climb, Follow, Initiative, Riding
-  - **Observation** (Int): Track, Notice, Listen, Danger Sense, Search, Meteorology, Spot Traps
-  - **Knowledge** (Int): Insight, Cartography, Appraise, Pathology, Literature, Engineering, Herbology, Monster Knowledge, Weakness
+- **By package**: only the four check packages.
+  - **Technique** (Dex): Conceal, Disable Device, Disguise, First Aid, Pickpocket, Set Trap
+  - **Movement** (Agi): Acrobatics, Climb, Follow, Hide, Initiative, Riding, Tumble
+  - **Observation** (Int): Danger Sense, Listen, Meteorology, Notice, Search, Spot Traps, Track
+  - **Knowledge** (Int): Appraise, Cartography, Engineering, Herbology, Insight, Literature, Monster Knowledge, Pathology, Weakness
 
   Riding and Weakness come from the Rider's packages in CR3. Initiative and Monster Knowledge are duplicates of system checks, so they only appear while **Add Duplicate Skills** is on.
 

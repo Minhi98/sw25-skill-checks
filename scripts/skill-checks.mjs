@@ -105,6 +105,9 @@ function findRanger(actor) {
     .sort((a, b) => num(b.system.skilllevel) - num(a.system.skilllevel))[0] ?? null;
 }
 
+/** Sort described checks A–Z by their shown name (in the current language). */
+const byName = (a, b) => a.name.localeCompare(b.name, game.i18n.lang) || a.check.ability.localeCompare(b.check.ability);
+
 /** Checks to show: the duplicates of system checks only when the setting is on. */
 function visibleChecks() {
   const dups = game.settings.get(MODULE_ID, "showDuplicates");
@@ -239,7 +242,9 @@ function buildSection(actor, { editable }) {
     for (const pkg of PACKAGES) {
       const rows = pkg.checks
         .filter((k) => byKey.has(k)) // duplicates of system checks are hidden when the setting is off
-        .map((k) => buildRow(describe(actor, byKey.get(k), ranger), skills, advLevel, editable));
+        .map((k) => describe(actor, byKey.get(k), ranger))
+        .sort(byName)
+        .map((d) => buildRow(d, skills, advLevel, editable));
       if (!rows.length) continue;
       const ability = loc(ABILITIES.find((a) => a.key === pkg.ability).label);
       groups.push(groupMarkup(ability, abilityMod(pkg.ability), rows, loc(`SW25SC.Package.${pkg.key}`)));
@@ -248,7 +253,9 @@ function buildSection(actor, { editable }) {
     for (const ab of ABILITIES) {
       const rows = checks
         .filter((c) => c.ability === ab.key)
-        .map((c) => buildRow(describe(actor, c, ranger), skills, advLevel, editable));
+        .map((c) => describe(actor, c, ranger))
+        .sort(byName)
+        .map((d) => buildRow(d, skills, advLevel, editable));
       if (!rows.length) continue;
       groups.push(groupMarkup(loc(ab.label), abilityMod(ab.key), rows));
     }
@@ -328,7 +335,7 @@ function addBattleRows(app, actor, battleList, editable) {
     el.dataset.tooltip = el.dataset.sw25scOrig;
   }
   const ranger = findRanger(actor);
-  const starred = visibleChecks().map((c) => describe(actor, c, ranger)).filter((d) => d.state.star);
+  const starred = visibleChecks().map((c) => describe(actor, c, ranger)).filter((d) => d.state.star).sort(byName);
   if (!starred.length) return;
 
   const systemRows = [...battleList.querySelectorAll(":scope > li.n-chk-row:not(.sw25sc-chk-row)")];
