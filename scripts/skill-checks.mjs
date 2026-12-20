@@ -30,7 +30,25 @@ function rerenderSheets() {
   }
 }
 
+/**
+ * Load the stylesheet with the module version in its address, so a browser that cached
+ * an older version's CSS fetches the new one after an update (instead of laying out
+ * new markup with old styles). Loaded here rather than through module.json "styles".
+ */
+function loadStyles() {
+  const version = game.modules.get(MODULE_ID)?.version ?? "dev";
+  const path = `modules/${MODULE_ID}/styles/skill-checks.css`;
+  const href = `${foundry.utils.getRoute?.(path) ?? `/${path}`}?v=${encodeURIComponent(version)}`;
+  if (document.querySelector(`link[data-sw25sc-styles]`)) return;
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = href;
+  link.dataset.sw25scStyles = version;
+  document.head.append(link);
+}
+
 Hooks.once("init", () => {
+  loadStyles();
   game.settings.register(MODULE_ID, "showDuplicates", {
     name: "SW25SC.Settings.ShowDuplicates.Name",
     hint: "SW25SC.Settings.ShowDuplicates.Hint",

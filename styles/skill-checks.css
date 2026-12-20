@@ -30,7 +30,7 @@
 .sw25sc-collapsed > :not(h3):not(.sw25sc-toolbar) { display: none; }
 
 /* rows and group headers share one grid so the columns line up */
-.sw25sc-group-head, .sw25sc-row {
+.sw25sc-card .sw25sc-group-head, .sw25sc-card .sw25sc-row {
   display: grid;
   grid-template-columns: 22px minmax(0, 1fr) minmax(90px, 130px) 44px 48px;
   gap: 6px;
