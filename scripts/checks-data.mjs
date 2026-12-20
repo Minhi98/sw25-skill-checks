@@ -1,6 +1,7 @@
 /**
- * The Sword World 2.5 skill checks, grouped by the ability they use. The sheet lists
- * them A–Z by name within each group, so the order here doesn't matter.
+ * The 43 Sword World 2.5 skill checks of the core rulebooks, grouped by the ability they use.
+ * Each one is a check item on the character; the sheet lists them A–Z by name within each
+ * group, so the order here doesn't matter.
  *
  * key      – stable id, used for the actor flag and the lang key (SW25SC.Check.<key>)
  * ability  – sw25-ru ability key: dex | agi | str | vit | int | mnd (Spirit)
@@ -9,12 +10,9 @@
  * adv      – true when the check always uses Adventurer level (pre-selected for new characters)
  * ref      – where the full rules are ("CR1 p102"), shown in the tooltip
  * time     – time required, a SW25SC.Time key: instant | round | minute | tenMinutes | hour | minuteOrRound
- * dup      – the sw25-ru sheet already rolls this check; shown only while the
- *            "Add Duplicate Skills" setting is on (the default). The value says where the system has it:
- *              item   – a default check item on every character (Check tab)
- *              battle – the Battle tab
- *              button – the death check button
- *              magic  – the casting values
+ * dup      – the sheet already rolls this check its own way (with weapon, armour or school bonuses);
+ *            its check item is added and shown only while "Add Duplicate Skills" is on (the default):
+ *              battle – the Battle tab;  button – the death check button;  magic – the casting values
  */
 export const ABILITIES = [
   { key: "dex", label: "SW25.Ability.Dex.long" },
@@ -42,7 +40,7 @@ export const CHECKS = [
   { key: "acrobatics", ability: "agi", classes: "Scout, Ranger", notes: ["metal"], ref: "CR1 p104", time: "minute" },
   { key: "riding", ability: "agi", classes: "Rider", ref: "CR3 p82", time: "minute" },
   { key: "swim", ability: "agi", classes: "Adventurer", adv: true, ref: "CR2 p40", time: "minuteOrRound" },
-  { key: "initiative", ability: "agi", classes: "Scout, Tactician", dup: "item", ref: "CR1 p104", time: "instant" },
+  { key: "initiative", ability: "agi", classes: "Scout, Tactician", ref: "CR1 p104", time: "instant" },
   { key: "jump", ability: "agi", classes: "Adventurer", adv: true, notes: ["tn10"], ref: "CR1 p104", time: "round" },
   { key: "climbAgi", ability: "agi", classes: "Scout, Ranger", notes: ["tn10"], ref: "CR1 p104, p111", time: "minute" },
   { key: "follow", ability: "agi", classes: "Scout, Ranger", notes: ["metal"], ref: "CR1 p104", time: "tenMinutes" },
@@ -53,7 +51,7 @@ export const CHECKS = [
 
   // Vitality
   { key: "death", ability: "vit", classes: "Adventurer", adv: true, dup: "button", ref: "CR1 p110", time: "instant" },
-  { key: "fortitude", ability: "vit", classes: "Adventurer", adv: true, dup: "item", ref: "CR1 p110", time: "instant" },
+  { key: "fortitude", ability: "vit", classes: "Adventurer", adv: true, ref: "CR1 p110", time: "instant" },
 
   // Intelligence
   { key: "track", ability: "int", classes: "Scout, Ranger", ref: "CR1 p106", time: "minute" },
@@ -64,7 +62,6 @@ export const CHECKS = [
   { key: "insight", ability: "int", classes: "Sage, Alchemist", ref: "CR1 p106", time: "instant" },
   { key: "weakness", ability: "int", classes: "Rider", ref: "CR3 p82", time: "instant" },
   { key: "detect", ability: "int", classes: "Adventurer", adv: true, ref: "CR1 p106", time: "round" },
-  { key: "banish", ability: "int", classes: "Warlock", ref: "ML p34" },
   { key: "search", ability: "int", classes: "Scout, Ranger, Geomancer", notes: ["natural"], ref: "CR1 p106", time: "tenMinutes" },
   { key: "cartography", ability: "int", classes: "Scout, Ranger, Sage, Rider", notes: ["natural"], ref: "CR1 p106", time: "tenMinutes" },
   { key: "meteorology", ability: "int", classes: "Scout, Ranger, Geomancer", ref: "CR1 p106", time: "minute" },
@@ -74,13 +71,13 @@ export const CHECKS = [
   { key: "engineering", ability: "int", classes: "Sage", ref: "CR1 p106", time: "tenMinutes" },
   { key: "appraise", ability: "int", classes: "Scout, Sage", ref: "CR1 p106", time: "tenMinutes" },
   { key: "spellcasting", ability: "int", classes: "Wizard-type class", notes: ["armor"], dup: "magic", ref: "CR1 p106", time: "instant" },
-  { key: "monsterKnowledge", ability: "int", classes: "Sage, Rider", notes: ["rider"], dup: "item", ref: "CR1 p106", time: "instant" },
+  { key: "monsterKnowledge", ability: "int", classes: "Sage, Rider", notes: ["rider"], ref: "CR1 p106", time: "instant" },
   { key: "herbology", ability: "int", classes: "Sage, Rider, Alchemist", ref: "CR1 p106", time: "minute" },
   { key: "spotTraps", ability: "int", classes: "Scout, Ranger", notes: ["natural"], ref: "CR1 p106", time: "instant" },
 
   // Spirit
   { key: "performance", ability: "mnd", classes: "Bard", ref: "CR2 p40", time: "instant" },
-  { key: "willpower", ability: "mnd", classes: "Adventurer", adv: true, dup: "item", ref: "CR1 p110", time: "instant" },
+  { key: "willpower", ability: "mnd", classes: "Adventurer", adv: true, ref: "CR1 p110", time: "instant" },
 ];
 
 /**
@@ -98,3 +95,23 @@ export const PACKAGES = [
     checks: ["insight", "cartography", "appraise", "pathology", "literature", "engineering", "herbology", "monsterKnowledge", "weakness"],
   },
 ];
+
+/**
+ * The English names of the check items in the system's starter "Skill checks" compendium.
+ * Check items are matched to the checks above by name (these, the names in the system's
+ * starter data in every language, and the names in this module's language files).
+ */
+export const ITEM_NAMES_EN = {
+  conceal: "Conceal", firstAid: "First Aid", disableDevice: "Disable Device", pickpocket: "Pickpocket",
+  disguise: "Disguise", accuracy: "Accuracy", setTrap: "Set Trap",
+  tumble: "Tumble", hide: "Hide", evasion: "Evasion", acrobatics: "Acrobatics", riding: "Riding", swim: "Swim",
+  initiative: "Initiative", jump: "Jump", climbAgi: "Climb (Scout or Ranger)", follow: "Follow",
+  climbStr: "Climb (Adventurer)", strength: "Strength Check",
+  death: "Death Check", fortitude: "Fortitude",
+  track: "Track", notice: "Notice", investigation: "Investigation", listen: "Listen", dangerSense: "Danger Sense",
+  insight: "Insight", weakness: "Weakness", detect: "Detect", search: "Search", cartography: "Cartography",
+  meteorology: "Meteorology", pathology: "Pathology", evocation: "Evocation", literature: "Literature",
+  engineering: "Engineering", appraise: "Appraise", spellcasting: "Spellcasting", monsterKnowledge: "Monster Knowledge",
+  herbology: "Herbology", spotTraps: "Spot Trap",
+  performance: "Performance", willpower: "Willpower",
+};

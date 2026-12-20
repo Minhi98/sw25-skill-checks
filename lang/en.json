@@ -1,7 +1,6 @@
 {
   "SW25SC": {
     "Title": "Skill Checks",
-    "RollLabel": "{name} Check",
     "NoClass": "— (plain 2d6)",
     "Col": {
       "Check": "Check",
@@ -12,13 +11,7 @@
     "Settings": {
       "ShowDuplicates": {
         "Name": "Add Duplicate Skills",
-        "Hint": "Also list the skill checks the system already rolls: Accuracy, Evasion, Initiative, Death, Fortitude, Spellcasting, Monster Knowledge and Willpower. They are marked with a ⧉ icon."
-      },
-      "Placement": {
-        "Name": "Where the list goes",
-        "Hint": "As its own card below the Check section, or inside the Check section.",
-        "After": "Own card below Check",
-        "Inside": "Inside the Check section"
+        "Hint": "Also list Accuracy, Evasion, Death and Spellcasting, which the sheet rolls its own way elsewhere (with weapon, armour and school bonuses). They are marked with a ⧉ icon. \"Add missing skill checks\" adds their check items only while this is on."
       }
     },
     "Note": {
@@ -55,7 +48,6 @@
       "insight": "Insight",
       "weakness": "Weakness",
       "detect": "Detect",
-      "banish": "Banish",
       "search": "Search",
       "cartography": "Cartography",
       "meteorology": "Meteorology",
@@ -101,7 +93,6 @@
       "insight": "Find out whether you know about a subject.",
       "weakness": "Keep enemies from learning your mount's weak point.",
       "detect": "See through lies, illusions and disguises.",
-      "banish": "Send a summoned Daemon back to its realm.",
       "search": "Find traps, hidden doors and hidden objects.",
       "cartography": "Draw a map or floor plan.",
       "meteorology": "Forecast the weather.",
@@ -123,15 +114,12 @@
       "willpower": "Endure magic and other effects on the spirit."
     },
     "Dup": {
-      "item": "The system also has this as a default check (Check tab).",
       "battle": "The system also rolls this on the Battle tab.",
       "button": "The system also rolls this with its death check button.",
       "magic": "The system also rolls this from the casting values."
     },
     "Pin": "Show in the Battle tab",
     "Unpin": "Remove from the Battle tab",
-    "FromCheck": "Check",
-    "FromSkillCheck": "Skill Check",
     "View": {
       "ability": "By ability",
       "abilityTip": "Group the checks by the ability they use",
@@ -160,11 +148,28 @@
       },
       "Done": "Skill Checks: set {count} checks from the Skill Packages of {classes}.",
       "NoPackages": "Skill Checks: none of this character's classes has a Skill Packages section in its description.",
-      "NoChecks": "Skill Checks: the Skill Packages found didn't name any check in the list."
+      "NoChecks": "Skill Checks: the Skill Packages found didn't name any check in the list.",
+      "DoneMissing": "Skill Checks: set {count} checks from the Skill Packages of {classes}. {missing} more aren't on this character yet: add them with \"Add missing skill checks\" in edit mode."
     },
     "Ranger": {
-      "RollLabel": "{name} Check ({ranger}, natural environment)",
+      "RollLabel": "{name} ({ranger}, natural environment)",
       "Tip": "Natural environment: roll with {ranger} ({formula})"
-    }
+    },
+    "NoClassAbility": "— (ability only)",
+    "NoAbility": "No ability",
+    "CustomCheck": "Custom check",
+    "Edit": "Edit check",
+    "Delete": "Delete check",
+    "New": "New",
+    "NewTip": "Add a custom check; it goes under the ability set on it, or under No ability",
+    "Empty": "No checks yet. Turn on edit mode and click \"Add missing skill checks\".",
+    "EmptyView": "No checks yet.",
+    "AddMissing": {
+      "Label": "Add missing skill checks",
+      "Tip": "Add the core rulebook skill checks this character doesn't have yet",
+      "Done": "Skill Checks: added {count} checks.",
+      "None": "Skill Checks: this character already has every skill check."
+    },
+    "ViewItem": "View check"
   }
 }

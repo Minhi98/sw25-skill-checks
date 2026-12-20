@@ -1,59 +1,64 @@
 # SW2.5 Skill Checks
 
 A Foundry VTT v14 module for the **Sword World 2.5 Plus** system (`sw25-ru`).
-It adds the Sword World 2.5 skill checks to the **Check** tab of character sheets, grouped by ability.
+It gives the **Check** tab of character sheets a single Check section with the 43 skill checks of the core rulebooks, grouped by ability.
 
-It also lists the checks the system already rolls, marked with a ⧉ icon:
-- **Default check items:** Fortitude, Willpower, Initiative, Monster Knowledge.
-- **Elsewhere on the sheet:** Evasion and Accuracy (Battle tab), Death (death check button), Spellcasting (casting values).
+Every row is a real **check item** on the character, the same kind the system uses for its own checks. So everything the system does with check items applies:
+- **Bonuses:** effect and gear bonuses that name a check, like "+2 to Hide", and "all checks" modifiers.
+- **Battle tab:** the ☆ puts the check in the Battle tab's Check card.
+- **Rolls:** contests and chat cards work as usual.
+- **Combat:** Initiative is rolled in combat, and Monster Knowledge at the start of a fight.
 
-To hide them, turn off **Add Duplicate Skills** in the module settings (it's on by default).
+The module's card replaces the system's own Check list on the new character sheet. On the classic sheet, the card is added below the system's list.
 
-Each row has:
+## Adding the checks
+A new character only has the system's default checks: Fortitude, Willpower, Initiative and Monster Knowledge.
+Turn on the sheet's **edit mode** and click **Add missing skill checks** to add the rest.
+- **Source:** checks come from the system's starter **Skill checks** compendium when it exists, so their names match what gear and effects look for. Otherwise they're built from the system's starter data, or from this module.
+- **Repeats:** checks the character already has are never added twice, so the button is safe to click again.
+- **+ New** adds a custom check. It goes under the ability set on it, or under **No ability**, and is shown in italics.
 
+**Accuracy, Evasion, Death and Spellcasting** are rolled by the sheet its own way elsewhere, with weapon, armour and school bonuses. Their check items are added and listed only while **Add Duplicate Skills** is on (the default). They're marked with a ⧉ icon.
+
+## Each row
 | Column | What it does |
 |---|---|
-| **☆** | Shows the check in the Battle tab's **Check** card, next to the system's starred checks. Click again (or the × in the Battle tab) to remove it. |
-| **Check** | Click to roll. Hover for a one-line description, where the rules are (e.g. CR1 p102), the time required and any rule notes (−4 without Scout's Tools, Ranger only in natural environments, and so on). A small `*` means the check has notes. |
-| **Class** | One of the character's classes, **Adventurer Level**, or **— (plain 2d6)**. Swim, Jump, Climb (Str), Strength and Detect start on Adventurer Level. Everything else starts on plain 2d6. |
-| **🌲** | Only on checks a Ranger can do in natural environments only (Disable Device, Set Trap, Notice, Listen, Search, Cartography, Spot Traps), and only when the character has the Ranger class. Rolls the check with Ranger's level (+ the row's Mod) instead of the class picked in the dropdown. Also shown on those checks in the Battle tab. |
-| **Base** | Class level + ability bonus + your modifier. These are the same numbers as the system's Class table, so level-ups and effects carry over automatically. Click to roll. |
-| **Mod** | A free modifier for that check. |
+| **☆** | The item's own star. Starred checks show in the Battle tab's **Check** card. |
+| **Check** | Click to roll. Hover for a one-line description, where the rules are (e.g. CR1 p102), the time required and any rule notes. A small `*` means the check has notes. |
+| **🌲** | On checks a Ranger can do in natural environments only (Cartography, Disable Device, Listen, Notice, Search, Set Trap, Spot Traps), when the character has the Ranger class. Rolls the check with Ranger's level instead of the class in the dropdown, keeping everything else: Mod, effects and gear. Also added to those checks in the Battle tab. |
+| **Class** | **— (plain 2d6)**, **Adventurer Level**, or one of the character's classes. New checks start on Adventurer Level for Swim, Jump, Climb (Adventurer), Strength, Detect, Death, Fortitude and Willpower, and on plain 2d6 for the rest. A value set somewhere else, such as the item sheet, stays selectable. "— (ability only)" is the system's own "-". |
+| **Base** | The item's value, as the system works it out, with every effect included. Click to roll. |
+| **Mod** | The item's Mod, the same field as the Fortitude and Willpower boxes in the header. |
+| **✎ / 🗑** | Open the check item. Delete it (edit mode only). |
 
-Rolls use the system's own roll handler, so they produce the system's usual chat card.
+When a class is **deleted**, its checks go back to their default: Adventurer Level for the Adventurer checks, plain 2d6 for the rest. When a class is **renamed**, its checks follow the new name.
 
 ## Views
 The buttons at the top right of the card switch between two layouts. Each user's choice is remembered. In both, the checks in each group are listed A–Z.
-- **By ability**: every check, grouped by Dexterity, Agility, Strength, Vitality, Intelligence and Spirit.
+- **By ability**: every check, grouped by Dexterity, Agility, Strength, Vitality, Intelligence and Spirit, then **No ability**.
 - **By package**: only the four check packages.
   - **Technique** (Dex): Conceal, Disable Device, Disguise, First Aid, Pickpocket, Set Trap
   - **Movement** (Agi): Acrobatics, Climb, Follow, Hide, Initiative, Riding, Tumble
   - **Observation** (Int): Danger Sense, Listen, Meteorology, Notice, Search, Spot Traps, Track
   - **Knowledge** (Int): Appraise, Cartography, Engineering, Herbology, Insight, Literature, Monster Knowledge, Pathology, Weakness
 
-  Riding and Weakness come from the Rider's packages in CR3. Initiative and Monster Knowledge are duplicates of system checks, so they only appear while **Add Duplicate Skills** is on.
+  Riding and Weakness come from the Rider's packages in CR3.
 
   The **⟳** button (By package view only) reads the **Skill Packages** in the descriptions of the character's classes and sets each check it finds to the best class for it, the one with the highest Base.
   - Both layouts are understood: "Technique: Conceal, Disable Device*, …" (Scout, Ranger) and one check per line under "… Check Package" headings (CR3's Alchemist and Rider).
   - A `*` entry (natural environments only, e.g. Ranger's Notice) is only used when no other class has that check.
   - A package that needs something learned first, such as Rider Observation ("※Rider must learn stunt [Search Command]"), is skipped.
-  - Checks no class lists keep whatever you set. Mods and stars aren't touched. It's a one-off: click it again after levelling up or adding a class.
-  Checks outside the packages (Swim, Jump, Strength, Detect and so on) are only in the By ability view.
-
-## Battle tab
-Starred skill checks appear in the Battle tab's **Check** card, after the system's starred checks, with the same roll button.
-When the same name appears twice in that card, both get a note in brackets saying where each comes from, for example **Fortitude (Check)** and **Fortitude (Skill Check)**.
-The two Climb checks are told apart by ability instead: **Climb (Agility)** and **Climb (Strength)**.
-Duplicates stay out of the Battle tab while **Add Duplicate Skills** is off, even if starred.
+  - Checks no class lists keep whatever you set, and checks not on the character yet are skipped. Mods and stars aren't touched. It's a one-off: click it again after levelling up or adding a class.
 
 ## Settings (per user)
-- **Add Duplicate Skills** (on by default): also lists the checks the system already rolls (see above).
-- **Where the list goes**: as its own card below the Check section (default), or inside the Check section.
+- **Add Duplicate Skills** (on by default): also list Accuracy, Evasion, Death and Spellcasting, and let "Add missing skill checks" add them.
 
 ## Data
-The choices are saved on each actor in
-`flags.sw25-skill-checks.checks.<key> = { skill: "<skill item id>" | "adv" | "none", mod: <number>, star: <boolean> }`.
-Nothing is created or changed in the actor's items.
+Everything is stored on the check items themselves: class (`system.checkskill`), Mod (`system.checkmod`) and star (`system.bookmark`).
+The module tags the items it adds with `flags.sw25-skill-checks.key`. Other check items are recognised by name, in English, Russian and Japanese.
+"— (plain 2d6)" is stored as the class `—`, which names no class, so the system rolls a flat 2d6.
+
+Upgrading from v0.8 or earlier: the class, Mod and star saved by the old version move onto the check items the first time an owner opens the sheet. Checks that aren't on the character yet get theirs when **Add missing skill checks** adds them.
 
 ## Install
 In Foundry, open **Add-on Modules → Install Module**, paste this into **Manifest URL** and click **Install**:

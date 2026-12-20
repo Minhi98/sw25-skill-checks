@@ -1,23 +1,23 @@
 /**
- * SW2.5 Skill Checks — adds the Sword World 2.5 skill checks to the Check tab of
- * sw25-ru character sheets, and lets starred ones show in the Battle tab's Check card.
+ * SW2.5 Skill Checks — one Check section for sw25-ru character sheets.
  *
- * Each check stores, per actor:
- *   flags["sw25-skill-checks"].checks.<key> = {
- *     skill: "<itemId>" | "adv" | "none",   // class (skill item) or Adventurer level
- *     mod:   Number,                        // free modifier
- *     star:  Boolean                        // shown in the Battle tab
- *   }
+ * The card replaces the system's Check list. Every row is a real check item on the
+ * character (see items.mjs), shown with the system's own row structure, so the system's
+ * handlers do the work: the star (Battle tab), the Mod field, edit / delete, and the roll
+ * with its chat card, contests, criticals and fumbles. The value shown is the item's own
+ * Base, so every effect and gear bonus the system applies to that check is in it.
  *
- * The total is class level + ability bonus (the same numbers the system shows in its
- * Class table), so it follows level-ups and effects automatically. Clicking a check
- * rolls 2d6 + total through the system's own `.rollable` handler, so the chat card,
- * criticals and fumbles look exactly like the system's other checks.
+ * The module adds: rows grouped by ability (or by check package) and sorted A–Z, a
+ * Class dropdown, tooltips, the Ranger tree button, the Skill Packages sync button and,
+ * in edit mode, "Add missing skill checks".
  */
-import { ABILITIES, CHECKS, PACKAGES } from "./checks-data.mjs";
+import { ABILITIES, PACKAGES } from "./checks-data.mjs";
 import { detectFromPackages } from "./packages.mjs";
+import {
+  MODULE_ID, PLAIN, addMissingChecks, checkByKey, classesOf, keyOf, loadStarter, mapItems,
+  migrateLegacy, norm, registerClassHooks, sameClass,
+} from "./items.mjs";
 
-const MODULE_ID = "sw25-skill-checks";
 /** Bullet points of the sync button's tooltip, in order (lang keys SW25SC.Sync.Points.<key>). */
 const SYNC_POINTS = ["best", "general"];
 const SCROLL_SELECTORS = [".n-body", ".sheet-body", ".tab.check", ".tab.battle", ".window-content"];
@@ -68,19 +68,13 @@ Hooks.once("init", () => {
     default: "ability", // "ability" | "package" – the toggle in the card header
     onChange: rerenderSheets,
   });
-  game.settings.register(MODULE_ID, "placement", {
-    name: "SW25SC.Settings.Placement.Name",
-    hint: "SW25SC.Settings.Placement.Hint",
-    scope: "client",
-    config: true,
-    type: String,
-    choices: {
-      after: "SW25SC.Settings.Placement.After",
-      inside: "SW25SC.Settings.Placement.Inside",
-    },
-    default: "after",
-    onChange: rerenderSheets,
-  });
+  registerClassHooks();
+});
+
+// The system's starter data has the check names in every language; read it once, then redraw.
+Hooks.once("ready", async () => {
+  await loadStarter();
+  rerenderSheets();
 });
 
 /* -------------------------------------------- */
@@ -90,97 +84,20 @@ Hooks.once("init", () => {
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const loc = (k) => game.i18n.localize(k);
 const num = (v) => Number(v) || 0;
-const signed = (n) => (n >= 0 ? `+${n}` : `${n}`);
-const sameName = (s) => String(s ?? "").trim().toLocaleLowerCase();
+const showDuplicates = () => game.settings.get(MODULE_ID, "showDuplicates");
 
-/** The Ranger class's name in the languages the system's worlds use (game terms only). */
+/** The Ranger class's name in the languages the system's worlds use (when game.sw25.names isn't there). */
 const RANGER_NAMES = new Set(["ranger", "рейнджер", "レンジャー"]);
+const isRanger = (name) => {
+  const key = game.sw25?.names?.classKey?.(name);
+  return key ? key === "ranger" : RANGER_NAMES.has(norm(name));
+};
 
 /** The character's Ranger class (highest level if there are several), or null. */
 function findRanger(actor) {
-  const skills = actor.itemTypes?.skill ?? actor.items.filter((i) => i.type === "skill");
-  const norm = (s) => String(s ?? "").normalize("NFKC").trim().toLocaleLowerCase();
-  return skills
-    .filter((i) => RANGER_NAMES.has(norm(i.name)))
+  return classesOf(actor)
+    .filter((i) => isRanger(i.name))
     .sort((a, b) => num(b.system.skilllevel) - num(a.system.skilllevel))[0] ?? null;
-}
-
-/** Sort described checks A–Z by their shown name (in the current language). */
-const byName = (a, b) => a.name.localeCompare(b.name, game.i18n.lang) || a.check.ability.localeCompare(b.check.ability);
-
-/** Checks to show: the duplicates of system checks only when the setting is on. */
-function visibleChecks() {
-  const dups = game.settings.get(MODULE_ID, "showDuplicates");
-  return CHECKS.filter((c) => dups || !c.dup);
-}
-
-/** The saved state of one check, with defaults for checks never touched. */
-function getState(actor, check) {
-  const saved = actor.getFlag(MODULE_ID, `checks.${check.key}`) ?? {};
-  const fallback = check.adv ? "adv" : "none"; // the check's default
-  let skill = saved.skill ?? fallback;
-  if (skill === "auto") skill = "none"; // saved by v0.2's auto mode, which was removed
-  // A class that has since been removed from the character: back to the default
-  // (Adventurer Level for the Adventurer checks, plain 2d6 for the rest).
-  if (skill !== "none" && skill !== "adv" && actor.items.get(skill)?.type !== "skill") skill = fallback;
-  return { skill, mod: num(saved.mod), star: !!saved.star };
-}
-
-/**
- * Class level + ability bonus for the chosen source, as the system computes it.
- * (getState has already turned a removed class into the check's default.)
- * @returns {{ base:number, source:string|null }}  source is null for plain 2d6
- */
-function resolve(actor, check, state) {
-  if (state.skill === "none") return { base: 0, source: null };
-  if (state.skill === "adv") return { base: num(actor.system.abilities?.[check.ability]?.advbase), source: "adv" };
-  const item = actor.items.get(state.skill);
-  return { base: num(item.system.skillbase?.[check.ability]), source: item.id };
-}
-
-const formulaFor = (total) => (total ? `2d6${total > 0 ? "+" : ""}${total}` : "2d6");
-
-/** Everything both tabs need to show and roll one check. */
-/**
- * @param {Item|null} ranger  the character's Ranger class: for checks a Ranger only has in
- *                            natural environments, adds a roll with Ranger's level (`nature`)
- */
-function describe(actor, check, ranger = null) {
-  const state = getState(actor, check);
-  const res = resolve(actor, check, state);
-  const name = loc(`SW25SC.Check.${check.key}`);
-  const rollLabel = game.i18n.format("SW25SC.RollLabel", { name });
-  const total = res.base + state.mod;
-  const formula = formulaFor(total);
-
-  // Tooltip: a one-line description and where the rules are ("CR1 p102"); below a line, the extra info.
-  const ref = check.ref ? `<p class="sw25sc-tip-ref">${esc(check.ref)}</p>` : "";
-  const extra = [
-    check.time ? `<i class="fa-solid fa-hourglass-half"></i> ${esc(loc(`SW25SC.Time.${check.time}`))}` : null,
-    ...(check.notes ?? []).map((n) => `• ${esc(loc(`SW25SC.Note.${n}`))}`),
-    check.dup ? `<em>${esc(loc(`SW25SC.Dup.${check.dup}`))}</em>` : null,
-  ].filter(Boolean);
-  const tipHtml = `<strong>${esc(rollLabel)}</strong>`
-    + `<p>${esc(loc(`SW25SC.Desc.${check.key}`))}</p>${ref}`
-    + (extra.length ? `<hr><p class="sw25sc-tip-extra">${extra.join("<br>")}</p>` : "");
-
-  const rollAttrs = `data-roll="${formula}" data-label="${esc(rollLabel)}" data-checktype=""`;
-
-  // The tree button: the same check rolled with Ranger's level, whatever the dropdown says.
-  let nature = null;
-  if (ranger && (check.notes ?? []).includes("natural")) {
-    const nTotal = num(ranger.system.skillbase?.[check.ability]) + state.mod;
-    const nFormula = formulaFor(nTotal);
-    const rangerName = `${ranger.name} ${num(ranger.system.skilllevel)}`;
-    const nLabel = game.i18n.format("SW25SC.Ranger.RollLabel", { name, ranger: ranger.name });
-    const nTip = game.i18n.format("SW25SC.Ranger.Tip", { ranger: rangerName, formula: nFormula });
-    nature = {
-      total: nTotal,
-      formula: nFormula,
-      button: `<a class="sw25sc-ranger rollable" data-roll="${nFormula}" data-label="${esc(nLabel)}" data-checktype="" data-tooltip-text="${esc(nTip)}" data-tooltip="${esc(nTip)}"><i class="fa-solid fa-tree"></i></a>`,
-    };
-  }
-  return { check, state, res, name, rollLabel, total, formula, tipHtml, rollAttrs, nature };
 }
 
 /** Find the first element matching `selector` in a jQuery/HTMLElement render result. */
@@ -202,7 +119,126 @@ function fromHTML(markup) {
 }
 
 /* -------------------------------------------- */
-/*  Check tab: the Skill Checks card            */
+/*  One row                                     */
+/* -------------------------------------------- */
+
+/** The system's contest attributes for a check (data-resist and friends), from its own helper. */
+function resistAttrs(item) {
+  const helper = globalThis.Handlebars?.helpers?.resistAttributes;
+  if (!helper) return "";
+  try { return String(helper(item.type, item.system.resistinfo) ?? ""); } catch { return ""; }
+}
+
+/** The roll attributes the system puts on its own check rows, so its roll handler treats ours the same. */
+function rollAttrs(item, { formula, label } = {}) {
+  const s = item.system;
+  const name = label ?? item.name;
+  if (s.checkmethod === "power") {
+    return `class="powerrollable" data-roll="${esc(s.formula)}" data-label="${esc(name)}" data-pt="${esc(s.powertable)}" data-apply="${esc(s.applypower)}" data-powertype="${esc(s.powerTypesButton)}"`;
+  }
+  const roll = formula ?? `${s.formula || "2d6"}+${num(s.checkbase)}`;
+  return `class="rollable" data-roll="${esc(roll)}" data-label="${esc(name)}" data-pt="${esc(s.powertable)}" data-apply="${esc(s.applycheck)}" data-checktype="${esc(s.checkTypesButton)}" ${resistAttrs(item)}`;
+}
+/** Add classes to the `class="…"` the roll attributes start with. */
+const withClass = (attrs, cls) => attrs.replace(/^class="([^"]*)"/, `class="$1 ${cls}"`);
+
+/** Class level the check item currently takes (what the system added for it). */
+function levelOf(actor, checkskill) {
+  if (checkskill === "adv") return num(actor.system.attributes?.advlevel?.value);
+  if (!checkskill || checkskill === PLAIN) return 0;
+  return Math.max(0, ...classesOf(actor).filter((s) => sameClass(checkskill, s.name)).map((s) => num(s.system.skilllevel)));
+}
+
+/** Tooltip of a row: one line, where the rules are, then time and notes below a line. */
+function tooltipFor(item, check) {
+  if (!check) return `<strong>${esc(item.name)}</strong><p>${esc(loc("SW25SC.CustomCheck"))}</p>`;
+  const ref = check.ref ? `<p class="sw25sc-tip-ref">${esc(check.ref)}</p>` : "";
+  const extra = [
+    check.time ? `<i class="fa-solid fa-hourglass-half"></i> ${esc(loc(`SW25SC.Time.${check.time}`))}` : null,
+    ...(check.notes ?? []).map((n) => `• ${esc(loc(`SW25SC.Note.${n}`))}`),
+    check.dup ? `<em>${esc(loc(`SW25SC.Dup.${check.dup}`))}</em>` : null,
+  ].filter(Boolean);
+  return `<strong>${esc(item.name)}</strong>`
+    + `<p>${esc(loc(`SW25SC.Desc.${check.key}`))}</p>${ref}`
+    + (extra.length ? `<hr><p class="sw25sc-tip-extra">${extra.join("<br>")}</p>` : "");
+}
+
+/**
+ * The tree button: the same check rolled with Ranger's level, whatever the dropdown says.
+ * Only for checks a Ranger can do in natural environments only. Everything else in the
+ * item's Base (Mod, effects, gear) is kept; only the class part is swapped for Ranger's.
+ */
+function natureButton(actor, item, check, ranger) {
+  if (!ranger || !(check?.notes ?? []).includes("natural") || item.system.checkmethod === "power") return "";
+  const s = item.system;
+  const abilityMod = num(actor.system.abilities?.[s.checkabi]?.mod);
+  const classPart = s.directroll ? 0 : levelOf(actor, s.checkskill) + (s.checkabi ? abilityMod : 0);
+  const total = num(s.checkbase) - classPart + num(ranger.system.skilllevel) + abilityMod;
+  const formula = `${s.formula || "2d6"}+${total}`;
+  const label = game.i18n.format("SW25SC.Ranger.RollLabel", { name: item.name, ranger: ranger.name });
+  const tip = game.i18n.format("SW25SC.Ranger.Tip", { ranger: `${ranger.name} ${num(ranger.system.skilllevel)}`, formula });
+  return `<a ${withClass(rollAttrs(item, { formula, label }), "sw25sc-ranger")} data-tooltip-text="${esc(tip)}" data-tooltip="${esc(tip)}"><i class="fa-solid fa-tree"></i></a>`;
+}
+
+/** The Class dropdown: plain 2d6, Adventurer Level, each class — and whatever else the item has. */
+function classOptions(actor, item) {
+  const current = item.system.checkskill ?? "";
+  const advLevel = num(actor.system.attributes?.advlevel?.value);
+  const opts = [
+    [PLAIN, loc("SW25SC.NoClass")],
+    ["adv", `${loc("SW25.Attributes.Advlevel")} ${advLevel}`],
+    ...classesOf(actor)
+      .slice().sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang))
+      .map((s) => [s.name, `${s.name} ${num(s.system.skilllevel)}`]),
+  ];
+  // a value set elsewhere (the item sheet, an imported item): keep it selectable instead of losing it
+  if (!opts.some(([v]) => v === current))
+    opts.push([current, current ? current : loc("SW25SC.NoClassAbility")]);
+  return opts
+    .map(([v, label]) => `<option value="${esc(v)}"${v === current ? " selected" : ""}>${esc(label)}</option>`)
+    .join("");
+}
+
+function buildRow(actor, item, check, { editable, isEdit, ranger }) {
+  const s = item.system;
+  const plain = s.directroll || s.checkskill === PLAIN;
+  const tip = tooltipFor(item, check);
+  const attrs = rollAttrs(item);
+  const marks = (check?.notes ?? []).length ? `<sup>*</sup>` : "";
+  const dupMark = check?.dup ? ` <i class="fa-solid fa-clone sw25sc-dup-mark"></i>` : "";
+
+  // The system's own star: the item's bookmark, shown in the Battle tab's Check card.
+  const on = !!s.bookmark;
+  const starIcon = `<i class="${on ? "fa-solid" : "fa-regular"} fa-star"></i>`;
+  const star = editable
+    ? `<a class="changebookmark sw25sc-star n-star${on ? " on" : ""}" data-tooltip="${esc(loc(on ? "SW25SC.Unpin" : "SW25SC.Pin"))}">${starIcon}</a>`
+    : `<span class="sw25sc-star n-star${on ? " on" : ""}">${on ? starIcon : ""}</span>`;
+
+  const controls = `
+        <a class="item-control item-edit" data-tooltip="${esc(loc(editable ? "SW25SC.Edit" : "SW25SC.ViewItem"))}"><i class="fa-solid ${editable ? "fa-pen-to-square" : "fa-eye"}"></i></a>
+        ${editable && isEdit ? `<a class="item-control item-delete" data-tooltip="${esc(loc("SW25SC.Delete"))}"><i class="fa-solid fa-trash"></i></a>` : ""}`;
+
+  const classes = ["item", "sw25sc-row"];
+  if (plain) classes.push("sw25sc-unassigned");
+  if (check?.dup) classes.push("sw25sc-dup");
+  if (!check) classes.push("sw25sc-custom");
+
+  return `
+    <li class="${classes.join(" ")}" data-item-id="${item.id}"${check ? ` data-sw25sc-key="${check.key}"` : ""}>
+      ${star}
+      <span class="sw25sc-namecell">
+        <span ${withClass(attrs, "sw25sc-name")} data-tooltip-html="${esc(tip)}" data-tooltip="${esc(tip)}" data-tooltip-class="sw25sc-tooltip" data-tooltip-direction="UP">${esc(item.name)}${marks}${dupMark}</span>
+        ${natureButton(actor, item, check, ranger)}
+      </span>
+      <select class="sw25sc-skill" ${editable ? "" : "disabled"}>${classOptions(actor, item)}</select>
+      <span ${withClass(attrs, "sw25sc-base")} data-tooltip-text="${esc(`${s.formula || "2d6"}+${num(s.checkbase)}`)}">${num(s.checkbase)}</span>
+      <input class="cm-change sw25sc-mod" type="text" name="checkmodInput" value="${s.checkmod ?? ""}" data-dtype="Number" ${editable ? "" : "disabled"}/>
+      <span class="sw25sc-controls">${controls}</span>
+    </li>`;
+}
+
+/* -------------------------------------------- */
+/*  The card                                    */
 /* -------------------------------------------- */
 
 /**
@@ -210,7 +246,7 @@ function fromHTML(markup) {
  * the ability and its bonus ("Technique" / "Dexterity +2"); without, just the ability.
  */
 function groupMarkup(abilityLabel, abilityMod, rows, title = null) {
-  const ability = `${esc(abilityLabel)} <em>${signed(abilityMod)}</em>`;
+  const ability = abilityLabel === null ? "" : `${esc(abilityLabel)}${abilityMod === null ? "" : ` <em>${abilityMod >= 0 ? "+" : ""}${abilityMod}</em>`}`;
   const name = title
     ? `<span class="sw25sc-group-title"><span class="sw25sc-group-name">${esc(title)}</span><span class="sw25sc-group-sub">${ability}</span></span>`
     : `<span>${ability}</span>`;
@@ -222,43 +258,47 @@ function groupMarkup(abilityLabel, abilityMod, rows, title = null) {
           <small>${esc(loc("SW25SC.Col.Class"))}</small>
           <small>${esc(loc("SW25SC.Col.Base"))}</small>
           <small>${esc(loc("SW25SC.Col.Mod"))}</small>
+          <span></span>
         </h4>
         <ol class="sw25sc-list">${rows.join("")}</ol>
       </div>`;
 }
 
 function buildSection(actor, { editable }) {
-  const skills = [...(actor.itemTypes?.skill ?? actor.items.filter((i) => i.type === "skill"))]
-    .sort((a, b) => a.name.localeCompare(b.name));
-  const advLevel = num(actor.system.attributes?.advlevel?.value);
-  const checks = visibleChecks();
-  const byKey = new Map(checks.map((c) => [c.key, c]));
-  const ranger = findRanger(actor);
+  const isEdit = !!actor.system.isEdit;
   const view = game.settings.get(MODULE_ID, "view") === "package" ? "package" : "ability";
+  const ranger = findRanger(actor);
+  const opts = { editable, isEdit, ranger };
   const abilityMod = (key) => num(actor.system.abilities?.[key]?.mod);
+  const byName = (a, b) => a.item.name.localeCompare(b.item.name, game.i18n.lang);
+
+  // Every check item: the 43 known checks (Accuracy, Evasion, Death and Spellcasting only
+  // with "Add Duplicate Skills" on) and the custom ones.
+  const { byKey, customs } = mapItems(actor);
+  const known = [...byKey].map(([key, item]) => ({ item, check: checkByKey(key) }))
+    .filter((r) => showDuplicates() || !r.check.dup);
+  const all = [...known, ...customs.map((item) => ({ item, check: null }))];
 
   const groups = [];
   if (view === "package") {
     for (const pkg of PACKAGES) {
-      const rows = pkg.checks
-        .filter((k) => byKey.has(k)) // duplicates of system checks are hidden when the setting is off
-        .map((k) => describe(actor, byKey.get(k), ranger))
-        .sort(byName)
-        .map((d) => buildRow(d, skills, advLevel, editable));
+      const rows = known.filter((r) => pkg.checks.includes(r.check.key)).sort(byName)
+        .map((r) => buildRow(actor, r.item, r.check, opts));
       if (!rows.length) continue;
       const ability = loc(ABILITIES.find((a) => a.key === pkg.ability).label);
       groups.push(groupMarkup(ability, abilityMod(pkg.ability), rows, loc(`SW25SC.Package.${pkg.key}`)));
     }
   } else {
+    // grouped by the item's own ability, so a custom check lands where its setting says
     for (const ab of ABILITIES) {
-      const rows = checks
-        .filter((c) => c.ability === ab.key)
-        .map((c) => describe(actor, c, ranger))
-        .sort(byName)
-        .map((d) => buildRow(d, skills, advLevel, editable));
-      if (!rows.length) continue;
-      groups.push(groupMarkup(loc(ab.label), abilityMod(ab.key), rows));
+      const rows = all.filter((r) => r.item.system.checkabi === ab.key).sort(byName)
+        .map((r) => buildRow(actor, r.item, r.check, opts));
+      if (rows.length) groups.push(groupMarkup(loc(ab.label), abilityMod(ab.key), rows));
     }
+    const abilityKeys = ABILITIES.map((a) => a.key);
+    const rows = all.filter((r) => !abilityKeys.includes(r.item.system.checkabi)).sort(byName)
+      .map((r) => buildRow(actor, r.item, r.check, opts));
+    if (rows.length) groups.push(groupMarkup(loc("SW25SC.NoAbility"), null, rows));
   }
 
   const viewButton = (v, icon) => `
@@ -267,12 +307,20 @@ function buildSection(actor, { editable }) {
           </a>`;
 
   // By package view: set the classes from the Skill Packages in the class descriptions.
-  // Tooltip: a title, then one bullet per SW25SC.Sync.Points.<key>.
   const syncTip = `<strong>${esc(loc("SW25SC.Sync.Title"))}</strong>`
     + SYNC_POINTS.map((k) => `<br>• ${esc(loc(`SW25SC.Sync.Points.${k}`))}`).join("");
   const sync = view === "package" && editable
     ? `<a class="sw25sc-sync" data-tooltip-html="${esc(syncTip)}" data-tooltip="${esc(syncTip)}" data-tooltip-class="sw25sc-tooltip"><i class="fa-solid fa-arrows-rotate"></i></a>`
     : "";
+
+  // + New (the system's own create handler) and, in edit mode, Add missing skill checks
+  const actions = editable ? `
+      <div class="sw25sc-actions">
+        ${isEdit ? `<a class="sw25sc-add-missing" data-tooltip="${esc(loc("SW25SC.AddMissing.Tip"))}"><i class="fa-solid fa-list-check"></i> ${esc(loc("SW25SC.AddMissing.Label"))}</a>` : ""}
+        <a class="item-control item-create sw25sc-new" data-type="check" data-tooltip="${esc(loc("SW25SC.NewTip"))}"><i class="fa-solid fa-plus"></i> ${esc(loc("SW25SC.New"))}</a>
+      </div>` : "";
+
+  const empty = groups.length ? "" : `<p class="sw25sc-empty">${esc(loc(editable ? "SW25SC.Empty" : "SW25SC.EmptyView"))}</p>`;
 
   return `
     <section class="n-card sw25sc-card sw25sc-view-${view}">
@@ -280,120 +328,32 @@ function buildSection(actor, { editable }) {
       <div class="sw25sc-tools">${sync}<div class="sw25sc-views">${viewButton("ability", "fa-table-list")}${viewButton("package", "fa-layer-group")}
       </div></div>
       <div class="sw25sc-groups">${groups.join("")}</div>
+      ${empty}
+      ${actions}
     </section>`;
 }
 
-function buildRow(d, skills, advLevel, editable) {
-  const { check, state, res } = d;
-  const opts = [
-    `<option value="none"${state.skill === "none" ? " selected" : ""}>${esc(loc("SW25SC.NoClass"))}</option>`,
-    `<option value="adv"${state.skill === "adv" ? " selected" : ""}>${esc(loc("SW25.Attributes.Advlevel"))} ${advLevel}</option>`,
-    ...skills.map((s) =>
-      `<option value="${esc(s.id)}"${state.skill === s.id ? " selected" : ""}>${esc(s.name)} ${num(s.system.skilllevel)}</option>`),
-  ];
-
-  const marks = (check.notes ?? []).length ? `<sup>*</sup>` : "";
-  const dupMark = check.dup ? ` <i class="fa-solid fa-clone sw25sc-dup-mark"></i>` : "";
-
-  // Same look as the system's star on its check rows; ours toggles the flag, not item.system.bookmark.
-  const starTip = esc(loc(state.star ? "SW25SC.Unpin" : "SW25SC.Pin"));
-  const starIcon = `<i class="${state.star ? "fa-solid" : "fa-regular"} fa-star"></i>`;
-  const star = editable
-    ? `<a class="sw25sc-star n-star${state.star ? " on" : ""}" data-tooltip="${starTip}">${starIcon}</a>`
-    : `<span class="sw25sc-star n-star${state.star ? " on" : ""}">${state.star ? starIcon : ""}</span>`;
-
-  const classes = ["sw25sc-row"];
-  if (!res.source) classes.push("sw25sc-unassigned");
-  if (check.dup) classes.push("sw25sc-dup");
-
-  return `
-    <li class="${classes.join(" ")}" data-sw25sc-key="${check.key}">
-      ${star}
-      <span class="sw25sc-namecell">
-        <span class="sw25sc-name rollable" ${d.rollAttrs} data-tooltip-html="${esc(d.tipHtml)}" data-tooltip="${esc(d.tipHtml)}" data-tooltip-class="sw25sc-tooltip" data-tooltip-direction="UP">${esc(d.name)}${marks}${dupMark}</span>
-        ${d.nature?.button ?? ""}
-      </span>
-      <select class="sw25sc-skill" ${editable ? "" : "disabled"}>${opts.join("")}</select>
-      <span class="sw25sc-base rollable" ${d.rollAttrs} data-tooltip-text="${esc(d.formula)}" data-tooltip="${esc(d.formula)}">${d.total}</span>
-      <input class="sw25sc-mod" type="number" step="1" value="${state.mod}" ${editable ? "" : "disabled"}/>
-    </li>`;
-}
-
 /* -------------------------------------------- */
-/*  Battle tab: starred checks in its Check card */
+/*  Battle tab                                  */
 /* -------------------------------------------- */
 
-/**
- * Adds the starred skill checks to the Battle tab's Check card, after the system's
- * starred check items. When a name appears twice in that card, both get a note in
- * parentheses: "(Check)" for the system's item, "(Skill Check)" for ours. Our two
- * Climb checks get their ability instead, e.g. "Climb (Agility)".
- */
-function addBattleRows(app, actor, battleList, editable) {
-  for (const el of battleList.querySelectorAll(".n-chk-name[data-sw25sc-orig]")) {
-    el.textContent = el.dataset.sw25scOrig;
-    el.dataset.tooltip = el.dataset.sw25scOrig;
-  }
+/** The system shows starred check items itself; add the tree button to the natural-only ones. */
+function addBattleTrees(actor, battleList) {
   const ranger = findRanger(actor);
-  const starred = visibleChecks().map((c) => describe(actor, c, ranger)).filter((d) => d.state.star).sort(byName);
-  if (!starred.length) return;
-
-  const systemRows = [...battleList.querySelectorAll(":scope > li.n-chk-row:not(.sw25sc-chk-row)")];
-  // The name as the system wrote it (before any "(Check)" note this module added).
-  const originalName = (el) => (el.dataset.sw25scOrig ??= el.textContent.trim());
-  const systemNames = new Set(systemRows.map((li) => {
-    const el = li.querySelector(".n-chk-name");
-    return el ? sameName(originalName(el)) : "";
-  }));
-
-  const ourCount = {};
-  for (const d of starred) ourCount[sameName(d.name)] = (ourCount[sameName(d.name)] ?? 0) + 1;
-
-  const clashing = new Set();
-  const rows = starred.map((d) => {
-    const key = sameName(d.name);
-    const notes = [];
-    if (ourCount[key] > 1) notes.push(loc(ABILITIES.find((a) => a.key === d.check.ability).label));
-    if (systemNames.has(key)) { notes.push(loc("SW25SC.FromSkillCheck")); clashing.add(key); }
-    const label = notes.length ? `${d.name} (${notes.join(", ")})` : d.name;
-
-    const unpin = editable
-      ? `<a class="sw25sc-unpin n-chk-x" data-tooltip="${esc(loc("SW25SC.Unpin"))}"><i class="fa-solid fa-xmark"></i></a>`
-      : "";
-    return `
-      <li class="n-chk-row sw25sc-chk-row" data-sw25sc-key="${d.check.key}">
-        <span class="sw25sc-chk-icon"><i class="fa-solid fa-dice"></i></span>
-        <span class="n-chk-name" data-tooltip-html="${esc(d.tipHtml)}" data-tooltip="${esc(d.tipHtml)}" data-tooltip-class="sw25sc-tooltip">${esc(label)}</span>
-        ${d.nature?.button ?? ""}
-        <a class="rollable n-btn" ${d.rollAttrs}><b>${signed(d.total)}</b></a>
-        ${unpin}
-      </li>`;
-  });
-
-  // Mark the system's rows that share a name with one of ours.
-  for (const li of systemRows) {
-    const nameEl = li.querySelector(".n-chk-name");
-    if (!nameEl || !clashing.has(sameName(originalName(nameEl)))) continue;
-    const label = `${originalName(nameEl)} (${loc("SW25SC.FromCheck")})`;
-    nameEl.textContent = label;
-    nameEl.dataset.tooltip = label;
-  }
-
-  const nodes = fromHTML(rows.join(""));
-  const hint = battleList.querySelector(":scope > .n-empty");
-  for (const node of nodes) battleList.insertBefore(node, hint);
-
-  for (const li of nodes) {
-    li.querySelector(".sw25sc-unpin")?.addEventListener("click", (ev) => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      saveCheck(app, li.dataset.sw25scKey, { star: false });
-    });
+  if (!ranger) return;
+  for (const li of battleList.querySelectorAll(":scope > li.n-chk-row[data-item-id]")) {
+    if (li.querySelector(".sw25sc-ranger")) continue;
+    const item = actor.items.get(li.dataset.itemId);
+    if (item?.type !== "check") continue;
+    const markup = natureButton(actor, item, checkByKey(keyOf(item)), ranger);
+    if (!markup) continue;
+    const [btn] = fromHTML(markup);
+    li.insertBefore(btn, li.querySelector(".n-btn"));
   }
 }
 
 /* -------------------------------------------- */
-/*  Saving and listeners                        */
+/*  Actions                                     */
 /* -------------------------------------------- */
 
 function rememberScroll(app) {
@@ -417,53 +377,43 @@ function restoreScroll(app) {
 }
 
 /**
- * The sync button: set each check's class to the best class whose description lists it
- * in its Skill Packages. Checks no class lists keep whatever they were set to.
+ * The sync button: set each check item's class to the best class whose description
+ * lists it in its Skill Packages. Checks no class lists keep whatever they were set to.
  */
 async function syncFromPackages(app) {
   const actor = app.actor;
   const { classes, picks } = detectFromPackages(actor);
-  if (!classes.length) {
-    ui.notifications.warn(loc("SW25SC.Sync.NoPackages"));
-    return;
+  if (!classes.length) return ui.notifications.warn(loc("SW25SC.Sync.NoPackages"));
+  if (!picks.size) return ui.notifications.warn(loc("SW25SC.Sync.NoChecks"));
+  const { byKey } = mapItems(actor);
+  const updates = [];
+  let notOnSheet = 0;
+  for (const [key, { item: cls }] of picks) {
+    const check = byKey.get(key);
+    if (!check) { notOnSheet++; continue; }
+    if (check.system.checkskill !== cls.name) updates.push({ _id: check.id, "system.checkskill": cls.name });
   }
-  if (!picks.size) {
-    ui.notifications.warn(loc("SW25SC.Sync.NoChecks"));
-    return;
-  }
-  const update = {};
-  for (const [key, { item }] of picks) update[`flags.${MODULE_ID}.checks.${key}.skill`] = item.id;
   rememberScroll(app);
-  await actor.update(update);
-  ui.notifications.info(game.i18n.format("SW25SC.Sync.Done", {
-    count: picks.size,
+  if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
+  ui.notifications.info(game.i18n.format(notOnSheet ? "SW25SC.Sync.DoneMissing" : "SW25SC.Sync.Done", {
+    count: picks.size - notOnSheet,
+    missing: notOnSheet,
     classes: classes.map((c) => `${c.name} ${num(c.system.skilllevel)}`).join(", "),
   }));
 }
 
-/** Save some fields of one check; the others stay as they are. */
-async function saveCheck(app, key, patch) {
-  rememberScroll(app);
-  const update = {};
-  for (const [field, value] of Object.entries(patch)) update[`flags.${MODULE_ID}.checks.${key}.${field}`] = value;
-  await app.actor.update(update);
-}
-
 function activateListeners(app, section) {
-  section.querySelector(".sw25sc-sync")?.addEventListener("click", async (ev) => {
+  const actor = app.actor;
+  const busy = (fn) => async (ev) => {
     ev.preventDefault();
     ev.stopPropagation();
     const btn = ev.currentTarget;
     if (btn.classList.contains("busy")) return;
     btn.classList.add("busy");
-    try {
-      await syncFromPackages(app);
-    } catch (err) {
-      console.error(`${MODULE_ID} | could not read the Skill Packages`, err);
-    } finally {
-      btn.classList.remove("busy");
-    }
-  });
+    try { await fn(ev); }
+    catch (err) { console.error(`${MODULE_ID} |`, err); }
+    finally { btn.classList.remove("busy"); }
+  };
 
   for (const btn of section.querySelectorAll(".sw25sc-view")) {
     btn.addEventListener("click", async (ev) => {
@@ -475,26 +425,30 @@ function activateListeners(app, section) {
     });
   }
 
+  section.querySelector(".sw25sc-sync")?.addEventListener("click", busy(() => syncFromPackages(app)));
+
+  section.querySelector(".sw25sc-add-missing")?.addEventListener("click", busy(async () => {
+    rememberScroll(app);
+    const added = await addMissingChecks(actor, showDuplicates());
+    ui.notifications.info(added
+      ? game.i18n.format("SW25SC.AddMissing.Done", { count: added })
+      : loc("SW25SC.AddMissing.None"));
+  }));
+
   for (const row of section.querySelectorAll(".sw25sc-row")) {
-    const key = row.dataset.sw25scKey;
+    const item = actor.items.get(row.dataset.itemId);
     const select = row.querySelector(".sw25sc-skill");
-    const input = row.querySelector(".sw25sc-mod");
-
-    row.querySelector("a.sw25sc-star")?.addEventListener("click", (ev) => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      saveCheck(app, key, { star: !ev.currentTarget.classList.contains("on") });
+    select.addEventListener("change", (ev) => {
+      ev.stopPropagation(); // not a sheet field
+      rememberScroll(app);
+      item?.update({ "system.checkskill": select.value });
     });
-
-    // Keep these changes away from the sheet's own submit-on-change form handler.
-    for (const el of [select, input]) {
-      el.addEventListener("change", (ev) => ev.stopPropagation());
-      el.addEventListener("keydown", (ev) => {
-        if (ev.key === "Enter") { ev.preventDefault(); ev.currentTarget.blur(); }
-      });
-    }
-    select.addEventListener("change", () => saveCheck(app, key, { skill: select.value }));
-    input.addEventListener("change", () => saveCheck(app, key, { mod: num(input.value) }));
+    // Mod: the system's own cm-change handler saves it; Enter just finishes the edit
+    row.querySelector(".sw25sc-mod")?.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") { ev.preventDefault(); ev.currentTarget.blur(); }
+    });
+    row.querySelector(".cm-change")?.addEventListener("change", () => rememberScroll(app));
+    row.querySelector(".changebookmark")?.addEventListener("click", () => rememberScroll(app));
   }
 }
 
@@ -507,38 +461,31 @@ Hooks.on("renderActorSheet", (app, html) => {
   if (actor?.type !== "character") return;
   const editable = app.isEditable;
 
+  if (editable) migrateLegacy(actor).catch((err) => console.error(`${MODULE_ID} | migration`, err));
+
   try {
     const checkTab = findIn(html, '.tab[data-tab="check"]');
     if (checkTab) {
       checkTab.querySelector(".sw25sc-card")?.remove();
       const [section] = fromHTML(buildSection(actor, { editable }));
-
       const checksCard = checkTab.querySelector(".n-checks-card");
-      const placement = game.settings.get(MODULE_ID, "placement");
-      if (checksCard && placement === "inside") {
-        section.classList.remove("n-card");
-        section.classList.add("sw25sc-inside");
-        checksCard.append(section);
-      } else if (checksCard) {
+      if (checksCard) {
         checksCard.after(section);
+        checksCard.classList.add("sw25sc-replaced"); // one Check section: the module's card takes over
       } else {
-        checkTab.append(section); // classic sheet
+        checkTab.append(section); // classic sheet: the system's list stays as it is
       }
       activateListeners(app, section);
     }
   } catch (err) {
-    console.error(`${MODULE_ID} | could not add the skill checks to the Check tab`, err);
+    console.error(`${MODULE_ID} | could not build the Skill Checks card`, err);
   }
 
   try {
-    // The new sheet's Battle tab only; the classic sheet has no Check card there.
     const battleList = findIn(html, '.tab[data-tab="battle"] .n-skillchecks ol.n-chk');
-    if (battleList) {
-      battleList.querySelectorAll(".sw25sc-chk-row").forEach((li) => li.remove());
-      addBattleRows(app, actor, battleList, editable);
-    }
+    if (battleList) addBattleTrees(actor, battleList);
   } catch (err) {
-    console.error(`${MODULE_ID} | could not add the starred skill checks to the Battle tab`, err);
+    console.error(`${MODULE_ID} | could not add the tree buttons to the Battle tab`, err);
   }
 
   restoreScroll(app);
