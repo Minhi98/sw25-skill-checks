@@ -125,6 +125,62 @@ export const classesOf = (actor) => actor.itemTypes?.skill ?? actor.items.filter
 /** What a removed class turns into: Adventurer Level for the Adventurer checks, a straight roll otherwise. */
 export const fallbackFor = (key) => (checkByKey(key)?.adv ? "adv" : PLAIN);
 
+const num = (v) => Number(v) || 0;
+
+/** The Ranger class's name in the languages the system's worlds use (when game.sw25.names isn't there). */
+const RANGER_NAMES = new Set(["ranger", "рейнджер", "レンジャー"]);
+export const isRanger = (name) => {
+  const key = game.sw25?.names?.classKey?.(name);
+  return key ? key === "ranger" : RANGER_NAMES.has(norm(name));
+};
+
+/** The character's Ranger class (highest level if there are several), or null. */
+export function findRanger(actor) {
+  return classesOf(actor)
+    .filter((i) => isRanger(i.name))
+    .sort((a, b) => num(b.system.skilllevel) - num(a.system.skilllevel))[0] ?? null;
+}
+
+/**
+ * The class texts the system itself understands besides a class name and "adv" (its check
+ * items can hold them, e.g. from the starter compendium, though no dropdown offers them):
+ * a type of class, or a book-style list of classes, which takes the highest of them.
+ */
+const FIGHTER_TYPE = ["Боевой тип", "Fighter type", "Warrior type", "戦士系技能"];
+const MAGIC_TYPE = ["Магический тип (Мощность магии)", "Magic type (Magic Power)", "Magic-user type", "魔法使い系技能（魔力）"];
+const alternatives = (text) => String(text ?? "").split(/\s*[,、]\s*|\s+(?:или|or)\s+|\s*または\s*/i).map((t) => t.trim()).filter(Boolean);
+
+/** Class level the check item currently takes (what the system added for it). */
+export function levelOf(actor, checkskill) {
+  if (checkskill === "adv") return num(actor.system.attributes?.advlevel?.value);
+  if (!checkskill || checkskill === PLAIN) return 0;
+  const type = FIGHTER_TYPE.includes(checkskill) ? "fighterskill" : MAGIC_TYPE.includes(checkskill) ? "magicuserskill" : null;
+  const names = alternatives(checkskill);
+  const fits = (s) => (type ? s.system.skilltype === type : names.some((n) => sameClass(n, s.name)));
+  return Math.max(0, ...classesOf(actor).filter(fits).map((s) => num(s.system.skilllevel)));
+}
+
+/**
+ * The item's Base with Ranger's level in place of the class it takes (the Ranger tree
+ * button, and natural-environment check links). Everything else in the Base (Mod,
+ * effects, gear) is kept.
+ */
+export function rangerBase(actor, item, ranger) {
+  const s = item.system;
+  const abilityMod = num(actor.system.abilities?.[s.checkabi]?.mod);
+  const classPart = s.directroll ? 0 : levelOf(actor, s.checkskill) + (s.checkabi ? abilityMod : 0);
+  return num(s.checkbase) - classPart + num(ranger.system.skilllevel) + abilityMod;
+}
+
+/** The key of one of the 43 checks from a key or a check name in any language ("listen", "Listen"), or null. */
+export function checkKeyFrom(text) {
+  const t = String(text ?? "").trim();
+  if (BY_KEY.has(t)) return t;
+  const lower = norm(t);
+  for (const k of BY_KEY.keys()) if (k.toLowerCase() === lower) return k;
+  return getNameIndex().get(lower) ?? null;
+}
+
 /* -------------------------------------------- */
 /*  Adding the missing checks                   */
 /* -------------------------------------------- */

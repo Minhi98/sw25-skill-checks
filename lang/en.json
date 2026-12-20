@@ -185,6 +185,43 @@
       "Locked": "Combat Feats: the level {level} slot opens at adventurer level {level}.",
       "OnlyFeats": "Combat Feats: only combat feats go in these slots.",
       "Clear": "Take it out of this slot (it goes back to the Feats list)"
+    },
+    "Link": {
+      "TN": "TN {tn}",
+      "Adv": "Adventurer Level + {ability}",
+      "Straight": "{name} — straight roll",
+      "Tip": "Click to roll this check for your character (the tokens you control, or your assigned character)",
+      "NaturalTip": "Natural environment: Ranger can be used",
+      "SecretTip": "Rolled blind: only the GM sees the result",
+      "NoActor": "Select your token, or have a character assigned, to roll this check.",
+      "Power": "{name} uses a power table; roll it from the character sheet.",
+      "Success": "Success",
+      "Failure": "Failure",
+      "Successes": "{n} of {of} succeeded",
+      "AutoSuccess": "automatic success (6-6)",
+      "AutoFailure": "automatic failure (1-1)"
+    },
+    "Prompt": {
+      "Title": "Check Prompt",
+      "Message": "Message",
+      "MessageHint": "Optional, e.g. \"Something moves in the reeds…\"",
+      "Checks": "Checks",
+      "Add": "Add a check…",
+      "Custom": "Custom checks (party)",
+      "None": "No checks yet",
+      "Remove": "Remove",
+      "TN": "Target number",
+      "TNHint": "e.g. 12, or 10/13/16",
+      "Mod": "Modifier",
+      "Natural": "Natural environment",
+      "NaturalHint": "Ranger can be used for the checks marked with a tree (the higher of the two is rolled).",
+      "NaturalChip": "Ranger can be used in a natural environment",
+      "Secret": "Roll blind",
+      "Preview": "Links",
+      "Copy": "Copy the links (to paste in a journal)",
+      "Copied": "Check links copied.",
+      "Post": "Post to chat",
+      "SecretHint": "Only the GM sees the results."
     }
   }
 }

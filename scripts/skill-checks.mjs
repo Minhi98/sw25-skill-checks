@@ -1,7 +1,8 @@
 /**
  * SW25+ Additions — additions to sw25-ru character sheets. This file: one Check section.
  * (The standard languages for the Description tab are in languages.mjs, the Combat Feats
- * slots for the Features tab in feats.mjs.)
+ * slots for the Features tab in feats.mjs, the @SWCheck links in checklinks.mjs and the GM's
+ * check prompt in prompt.mjs.)
  *
  * The card replaces the system's Check list. Every row is a real check item on the
  * character (see items.mjs), shown with the system's own row structure, so the system's
@@ -17,9 +18,12 @@ import { ABILITIES, CHECKS, PACKAGES } from "./checks-data.mjs";
 import { detectFromPackages } from "./packages.mjs";
 import { registerLanguageHooks } from "./languages.mjs"; // the Description tab's languages
 import "./feats.mjs"; // the Features tab's Combat Feats slots
+import { registerCheckLinks } from "./checklinks.mjs"; // @SWCheck links in chat and journals
+import { checkPrompt, registerPromptButton } from "./prompt.mjs"; // the GM's check prompt
 import {
   MODULE_ID, PLAIN, addMissingChecks, checkByKey, classesOf, keyOf, loadStarter, mapItems,
-  fillPackages, fixEmptyClasses, followBattleClasses, migrateLegacy, norm, registerClassHooks, registerStraightRollHooks, sameClass,
+  fillPackages, findRanger, fixEmptyClasses, followBattleClasses, levelOf, migrateLegacy, norm, rangerBase,
+  registerClassHooks, registerStraightRollHooks, sameClass,
 } from "./items.mjs";
 
 /** Bullet points of the sync button's tooltip, in order (lang keys SW25SC.Sync.Points.<key>). */
@@ -66,6 +70,11 @@ Hooks.once("init", () => {
   registerClassHooks();
   registerStraightRollHooks();
   registerLanguageHooks();
+  registerCheckLinks();
+  registerPromptButton();
+  // for macros: game.modules.get("sw25-skill-checks").api.checkPrompt()
+  const mod = game.modules.get(MODULE_ID);
+  if (mod) mod.api = { checkPrompt };
 });
 
 // The system's starter data has the check names in every language; read it once, then redraw.
@@ -82,19 +91,6 @@ const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const loc = (k) => game.i18n.localize(k);
 const num = (v) => Number(v) || 0;
 
-/** The Ranger class's name in the languages the system's worlds use (when game.sw25.names isn't there). */
-const RANGER_NAMES = new Set(["ranger", "рейнджер", "レンジャー"]);
-const isRanger = (name) => {
-  const key = game.sw25?.names?.classKey?.(name);
-  return key ? key === "ranger" : RANGER_NAMES.has(norm(name));
-};
-
-/** The character's Ranger class (highest level if there are several), or null. */
-function findRanger(actor) {
-  return classesOf(actor)
-    .filter((i) => isRanger(i.name))
-    .sort((a, b) => num(b.system.skilllevel) - num(a.system.skilllevel))[0] ?? null;
-}
 
 /** Find the first element matching `selector` in a jQuery/HTMLElement render result. */
 function findIn(html, selector) {
@@ -138,24 +134,6 @@ function rollAttrs(item, { formula, label } = {}) {
 /** Add classes to the `class="…"` the roll attributes start with. */
 const withClass = (attrs, cls) => attrs.replace(/^class="([^"]*)"/, `class="$1 ${cls}"`);
 
-/**
- * The class texts the system itself understands besides a class name and "adv" (its check
- * items can hold them, e.g. from the starter compendium, though no dropdown offers them):
- * a type of class, or a book-style list of classes, which takes the highest of them.
- */
-const FIGHTER_TYPE = ["Боевой тип", "Fighter type", "Warrior type", "戦士系技能"];
-const MAGIC_TYPE = ["Магический тип (Мощность магии)", "Magic type (Magic Power)", "Magic-user type", "魔法使い系技能（魔力）"];
-const alternatives = (text) => String(text ?? "").split(/\s*[,、]\s*|\s+(?:или|or)\s+|\s*または\s*/i).map((t) => t.trim()).filter(Boolean);
-
-/** Class level the check item currently takes (what the system added for it). */
-function levelOf(actor, checkskill) {
-  if (checkskill === "adv") return num(actor.system.attributes?.advlevel?.value);
-  if (!checkskill || checkskill === PLAIN) return 0;
-  const type = FIGHTER_TYPE.includes(checkskill) ? "fighterskill" : MAGIC_TYPE.includes(checkskill) ? "magicuserskill" : null;
-  const names = alternatives(checkskill);
-  const fits = (s) => (type ? s.system.skilltype === type : names.some((n) => sameClass(n, s.name)));
-  return Math.max(0, ...classesOf(actor).filter(fits).map((s) => num(s.system.skilllevel)));
-}
 
 /** Tooltip of a row: one line, where the rules are, then time and notes below a line. */
 function tooltipFor(item, check) {
@@ -178,9 +156,7 @@ function tooltipFor(item, check) {
 function natureButton(actor, item, check, ranger) {
   if (!ranger || !(check?.notes ?? []).includes("natural") || item.system.checkmethod === "power") return "";
   const s = item.system;
-  const abilityMod = num(actor.system.abilities?.[s.checkabi]?.mod);
-  const classPart = s.directroll ? 0 : levelOf(actor, s.checkskill) + (s.checkabi ? abilityMod : 0);
-  const total = num(s.checkbase) - classPart + num(ranger.system.skilllevel) + abilityMod;
+  const total = rangerBase(actor, item, ranger);
   const formula = `${s.formula || "2d6"}+${total}`;
   const label = game.i18n.format("SW25SC.Ranger.RollLabel", { name: item.name, ranger: ranger.name });
   const tip = game.i18n.format("SW25SC.Ranger.Tip", { ranger: `${ranger.name} ${num(ranger.system.skilllevel)}`, formula });

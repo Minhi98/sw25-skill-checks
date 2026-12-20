@@ -4,6 +4,7 @@ A Foundry VTT v14 module for the **Sword World 2.5 Plus** system (`sw25-ru`), wi
 - **Skill checks:** a single Check section with the 43 skill checks of the core rulebooks, grouped by ability. See below.
 - **Languages:** a button that adds the standard languages. See [Languages](#languages).
 - **Combat Feats:** a slot on the Features tab for each adventurer level that grants a combat feat. See [Combat Feats](#combat-feats).
+- **Check prompt:** a GM dialog that posts check buttons to chat for each player to roll for their own character, like PF2e's "Generate Check Prompt". See [Check prompt and check links](#check-prompt-and-check-links).
 
 (The module's id is still `sw25-skill-checks`, so existing installs and links keep working.)
 
@@ -108,6 +109,31 @@ The Features tab gets a **Combat Feats** section, just above the system's Feats 
 - The count next to the title shows filled slots out of the slots open at the current level.
 
 Only combat feats (the system's Feats items) go in the slots. The slot is saved on the feat item (`flags.sw25-skill-checks.featSlot`).
+
+## Check prompt and check links
+**The prompt (GM).** Open it with the **list-check** button in the token controls, or from a macro:
+```js
+game.modules.get("sw25-skill-checks").api.checkPrompt();
+```
+- **Checks:** pick one or more: any of the 43 checks (grouped by ability), Adventurer Level + an ability, or a custom check that a player's character has.
+- **Target number:** one (12) or several (10/13/16, e.g. for Monster Knowledge): with several, the roll says how many it beat.
+- **Modifier:** added to everyone's roll.
+- **Natural environment** 🌲: for the checks a Ranger can make only outdoors (Listen, Search, Notice…), a character with Ranger rolls with it when that's higher.
+- **Roll blind:** only the GM sees the results.
+- **Message:** an optional line above the buttons.
+
+**Post to chat** posts one button per check. The **Links** box shows the same as text: copy it into a journal and the buttons work there too.
+
+**The buttons.** Clicking one rolls that check for the clicker's own character: the tokens they control, or else their assigned character. The roll is the check item's own: 2d6 + its Base (class, ability, Mod, effects and gear), then the prompt's modifier. 6-6 is an automatic success and 1-1 an automatic failure (the system's session tally counts it). A character without that check rolls it straight (2d6). The check is found by the module's key, so it works whatever language the item's name is in.
+
+**Writing links by hand** (chat, journals):
+```
+@SWCheck[listen|tn:12]                       a check, by key or by name
+@SWCheck[adv:int|tn:14]                      Adventurer Level + an ability (dex agi str vit int mnd)
+@SWCheck[name:Alchemy Lore|tn:12]            a custom check, by its item name
+@SWCheck[search|tn:10/13/16|mod:-2|natural|secret]{Search the clearing}
+```
+`{…}` sets the button's text. Without it the button shows the check's name in the reader's language, and the TN.
 
 ## Install
 In Foundry, open **Add-on Modules → Install Module**, paste one of these into **Manifest URL** and click **Install**:
