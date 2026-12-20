@@ -179,7 +179,6 @@ Hooks.on("renderActorSheet", (app, html) => {
         if (blocked) {
           box.disabled = true;
           box.classList.add("sw25sa-lang-blocked");
-          box.dataset.tooltip = loc(`SW25SC.Lang.Cant${what}`);
         }
         if (editing) {
           const lock = document.createElement("a");
