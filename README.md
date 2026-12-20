@@ -26,12 +26,12 @@ Turn on the sheet's **edit mode** and click **Add missing skill checks** to add 
 | **☆** | The item's own star. Starred checks show in the Battle tab's **Check** card. |
 | **Check** | Click to roll. Hover for a one-line description, where the rules are (e.g. CR1 p102), the time required and any rule notes. A small `*` means the check has notes. |
 | **🌲** | On checks a Ranger can do in natural environments only (Cartography, Disable Device, Listen, Notice, Search, Set Trap, Spot Traps), when the character has the Ranger class. Rolls the check with Ranger's level instead of the class in the dropdown, keeping everything else: Mod, effects and gear. Also added to those checks in the Battle tab. |
-| **Class** | **— (plain 2d6)**, **Adventurer Level**, or one of the character's classes. New checks start on Adventurer Level for Swim, Jump, Climb (Adventurer), Strength, Detect, Death, Fortitude and Willpower, and on plain 2d6 for the rest. A value set somewhere else, such as the item sheet, stays selectable. "— (ability only)" is the system's own "-". |
+| **Class** | **— (straight roll)**, **Adventurer Level**, or one of the character's classes. New checks start on Adventurer Level for Swim, Jump, Climb (Adventurer), Strength, Detect, Death, Fortitude and Willpower, and on a straight roll for the rest. A class the character doesn't have (e.g. "Sage" on a new character's Monster Knowledge) stays selectable, and rolls straight too. |
 | **Base** | The item's value, as the system works it out, with every effect included. Click to roll. |
 | **Mod** | The item's Mod, the same field as the Fortitude and Willpower boxes in the header. |
 | **✎ / 🗑** | Open the check item. Delete it (edit mode only). |
 
-When a class is **deleted**, its checks go back to their default: Adventurer Level for the Adventurer checks, plain 2d6 for the rest. When a class is **renamed**, its checks follow the new name.
+When a class is **deleted**, its checks go back to their default: Adventurer Level for the Adventurer checks, a straight roll for the rest. When a class is **renamed**, its checks follow the new name.
 
 ## Views
 The buttons at the top right of the card switch between two layouts. Each user's choice is remembered. In both, the checks in each group are listed A–Z.
@@ -56,7 +56,9 @@ The buttons at the top right of the card switch between two layouts. Each user's
 ## Data
 Everything is stored on the check items themselves: class (`system.checkskill`), Mod (`system.checkmod`) and star (`system.bookmark`).
 The module tags the items it adds with `flags.sw25-skill-checks.key`. Other check items are recognised by name, in English, Russian and Japanese.
-"— (plain 2d6)" is stored as the class `—`, which names no class, so the system rolls a flat 2d6.
+**No class = Straight Roll.** Without the right class, a check's class level counts as 0 and the ability bonus can't be added, so it's just 2d6 (plus Mod and effects).
+"— (straight roll)" is stored as the class `—`, which names no class, so the system rolls it straight.
+The system's own "-" (an empty class) would add the ability bonus, which the rules don't allow, so on characters the module turns it into `—`. That applies to new check items (+ New, dragged in, the defaults), to "-" saved from the item sheet, and to existing checks when an owner opens the sheet.
 
 Upgrading from v0.8 or earlier: the class, Mod and star saved by the old version move onto the check items the first time an owner opens the sheet. Checks that aren't on the character yet get theirs when **Add missing skill checks** adds them.
 

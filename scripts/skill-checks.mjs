@@ -15,7 +15,7 @@ import { ABILITIES, PACKAGES } from "./checks-data.mjs";
 import { detectFromPackages } from "./packages.mjs";
 import {
   MODULE_ID, PLAIN, addMissingChecks, checkByKey, classesOf, keyOf, loadStarter, mapItems,
-  migrateLegacy, norm, registerClassHooks, sameClass,
+  fixEmptyClasses, migrateLegacy, norm, registerClassHooks, registerStraightRollHooks, sameClass,
 } from "./items.mjs";
 
 /** Bullet points of the sync button's tooltip, in order (lang keys SW25SC.Sync.Points.<key>). */
@@ -69,6 +69,7 @@ Hooks.once("init", () => {
     onChange: rerenderSheets,
   });
   registerClassHooks();
+  registerStraightRollHooks();
 });
 
 // The system's starter data has the check names in every language; read it once, then redraw.
@@ -180,7 +181,7 @@ function natureButton(actor, item, check, ranger) {
   return `<a ${withClass(rollAttrs(item, { formula, label }), "sw25sc-ranger")} data-tooltip-text="${esc(tip)}" data-tooltip="${esc(tip)}"><i class="fa-solid fa-tree"></i></a>`;
 }
 
-/** The Class dropdown: plain 2d6, Adventurer Level, each class — and whatever else the item has. */
+/** The Class dropdown: straight roll, Adventurer Level, each class — and whatever else the item has. */
 function classOptions(actor, item) {
   const current = item.system.checkskill ?? "";
   const advLevel = num(actor.system.attributes?.advlevel?.value);
@@ -191,9 +192,9 @@ function classOptions(actor, item) {
       .slice().sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang))
       .map((s) => [s.name, `${s.name} ${num(s.system.skilllevel)}`]),
   ];
-  // a value set elsewhere (the item sheet, an imported item): keep it selectable instead of losing it
-  if (!opts.some(([v]) => v === current))
-    opts.push([current, current ? current : loc("SW25SC.NoClassAbility")]);
+  // a class set elsewhere that this character doesn't have (e.g. "Sage"): keep it, it rolls straight too
+  if (current && !opts.some(([v]) => v === current))
+    opts.push([current, game.i18n.format("SW25SC.ClassNotOwned", { name: current })]);
   return opts
     .map(([v, label]) => `<option value="${esc(v)}"${v === current ? " selected" : ""}>${esc(label)}</option>`)
     .join("");
@@ -461,7 +462,10 @@ Hooks.on("renderActorSheet", (app, html) => {
   if (actor?.type !== "character") return;
   const editable = app.isEditable;
 
-  if (editable) migrateLegacy(actor).catch((err) => console.error(`${MODULE_ID} | migration`, err));
+  if (editable) {
+    migrateLegacy(actor).catch((err) => console.error(`${MODULE_ID} | migration`, err));
+    fixEmptyClasses(actor).catch((err) => console.error(`${MODULE_ID} | empty classes`, err));
+  }
 
   try {
     const checkTab = findIn(html, '.tab[data-tab="check"]');

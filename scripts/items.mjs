@@ -15,9 +15,13 @@ import { CHECKS, ITEM_NAMES_EN } from "./checks-data.mjs";
 export const MODULE_ID = "sw25-skill-checks";
 
 /**
- * Class text that names no class. The system then rolls a flat 2d6 (no class level, no
- * ability bonus) — the "— (plain 2d6)" choice. The system's own "-" (empty) means
- * "ability bonus, no class", which is something else.
+ * Class text that names no class, so the system makes it a Straight Roll: class level 0
+ * and no ability bonus, just 2d6 (+ Mod and effects). That is the rule for a check made
+ * without the class — the "— (straight roll)" choice.
+ *
+ * The system's own "-" (an empty class) would add the ability bonus with no class level,
+ * a roll the rules don't have, so on characters an empty class is turned into this one
+ * (see registerStraightRollHooks / fixEmptyClasses).
  */
 export const PLAIN = "—";
 
@@ -115,7 +119,7 @@ export const sameClass = (a, b) => (game.sw25?.names?.sameClass ? game.sw25.name
 /** The character's classes (skill items). */
 export const classesOf = (actor) => actor.itemTypes?.skill ?? actor.items.filter((i) => i.type === "skill");
 
-/** What a removed class turns into: Adventurer Level for the Adventurer checks, plain 2d6 otherwise. */
+/** What a removed class turns into: Adventurer Level for the Adventurer checks, a straight roll otherwise. */
 export const fallbackFor = (key) => (checkByKey(key)?.adv ? "adv" : PLAIN);
 
 /* -------------------------------------------- */
@@ -238,6 +242,35 @@ export async function migrateLegacy(actor) {
   }
   if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
   await clearLegacy(actor, done);
+}
+
+/* -------------------------------------------- */
+/*  No class = Straight Roll                    */
+/* -------------------------------------------- */
+
+const isEmptyClass = (v) => !String(v ?? "").trim();
+const onCharacter = (item) => item.type === "check" && item.parent?.type === "character";
+
+/** Check items created on a character (+ New, dragged in, the system's defaults) or saved
+ *  from the item sheet with "-" get the Straight Roll class instead of an empty one. */
+export function registerStraightRollHooks() {
+  Hooks.on("preCreateItem", (item, data) => {
+    if (onCharacter(item) && isEmptyClass(data.system?.checkskill)) item.updateSource({ "system.checkskill": PLAIN });
+  });
+  Hooks.on("preUpdateItem", (item, changes) => {
+    if (!onCharacter(item) || !foundry.utils.hasProperty(changes, "system.checkskill")) return;
+    if (isEmptyClass(foundry.utils.getProperty(changes, "system.checkskill")))
+      foundry.utils.setProperty(changes, "system.checkskill", PLAIN);
+  });
+}
+
+/** Check items that already have an empty class (made before this version): fix them once. */
+export async function fixEmptyClasses(actor) {
+  if (!actor.isOwner) return;
+  const updates = (actor.itemTypes?.check ?? actor.items.filter((i) => i.type === "check"))
+    .filter((c) => isEmptyClass(c.system.checkskill))
+    .map((c) => ({ _id: c.id, "system.checkskill": PLAIN }));
+  if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
 }
 
 /* -------------------------------------------- */

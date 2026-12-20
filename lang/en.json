@@ -1,7 +1,7 @@
 {
   "SW25SC": {
     "Title": "Skill Checks",
-    "NoClass": "— (plain 2d6)",
+    "NoClass": "— (straight roll)",
     "Col": {
       "Check": "Check",
       "Class": "Class",
@@ -155,7 +155,6 @@
       "RollLabel": "{name} ({ranger}, natural environment)",
       "Tip": "Natural environment: roll with {ranger} ({formula})"
     },
-    "NoClassAbility": "— (ability only)",
     "NoAbility": "No ability",
     "CustomCheck": "Custom check",
     "Edit": "Edit check",
@@ -170,6 +169,7 @@
       "Done": "Skill Checks: added {count} checks.",
       "None": "Skill Checks: this character already has every skill check."
     },
-    "ViewItem": "View check"
+    "ViewItem": "View check",
+    "ClassNotOwned": "{name} (not on this character: straight roll)"
   }
 }
