@@ -53,19 +53,20 @@ export const findWorkCheck = (item, name) => checksOf(item).find((c) => norm(c.n
  * item: the character's abilities and effects are only final once the whole actor is prepared.
  * Effects: the system's blanket bonuses (all checks / skill checks / action checks) and its
  * bonus to one check by name, system.effect.checkbonus.<name>. A check has the work skill's
- * level, but its own ability, Mod and name.
+ * level, but its own ability and Mod. A bonus to the work skill's name counts for all its
+ * checks too; a bonus to a check's name counts for that check only.
  */
 export function workParts(actor, item, check = null) {
   const { level } = item.system;
   const ability = check ? checkAbility(item, check) : item.system.ability;
   const mod = (check ?? item.system).mod;
-  const name = (check ?? item).name;
+  const names = new Set([item.name, (check ?? item).name]); // a Set: one bonus if both have the same name
   const fx = actor.system.effect ?? {};
   const parts = {
     level: num(level),
     ability: num(actor.system.abilities?.[ability]?.mod),
     mod: num(mod),
-    effects: num(fx.allck) + num(fx.allsk) + num(fx.allsc) + num(fx.allac) + num(fx.checkbonus?.[name]),
+    effects: num(fx.allck) + num(fx.allsk) + num(fx.allsc) + num(fx.allac) + [...names].reduce((sum, n) => sum + num(fx.checkbonus?.[n]), 0),
   };
   return { ...parts, key: ability, total: parts.level + parts.ability + parts.mod + parts.effects };
 }

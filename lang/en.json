@@ -270,7 +270,7 @@
       "EffectOff": "Turn off",
       "EffectEdit": "Edit effect",
       "EffectDelete": "Delete effect",
-      "EffectHint": "To add a bonus to this work skill's own roll, use this attribute key:",
+      "EffectHint": "To add a bonus to this work skill and all its checks, use this attribute key:",
       "FromLevel": "From level",
       "FromLevelTip": "The work skill level this effect starts at. Empty: it always applies.",
       "Waiting": "Starts at level {level}",
@@ -282,7 +282,7 @@
       "EditChecks": "Edit this work skill's checks",
       "DeleteCheck": "Delete this check",
       "ChecksHint": "Tick the abilities a check can be made with; they become the choices on the character sheet. None ticked: all of them. Each check rolls 2d6 + this work skill's level + the chosen ability + its Mod.",
-      "EffectHintCheck": "For its checks:",
+      "EffectHintCheck": "For one check only:",
       "View": {
         "skills": "Skills",
         "skillsTip": "The work skills themselves, by default ability",
