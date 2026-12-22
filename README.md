@@ -78,8 +78,8 @@ Upgrading from v0.8 or earlier: the class, Mod and star saved by the old version
 ## Work skills
 Professional skills a player defines, like "Blacksmith" or "Waiter", rolled as **2d6 + level + ability**. Click **Work Skills** beside **Skill Checks** in the title of the Check tab's card. They are grouped by ability, and each row has the name, **Level**, **Base** (what is added to 2d6) and **Mod**. Level and Mod can be typed in the row; click the name or the Base to roll.
 - **+ New** adds one and opens it. Its **Default Ability**, used when rolling the work skill itself, is set in the item's window.
-- **Skills / Checks** (top right) switches between the work skills and their own checks. In **Checks**, each work skill is a category: click its name to roll the skill itself. Under it are its checks, with an **Ability** dropdown, **Base** and **Mod**. A check is 2d6 + the work skill's level + the chosen ability + its own Mod.
-- **Adding checks:** the **+** in a category, or the **Checks** tab of the item's window, where you name them and tick the abilities each can use (none ticked = all). They are part of the item, so they come along when it's dragged from a compendium.
+- **Skills / Checks** (top right) switches between the work skills and their own checks. In **Checks**, each work skill is a category: click its name to roll the skill itself. Under it are its checks, with the **Ability**, **Base** and **Mod**. A check is 2d6 + the work skill's level + the ability + its own Mod. One that can be made with several abilities has a row for each; they share the Mod.
+- **Adding checks:** the **+** in a category, or the **Checks** tab of the item's window, where you name them and tick the abilities each can use (none ticked = the Default Ability). The tab also lists the `@Check` links for the work skill and its checks, ready to copy. The checks are part of the item, so they come along when it's dragged from a compendium.
 - **Effects:** the item has an Effects tab, like feats. An effect applies to the character while it is on. For a bonus that starts at a certain level, put that level in the effect's **From level** box: it applies by itself once the work skill reaches it, and stops if the level goes below it. Empty means always. Example keys, for an Excavator:
   - +1 to its Excavation check only: `system.effect.workskill.Excavator.Excavation`, Add, 1
   - +1 to the work skill and all its checks: `system.effect.workskill.Excavator.all`, Add, 1
@@ -153,7 +153,7 @@ game.modules.get("sw25-skill-checks").api.checkPrompt();
 @Check[adv:int|tn:14]                      Adventurer Level + an ability (dex agi str vit int mnd)
 @Check[name:Alchemy Lore|tn:12]            a custom check, by its item name
 @Check[work:Blacksmith|tn:12]                a work skill, by its name
-@Check[work:Excavator::Excavation|tn:12]     one of a work skill's own checks
+@Check[work:Excavator::Excavation::int|tn:12]  one of its checks with an ability (left out: the best one)
 @Check[search|tn:10/13/16|mod:-2|natural|secret]{Search the clearing}
 ```
 `{…}` sets the button's text. Without it the button shows the check's name in the reader's language, and the TN.

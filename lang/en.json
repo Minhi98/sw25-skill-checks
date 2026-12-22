@@ -281,14 +281,23 @@
       "AddCheck": "Add a check to this work skill",
       "EditChecks": "Edit this work skill's checks",
       "DeleteCheck": "Delete this check",
-      "ChecksHint": "Tick the abilities a check can be made with; they become the choices on the character sheet. None ticked: all of them. Each check rolls 2d6 + this work skill's level + the chosen ability + its Mod.",
+      "ChecksHint": "Tick the abilities a check can be made with: each one gets its own row on the character sheet. None ticked: the work skill's Default Ability. Each check rolls 2d6 + this work skill's level + the ability + its Mod.",
       "EffectHintCheck": "For one check only:",
       "View": {
         "skills": "Skills",
         "skillsTip": "The work skills themselves, by default ability",
         "checks": "Checks",
         "checksTip": "Each work skill with its own checks; click its name to roll the skill itself"
-      }
+      },
+      "RemoveAbility": "Remove this ability from the check",
+      "NotationHint": "Paste these into chat or a journal to make a button that rolls the check for whoever clicks it:",
+      "NoteSkill": "the work skill itself",
+      "NoteBest": "{name}, with its best ability",
+      "NotationOptions": "Options go before the closing bracket:",
+      "OptTN": "target number",
+      "OptMod": "modifier",
+      "OptSecret": "only the GM sees the result",
+      "OptExample": "For example:"
     }
   },
   "TYPES": {

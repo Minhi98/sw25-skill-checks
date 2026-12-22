@@ -12,7 +12,7 @@
  */
 import { ABILITIES, CHECKS } from "./checks-data.mjs";
 import { MODULE_ID, mapItems, norm } from "./items.mjs";
-import { checksOf, workSkillsOf } from "./workskills.mjs";
+import { checkAbilities, checksOf, workSkillsOf } from "./workskills.mjs";
 import { checkLabel, isNaturalCheck, parseTN, specText } from "./checklinks.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -87,8 +87,13 @@ function checkOptions() {
       if (!works.has(norm(name))) works.set(norm(name), { head: `work:${name}`, label: name });
       for (const c of checksOf(item)) {
         const check = c.name.replace(/[\[\]{}|]/g, "").trim();
-        const id = `${norm(name)}::${norm(check)}`;
-        if (check && !works.has(id)) works.set(id, { head: `work:${name}::${check}`, label: `${name}: ${check}` });
+        if (!check) continue;
+        // nothing ticked: no ability in the link, so everyone uses their own work skill's default
+        for (const ability of c.abilities?.length ? checkAbilities(item, c) : [""]) {
+          const id = `${norm(name)}::${norm(check)}::${ability}`;
+          const short = ability && ` (${loc(ABILITIES.find((a) => a.key === ability).label.replace(/\.long$/, ".abbr"))})`;
+          if (!works.has(id)) works.set(id, { head: `work:${name}::${check}${ability && `::${ability}`}`, label: `${name}: ${check}${short}` });
+        }
       }
     }
     for (const item of mapItems(actor).customs) {
@@ -105,8 +110,8 @@ function checkOptions() {
 function specOfHead(head) {
   if (head.startsWith("adv:")) return { adv: head.slice(4) };
   if (head.startsWith("work:")) {
-    const [work, workCheck] = head.slice(5).split("::");
-    return workCheck ? { work, workCheck } : { work };
+    const [work, workCheck, workAbility] = head.slice(5).split("::");
+    return workCheck ? { work, workCheck, workAbility } : { work };
   }
   if (head.startsWith("name:")) return { name: head.slice(5) };
   return { key: head };

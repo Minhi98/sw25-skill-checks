@@ -8,7 +8,8 @@
  * system's classes: it never counts towards Adventurer Level or experience.
  *
  * A work skill can have its own checks (Excavator: Excavation), kept inside the item in
- * system.checks. Each is 2d6 + the work skill's level + the check's own ability and Mod. Being
+ * system.checks. Each is 2d6 + the work skill's level + the check's own ability and Mod; one
+ * that can be made with several abilities is a row for each on the sheet. Being
  * part of the item, they travel with it and never appear among the character's skill checks.
  *
  * This file: the data model, the item window, and the Work Skills list of the Check tab's card.
@@ -33,16 +34,10 @@ export const findWorkSkill = (actor, name) => workSkillsOf(actor).find((i) => no
 /*  The number                                  */
 /* -------------------------------------------- */
 
-/** The abilities a check can be made with (none ticked = any of them). */
-const allowedAbilities = (check) => {
+/** The abilities a check is made with: the ticked ones, or the work skill's default if none is. */
+export function checkAbilities(item, check) {
   const ticked = ABILITIES.map((a) => a.key).filter((k) => (check.abilities ?? []).includes(k));
-  return ticked.length ? ticked : ABILITIES.map((a) => a.key);
-};
-
-/** The ability a check uses now: the picked one, else the work skill's default, else the first allowed. */
-export function checkAbility(item, check) {
-  const allowed = allowedAbilities(check);
-  return [check.ability, item.system.ability].find((k) => allowed.includes(k)) ?? allowed[0];
+  return ticked.length ? ticked : [item.system.ability];
 }
 
 export const checksOf = (item) => item.system.checks ?? [];
@@ -63,9 +58,9 @@ export const bonusKey = (item, check = null) => `system.effect.workskill.${keyPa
  * They have their own branch, not the system's checkbonus.<name>, so a work skill or its check
  * can share a name with a normal skill check without sharing its bonuses.
  */
-export function workParts(actor, item, check = null) {
+export function workParts(actor, item, check = null, checkAbility = null) {
   const { level } = item.system;
-  const ability = check ? checkAbility(item, check) : item.system.ability;
+  const ability = check ? checkAbility ?? checkAbilities(item, check)[0] : item.system.ability;
   const mod = (check ?? item.system).mod;
   const fx = actor.system.effect ?? {};
   const own = fx.workskill?.[keyPart(item.name)] ?? {};
@@ -79,21 +74,45 @@ export function workParts(actor, item, check = null) {
   return { ...parts, key: ability, total: parts.level + parts.ability + parts.mod + parts.effects };
 }
 
+/** The @Check links for a work skill and its checks, as { text, note } (see checklinks.mjs). */
+export function checkNotations(item) {
+  const plain = (name) => String(name).replace(/[\[\]{}|]/g, "").trim();
+  const skill = `work:${plain(item.name)}`;
+  const out = [{ text: `@Check[${skill}]`, note: loc("SW25SC.Work.NoteSkill") }];
+  for (const c of checksOf(item)) {
+    const head = `${skill}::${plain(c.name)}`;
+    const abilities = checkAbilities(item, c);
+    const label = (k) => loc(abilityLabel(k));
+    if (!c.abilities?.length) {
+      out.push({ text: `@Check[${head}]`, note: `${c.name}, ${label(abilities[0])}` });
+      continue;
+    }
+    for (const k of abilities) out.push({ text: `@Check[${head}::${k}]`, note: `${c.name}, ${label(k)}` });
+    if (abilities.length > 1) out.push({ text: `@Check[${head}]`, note: fmt("SW25SC.Work.NoteBest", { name: c.name }) });
+  }
+  out[0].example = `@Check[${skill}|tn:12|mod:-2]`;
+  return out;
+}
+
 /** Name shown on a check's roll: "Excavation (Excavator, Strength)". */
-export const workCheckLabel = (item, check) => `${check.name} (${item.name}, ${loc(abilityLabel(checkAbility(item, check)))})`;
+export const workCheckLabel = (item, check, ability) => `${check.name} (${item.name}, ${loc(abilityLabel(ability))})`;
+
+/** Of the abilities a check can be made with, the one with the highest total (for a link that names none). */
+export const bestAbility = (actor, item, check) => checkAbilities(item, check)
+  .reduce((a, b) => (workParts(actor, item, check, b).total > workParts(actor, item, check, a).total ? b : a));
 
 /* -------------------------------------------- */
 /*  A work skill's checks                       */
 /* -------------------------------------------- */
 
-const plainChecks = (item) => checksOf(item).map((c) => ({ id: c.id, name: c.name, ability: c.ability, abilities: [...(c.abilities ?? [])], mod: num(c.mod) }));
+const plainChecks = (item) => checksOf(item).map((c) => ({ id: c.id, name: c.name, abilities: [...(c.abilities ?? [])], mod: num(c.mod) }));
 
 /** The whole list is saved each time: Foundry can't update one entry of an array. */
 const updateCheck = (item, id, changes) =>
   item.update({ "system.checks": plainChecks(item).map((c) => (c.id === id ? { ...c, ...changes } : c)) });
 const removeCheck = (item, id) => item.update({ "system.checks": plainChecks(item).filter((c) => c.id !== id) });
 const addCheck = (item) => item.update({
-  "system.checks": [...plainChecks(item), { id: foundry.utils.randomID(), name: loc("SW25SC.Work.NewCheck"), ability: "", abilities: [], mod: 0 }],
+  "system.checks": [...plainChecks(item), { id: foundry.utils.randomID(), name: loc("SW25SC.Work.NewCheck"), abilities: [], mod: 0 }],
 });
 
 /** Open a work skill's window on its Checks tab. */
@@ -193,8 +212,7 @@ function defineClasses() {
         checks: new f.ArrayField(new f.SchemaField({
           id: new f.StringField({ required: true, blank: false, initial: () => foundry.utils.randomID() }),
           name: new f.StringField({ required: true, blank: true, initial: "" }),
-          ability: new f.StringField({ required: true, blank: true, initial: "", choices: ["", ...ABILITIES.map((a) => a.key)] }), // "" = the default ability
-          abilities: new f.ArrayField(new f.StringField({ choices: ABILITIES.map((a) => a.key) })), // empty = any
+          abilities: new f.ArrayField(new f.StringField({ choices: ABILITIES.map((a) => a.key) })), // empty = the default ability
           mod: new f.NumberField({ required: true, nullable: false, integer: true, initial: 0 }),
         })),
         description: new f.HTMLField({ required: true, blank: true, initial: "" }),
@@ -222,6 +240,7 @@ function defineClasses() {
       context.onCharacter = !!actor?.system?.abilities;
       context.total = context.onCharacter ? workParts(actor, this.item).total : 0;
       context.effects = effectSections(this.item);
+      context.notations = checkNotations(this.item);
       context.abilityHeads = ABILITIES.map((a) => ({ label: a.label, abbr: `${a.label.replace(/\.long$/, "")}.abbr` }));
       context.checks = checksOf(this.item).map((c) => ({
         id: c.id, name: c.name, mod: c.mod, key: bonusKey(this.item, c),
@@ -337,19 +356,18 @@ const tipAttrs = (tip) => `data-tooltip-html="${esc(tip)}" data-tooltip="${esc(t
 function checkGroupMarkup(actor, item, { editable, isEdit }) {
   const own = workParts(actor, item);
   const off = editable ? "" : "disabled";
-  const rows = checksOf(item).slice().sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang)).map((c) => {
-    const p = workParts(actor, item, c);
-    const roll = rollAttrs(workCheckLabel(item, c), p.total);
-    const options = allowedAbilities(c).map((k) => `<option value="${k}"${k === p.key ? " selected" : ""}>${esc(loc(abilityLabel(k)))}</option>`).join("");
+  const rows = checksOf(item).slice().sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang)).flatMap((c) => checkAbilities(item, c).map((ability, _, all) => {
+    const p = workParts(actor, item, c, ability);
+    const roll = rollAttrs(workCheckLabel(item, c, ability), p.total);
     return `
-      <li class="sw25sc-row sw25sa-work-row" data-check-id="${esc(c.id)}">
+      <li class="sw25sc-row sw25sa-work-row" data-check-id="${esc(c.id)}" data-ability="${ability}">
         <span class="sw25sc-namecell"><span class="rollable sw25sc-name" ${roll} ${tipAttrs(tipFor(c.name, p))}>${esc(c.name)}</span></span>
-        <select class="sw25sc-skill sw25sa-check-ability" aria-label="${esc(loc("SW25SC.Work.Ability"))}" ${off}>${options}</select>
+        <span class="sw25sa-check-ability">${esc(loc(abilityLabel(ability)))}</span>
         <span class="rollable sw25sc-base" ${roll} data-tooltip-text="2d6+${p.total}">${p.total}</span>
         <input class="sw25sc-mod sw25sa-check-mod" type="text" inputmode="numeric" value="${p.mod}" aria-label="${esc(loc("SW25SC.Col.Mod"))}" ${off}/>
-        <span class="sw25sc-controls">${editable && isEdit ? `<a class="sw25sa-check-delete" data-tooltip="${esc(loc("SW25SC.Work.DeleteCheck"))}"><i class="fa-solid fa-trash"></i></a>` : ""}</span>
+        <span class="sw25sc-controls">${editable && isEdit ? `<a class="sw25sa-check-delete" data-tooltip="${esc(loc(all.length > 1 ? "SW25SC.Work.RemoveAbility" : "SW25SC.Work.DeleteCheck"))}"><i class="fa-solid fa-trash"></i></a>` : ""}</span>
       </li>`;
-  });
+  }));
   return `
     <div class="sw25sc-group sw25sa-check-group" data-item-id="${item.id}">
       <h4 class="sw25sc-group-head">
@@ -440,11 +458,13 @@ export function activateWorkSkills(actor, section, { onChange } = {}) {
     click(group.querySelector(".sw25sa-check-add"), async () => { onChange?.(); await addCheck(item); openChecks(item); });
     for (const row of group.querySelectorAll("[data-check-id]")) {
       const id = row.dataset.checkId;
-      click(row.querySelector(".sw25sa-check-delete"), () => { onChange?.(); return removeCheck(item, id); });
-      row.querySelector(".sw25sa-check-ability").addEventListener("change", (ev) => {
-        ev.stopPropagation();
+      click(row.querySelector(".sw25sa-check-delete"), () => {
         onChange?.();
-        updateCheck(item, id, { ability: ev.currentTarget.value });
+        // a check with several abilities loses only this row's; otherwise the check goes
+        const ticked = checksOf(item).find((c) => c.id === id)?.abilities ?? [];
+        return ticked.length > 1
+          ? updateCheck(item, id, { abilities: ticked.filter((a) => a !== row.dataset.ability) })
+          : removeCheck(item, id);
       });
       const mod = row.querySelector(".sw25sa-check-mod");
       mod.addEventListener("focus", () => mod.select());

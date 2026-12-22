@@ -45,6 +45,12 @@
           </tbody>
         </table>
         <p class="sw25sa-work-hint">{{localize "SW25SC.Work.ChecksHint"}}</p>
+        <hr>
+        <div class="sw25sa-work-hint">
+          <p>{{localize "SW25SC.Work.NotationHint"}}</p>
+          <ul class="sw25sa-notations">{{#each notations as |n|}}<li><code>{{n.text}}</code> <span>{{n.note}}</span></li>{{/each}}</ul>
+          <p>{{localize "SW25SC.Work.NotationOptions"}} <code>|tn:12</code> {{localize "SW25SC.Work.OptTN"}}, <code>|mod:-2</code> {{localize "SW25SC.Work.OptMod"}}, <code>|secret</code> {{localize "SW25SC.Work.OptSecret"}}. {{localize "SW25SC.Work.OptExample"}} <code>{{notations.0.example}}</code></p>
+        </div>
       </section>
       <section class="tab effects" data-group="primary" data-tab="effects">
         <ol class="items-list effects-list">

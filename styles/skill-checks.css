@@ -269,10 +269,16 @@ a.sw25sa-check-link .sw25sa-check-hidden { font-size: .8em; opacity: .6; }
 .sw25sa-skill-roll { cursor: pointer; display: flex; align-items: baseline; gap: 4px; min-width: 0; }
 .sw25sa-skill-roll b { font-weight: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sw25sa-skill-roll:hover { text-shadow: 0 0 6px var(--sc-hi); }
+.sw25sa-check-ability { font-size: 12.5px; text-align: center; color: var(--sc-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sw25sa-skill-roll i { font-size: 11px; color: var(--sc-soft); }
 /* the item window's Checks tab */
 .sw25sa-checks table { margin: 4px 0; background: none; border: 0; }
 .sw25sa-checks th, .sw25sa-checks td { padding: 2px 4px; text-align: center; }
 .sw25sa-checks th:first-child, .sw25sa-checks td:first-child { text-align: left; width: 40%; }
 .sw25sa-checks input[data-field="mod"] { width: 44px; text-align: center; }
+.sw25item .sw25sa-checks hr { display: block; height: 0; margin: 10px 6px; border: 0; border-top: 1px solid rgba(0, 0, 0, .35); background: none; }
+.sw25sa-checks p { margin: 4px 0; }
+.sw25sa-checks > p.sw25sa-work-hint { margin: 8px 6px; }
+.sw25sa-notations { margin: 4px 0 8px; padding-left: 18px; }
+.sw25sa-notations span { opacity: .75; }
 .sw25sa-checks a { cursor: pointer; white-space: nowrap; }
