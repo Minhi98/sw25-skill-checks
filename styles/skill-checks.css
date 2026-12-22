@@ -255,3 +255,8 @@ a.sw25sa-check-link .sw25sa-check-hidden { font-size: .8em; opacity: .6; }
 .sw25sa-work-sheet .sw25item .sheet-body { overflow-y: auto; }
 .sw25sa-work-fields { padding-right: 8px; }
 .sw25sa-work-total { white-space: nowrap; }
+/* effects: the level they start at */
+.sw25sa-work-sheet .sw25sa-from-col { flex: 0 0 80px; text-align: center; }
+.sw25sa-work-sheet input.sw25sa-from-level { width: 46px; height: 22px; text-align: center; }
+.sw25sa-work-sheet .effect-name h4 small { display: block; font-weight: 400; font-style: italic; }
+.sw25sa-work-sheet .sw25sa-waiting .effect-name { opacity: .6; }

@@ -270,7 +270,10 @@
       "EffectOff": "Turn off",
       "EffectEdit": "Edit effect",
       "EffectDelete": "Delete effect",
-      "EffectHint": "To add a bonus to this work skill's own roll, use this attribute key:"
+      "EffectHint": "To add a bonus to this work skill's own roll, use this attribute key:",
+      "FromLevel": "From level",
+      "FromLevelTip": "The work skill level this effect starts at. Empty: it always applies.",
+      "Waiting": "Starts at level {level}"
     }
   },
   "TYPES": {

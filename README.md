@@ -78,7 +78,7 @@ Upgrading from v0.8 or earlier: the class, Mod and star saved by the old version
 ## Work skills
 Professional skills a player defines, like "Blacksmith" or "Waiter", rolled as **2d6 + level + ability**. Click **Work Skills** beside **Skill Checks** in the title of the Check tab's card. They are grouped by ability, and each row has the name, **Level**, **Base** (what is added to 2d6) and **Mod**. Level and Mod can be typed in the row; click the name or the Base to roll.
 - **+ New** adds one and opens it. Its ability is set in the item's window.
-- **Effects:** the item has an Effects tab, like feats. An effect applies to the character while it is on. For bonuses that start at a certain level, turn the effect on when the skill gets there. Example keys, for an Excavator:
+- **Effects:** the item has an Effects tab, like feats. An effect applies to the character while it is on. For a bonus that starts at a certain level, put that level in the effect's **From level** box: it applies by itself once the work skill reaches it, and stops if the level goes below it. Empty means always. Example keys, for an Excavator:
   - +1 to its own check: `system.effect.checkbonus.Excavator`, Add, 1 (the name must match the item's name)
   - +1 Accuracy with warhammers: `system.effect.weaponcathit.warhammer`, Add, 1
 - The system's effects on all checks, skill checks and action checks count too.

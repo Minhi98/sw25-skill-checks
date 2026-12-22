@@ -29,14 +29,16 @@
           {{#each effects as |section|}}
           <li class="items-header flexrow" data-effect-type="{{section.type}}">
             <h3 class="item-name effect-name flexrow">{{localize section.label}}</h3>
+            <div class="effect-source sw25sa-from-col" data-tooltip="{{localize 'SW25SC.Work.FromLevelTip'}}">{{localize "SW25SC.Work.FromLevel"}}</div>
             <div class="effect-source">{{localize "SW25SC.Work.Duration"}}</div>
             <div class="item-controls effect-controls flexrow" style="flex: 0 0 70px;">
               {{#if @root.editable}}<a class="effect-control" data-action="create"><i class="fas fa-plus"></i> {{localize "SW25SC.New"}}</a>{{/if}}
             </div>
           </li>
           {{#each section.effects as |effect|}}
-          <li class="item effect flexrow" data-effect-id="{{effect.id}}">
-            <div class="item-name effect-name flexrow"><img class="item-image" src="{{effect.img}}"/><h4>{{effect.name}}</h4></div>
+          <li class="item effect flexrow{{#if effect.waiting}} sw25sa-waiting{{/if}}" data-effect-id="{{effect.id}}">
+            <div class="item-name effect-name flexrow"><img class="item-image" src="{{effect.img}}"/><h4>{{effect.name}}{{#if effect.status}}<small>{{effect.status}}</small>{{/if}}</h4></div>
+            <div class="effect-source sw25sa-from-col"><input class="sw25sa-from-level" type="text" inputmode="numeric" value="{{effect.from}}" placeholder="—" aria-label="{{localize 'SW25SC.Work.FromLevel'}}" {{#unless @root.editable}}disabled{{/unless}}/></div>
             <div class="effect-source">{{effect.duration.label}}</div>
             <div class="item-controls effect-controls flexrow" style="flex: 0 0 70px;">
               {{#if @root.editable}}

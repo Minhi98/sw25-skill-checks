@@ -59,8 +59,43 @@ function effectSections(item) {
     { type: "passive", label: "SW25.Effect.Passive", effects: [] },
     { type: "inactive", label: "SW25.Effect.Inactive", effects: [] },
   ];
-  for (const e of item.effects) sections[e.disabled ? 2 : e.isTemporary ? 0 : 1].effects.push(e);
+  for (const e of item.effects) {
+    const from = fromLevelOf(e);
+    const waiting = !e.disabled && belowLevel(e);
+    sections[e.disabled ? 2 : e.isTemporary ? 0 : 1].effects.push({
+      id: e.id, name: e.name, img: e.img, disabled: e.disabled, duration: e.duration,
+      from: from || "",
+      waiting,
+      status: waiting ? fmt("SW25SC.Work.Waiting", { level: from }) : "",
+    });
+  }
   return sections;
+}
+
+/** The work skill level an effect starts at (flags.sw25-skill-checks.fromLevel), 0 = always. */
+export const fromLevelOf = (effect) => Math.max(0, int(effect.flags?.[MODULE_ID]?.fromLevel));
+
+/** Is this a work skill's effect whose level isn't reached yet? */
+const belowLevel = (effect) => {
+  const item = effect.parent;
+  return item?.type === WORK_TYPE && num(item.system?.level) < fromLevelOf(effect);
+};
+
+/**
+ * Such an effect counts as suppressed: Foundry's own state for "switched on, but not applying
+ * now" (the system uses it for race effects that start at an Adventurer Level). It is worked
+ * out from the level each time, so nothing is switched on or off in the saved data.
+ */
+function registerFromLevel() {
+  const proto = CONFIG.ActiveEffect?.documentClass?.prototype;
+  if (!proto) return;
+  let owner = proto;
+  while (owner && !Object.getOwnPropertyDescriptor(owner, "isSuppressed")) owner = Object.getPrototypeOf(owner);
+  const original = owner && Object.getOwnPropertyDescriptor(owner, "isSuppressed").get;
+  Object.defineProperty(proto, "isSuppressed", {
+    configurable: true,
+    get() { return belowLevel(this) || !!original?.call(this); },
+  });
 }
 
 async function manageEffect(item, control) {
@@ -125,6 +160,17 @@ function defineClasses() {
     activateListeners(html) {
       super.activateListeners(html);
       if (!this.isEditable) return;
+      const root = html?.jquery ? html[0] : html;
+      for (const input of root?.querySelectorAll?.(".sw25sa-from-level") ?? []) {
+        input.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter") { ev.preventDefault(); input.blur(); }
+        });
+        input.addEventListener("change", (ev) => {
+          ev.stopPropagation(); // not one of the item's own fields
+          const effect = this.item.effects.get(input.closest("[data-effect-id]").dataset.effectId);
+          effect?.update({ [`flags.${MODULE_ID}.fromLevel`]: Math.max(0, int(input.value)) });
+        });
+      }
       html.on("click", ".effect-control", (ev) => {
         ev.preventDefault();
         manageEffect(this.item, ev.currentTarget).catch((err) => console.error(`${MODULE_ID} | work skill effect`, err));
@@ -143,6 +189,7 @@ function defineClasses() {
 
 export function registerWorkSkills() {
   if (!foundry.abstract?.TypeDataModel || !foundry.appv1?.sheets?.ItemSheet) return;
+  registerFromLevel();
   const { WorkSkillData, WorkSkillSheet } = defineClasses();
   (CONFIG.Item.dataModels ??= {})[WORK_TYPE] = WorkSkillData;
   (CONFIG.Item.typeIcons ??= {})[WORK_TYPE] = "fa-solid fa-hammer";
