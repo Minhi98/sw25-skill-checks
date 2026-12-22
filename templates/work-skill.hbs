@@ -73,7 +73,7 @@
           {{/each}}
           {{/each}}
         </ol>
-        <p class="sw25sa-work-hint">{{localize "SW25SC.Work.EffectHint"}} <code>{{effectKey}}</code>{{#if checks}}<br>{{localize "SW25SC.Work.EffectHintCheck"}}{{#each checks as |c|}} <code>system.effect.checkbonus.{{c.name}}</code>{{/each}}{{/if}}</p>
+        <p class="sw25sa-work-hint">{{localize "SW25SC.Work.EffectHint"}} <code>{{effectKey}}</code>{{#if checks}}<br>{{localize "SW25SC.Work.EffectHintCheck"}}{{#each checks as |c|}} <br><code>{{c.key}}</code>{{/each}}{{/if}}</p>
       </section>
     </section>
   </main>

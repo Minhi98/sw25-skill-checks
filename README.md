@@ -81,9 +81,10 @@ Professional skills a player defines, like "Blacksmith" or "Waiter", rolled as *
 - **Skills / Checks** (top right) switches between the work skills and their own checks. In **Checks**, each work skill is a category: click its name to roll the skill itself. Under it are its checks, with an **Ability** dropdown, **Base** and **Mod**. A check is 2d6 + the work skill's level + the chosen ability + its own Mod.
 - **Adding checks:** the **+** in a category, or the **Checks** tab of the item's window, where you name them and tick the abilities each can use (none ticked = all). They are part of the item, so they come along when it's dragged from a compendium.
 - **Effects:** the item has an Effects tab, like feats. An effect applies to the character while it is on. For a bonus that starts at a certain level, put that level in the effect's **From level** box: it applies by itself once the work skill reaches it, and stops if the level goes below it. Empty means always. Example keys, for an Excavator:
-  - +1 to its Excavation check only: `system.effect.checkbonus.Excavation`, Add, 1 (the check's exact name)
-  - +1 to the work skill and all its checks: `system.effect.checkbonus.Excavator`, Add, 1 (the item's exact name)
+  - +1 to its Excavation check only: `system.effect.workskill.Excavator.Excavation`, Add, 1
+  - +1 to the work skill and all its checks: `system.effect.workskill.Excavator.all`, Add, 1
   - +1 Accuracy with warhammers: `system.effect.weaponcathit.warhammer`, Add, 1
+  The names must match exactly (full stops are left out); the Effects tab lists the keys, ready to copy. Work skills have their own keys, so a check that shares its name with a normal skill check doesn't share its bonuses.
 - The system's effects on all checks, skill checks and action checks count too.
 - They don't count as classes: no effect on Adventurer Level or experience.
 

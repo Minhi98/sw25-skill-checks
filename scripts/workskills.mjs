@@ -48,25 +48,33 @@ export function checkAbility(item, check) {
 export const checksOf = (item) => item.system.checks ?? [];
 export const findWorkCheck = (item, name) => checksOf(item).find((c) => norm(c.name) === norm(name)) ?? null;
 
+/** A name as one step of an attribute key: Foundry splits keys at full stops, so they are left out. */
+const keyPart = (name) => String(name ?? "").replaceAll(".", "").trim();
+/** The attribute key of a bonus to a work skill (and all its checks), or to one check of it. */
+export const bonusKey = (item, check = null) => `system.effect.workskill.${keyPart(item.name)}.${check ? keyPart(check.name) : "all"}`;
+
 /**
  * What a work skill, or one of its checks, adds to 2d6, in parts. Worked out when shown or rolled, not stored on the
  * item: the character's abilities and effects are only final once the whole actor is prepared.
- * Effects: the system's blanket bonuses (all checks / skill checks / action checks) and its
- * bonus to one check by name, system.effect.checkbonus.<name>. A check has the work skill's
- * level, but its own ability and Mod. A bonus to the work skill's name counts for all its
- * checks too; a bonus to a check's name counts for that check only.
+ * A check has the work skill's level, but its own ability and Mod.
+ * Effects: the system's blanket bonuses (all checks / skill checks / action checks), and
+ *   system.effect.workskill.<work skill>.all       the work skill and all its checks
+ *   system.effect.workskill.<work skill>.<check>   that check of that work skill
+ * They have their own branch, not the system's checkbonus.<name>, so a work skill or its check
+ * can share a name with a normal skill check without sharing its bonuses.
  */
 export function workParts(actor, item, check = null) {
   const { level } = item.system;
   const ability = check ? checkAbility(item, check) : item.system.ability;
   const mod = (check ?? item.system).mod;
-  const names = new Set([item.name, (check ?? item).name]); // a Set: one bonus if both have the same name
   const fx = actor.system.effect ?? {};
+  const own = fx.workskill?.[keyPart(item.name)] ?? {};
+  const checkKey = check ? keyPart(check.name) : "all";
   const parts = {
     level: num(level),
     ability: num(actor.system.abilities?.[ability]?.mod),
     mod: num(mod),
-    effects: num(fx.allck) + num(fx.allsk) + num(fx.allsc) + num(fx.allac) + [...names].reduce((sum, n) => sum + num(fx.checkbonus?.[n]), 0),
+    effects: num(fx.allck) + num(fx.allsk) + num(fx.allsc) + num(fx.allac) + num(own.all) + (checkKey === "all" ? 0 : num(own[checkKey])),
   };
   return { ...parts, key: ability, total: parts.level + parts.ability + parts.mod + parts.effects };
 }
@@ -216,10 +224,10 @@ function defineClasses() {
       context.effects = effectSections(this.item);
       context.abilityHeads = ABILITIES.map((a) => ({ label: a.label, abbr: `${a.label.replace(/\.long$/, "")}.abbr` }));
       context.checks = checksOf(this.item).map((c) => ({
-        id: c.id, name: c.name, mod: c.mod,
+        id: c.id, name: c.name, mod: c.mod, key: bonusKey(this.item, c),
         abilities: ABILITIES.map((a) => ({ key: a.key, label: a.label, on: (c.abilities ?? []).includes(a.key) })),
       }));
-      context.effectKey = `system.effect.checkbonus.${this.item.name}`;
+      context.effectKey = bonusKey(this.item);
       return context;
     }
 
