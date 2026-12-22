@@ -2,7 +2,7 @@
  * SW25+ Additions — additions to sw25-ru character sheets. This file: one Check section.
  * (The standard languages for the Description tab are in languages.mjs, the Combat Feats
  * slots for the Features tab in feats.mjs, the @Check links in checklinks.mjs and the GM's
- * check prompt in prompt.mjs.)
+ * check prompt in prompt.mjs. The card's Work Skills tab and its item type: workskills.mjs.)
  *
  * The card replaces the system's Check list. Every row is a real check item on the
  * character (see items.mjs), shown with the system's own row structure, so the system's
@@ -20,6 +20,7 @@ import { registerLanguageHooks } from "./languages.mjs"; // the Description tab'
 import "./feats.mjs"; // the Features tab's Combat Feats slots
 import { registerCheckLinks } from "./checklinks.mjs"; // @Check links in chat and journals
 import { checkPrompt, registerPromptButton } from "./prompt.mjs"; // the GM's check prompt
+import { activateWorkSkills, registerWorkSkills, workSkillsMarkup } from "./workskills.mjs"; // the Work Skills tab
 import {
   MODULE_ID, PLAIN, addMissingChecks, checkByKey, classesOf, keyOf, loadStarter, mapItems,
   fillPackages, findRanger, fixEmptyClasses, followBattleClasses, levelOf, migrateLegacy, norm, rangerBase,
@@ -67,6 +68,13 @@ Hooks.once("init", () => {
     default: "ability", // "ability" | "package" – the toggle in the card header
     onChange: rerenderSheets,
   });
+  game.settings.register(MODULE_ID, "tab", {
+    scope: "client",
+    config: false,
+    type: String,
+    default: "skill", // "skill" | "work" – Skill Checks / Work Skills in the card title
+    onChange: rerenderSheets,
+  });
   game.settings.register(MODULE_ID, "hideTN", {
     name: "SW25SC.Settings.HideTN.Name",
     hint: "SW25SC.Settings.HideTN.Hint",
@@ -81,6 +89,7 @@ Hooks.once("init", () => {
   registerLanguageHooks();
   registerCheckLinks();
   registerPromptButton();
+  registerWorkSkills();
   // for macros: game.modules.get("sw25-skill-checks").api.checkPrompt()
   const mod = game.modules.get(MODULE_ID);
   if (mod) mod.api = { checkPrompt };
@@ -260,7 +269,16 @@ function groupMarkup(abilityLabel, abilityMod, rows, title = null) {
       </div>`;
 }
 
+/** The card title: Skill Checks and Work Skills, side by side; the active one is shown below. */
+function titleTabs(active) {
+  const tab = (key, label) => `<a class="sw25sc-tab${active === key ? " active" : ""}" data-tab-key="${key}">${esc(loc(label))}</a>`;
+  return `<h3 class="sw25sc-tabs">${tab("skill", "SW25SC.Title")}${tab("work", "SW25SC.Work.Title")}</h3>`;
+}
+
 function buildSection(actor, { editable }) {
+  if (game.settings.get(MODULE_ID, "tab") === "work") {
+    return `<section class="n-card sw25sc-card sw25sc-view-work">${titleTabs("work")}${workSkillsMarkup(actor, { editable })}</section>`;
+  }
   const isEdit = !!actor.system.isEdit;
   const view = game.settings.get(MODULE_ID, "view") === "package" ? "package" : "ability";
   const ranger = findRanger(actor);
@@ -319,7 +337,7 @@ function buildSection(actor, { editable }) {
 
   return `
     <section class="n-card sw25sc-card sw25sc-view-${view}">
-      <h3>${esc(loc("SW25SC.Title"))}</h3>
+      ${titleTabs("skill")}
       <div class="sw25sc-tools">${sync}<div class="sw25sc-views">${viewButton("ability", "fa-table-list")}${viewButton("package", "fa-layer-group")}
       </div></div>
       <div class="sw25sc-groups">${groups.join("")}</div>
@@ -435,6 +453,17 @@ function activateListeners(app, section) {
     finally { btn.classList.remove("busy"); }
   };
 
+  for (const btn of section.querySelectorAll(".sw25sc-tab")) {
+    btn.addEventListener("click", async (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (btn.classList.contains("active")) return;
+      rememberScroll(app);
+      await game.settings.set(MODULE_ID, "tab", btn.dataset.tabKey); // re-renders the sheets
+    });
+  }
+  activateWorkSkills(actor, section, { onChange: () => rememberScroll(app) });
+
   for (const btn of section.querySelectorAll(".sw25sc-view")) {
     btn.addEventListener("click", async (ev) => {
       ev.preventDefault();
@@ -455,7 +484,7 @@ function activateListeners(app, section) {
       : loc("SW25SC.AddMissing.None"));
   }));
 
-  for (const row of section.querySelectorAll(".sw25sc-row")) {
+  for (const row of section.querySelectorAll(".sw25sc-row:not(.sw25sa-work-row)")) {
     const item = actor.items.get(row.dataset.itemId);
     const select = row.querySelector(".sw25sc-skill");
     select.addEventListener("change", (ev) => {

@@ -182,7 +182,7 @@ input.sw25sa-lang-blocked {
 .sw25sa-feat-clear { flex: 0 0 auto; font-size: 12px; color: var(--sw-ink-soft, #4a5f66); cursor: pointer; }
 .sw25sa-feat-clear:hover { color: #9a3a2a; text-shadow: none; }
 
-/* @SWCheck links (chat, journals) */
+/* @Check links (chat, journals) */
 a.sw25sa-check-link {
   display: inline-flex; align-items: center; gap: 5px; padding: 1px 7px; margin: 1px 0;
   border: 1px solid var(--color-border-light-2, #9fb1ab); border-radius: 4px;
@@ -229,3 +229,29 @@ a.sw25sa-check-link .sw25sa-check-tn { opacity: .75; font-size: .92em; }
 .sw25sa-prompt .sw25sa-prompt-flag > label > input { flex: 0 0 auto; margin: 0; }
 .sw25sa-prompt .sw25sa-prompt-flag > .hint { margin: 0; font-size: 12px; opacity: .75; }
 a.sw25sa-check-link .sw25sa-check-hidden { font-size: .8em; opacity: .6; }
+
+/* card title: Skill Checks | Work Skills */
+.sw25sc-card > h3.sw25sc-tabs { display: inline-flex; gap: 14px; }
+.sw25sc-tabs .sw25sc-tab { color: inherit; opacity: .55; cursor: pointer; border-bottom: 2px solid transparent; }
+.sw25sc-tabs .sw25sc-tab:hover { opacity: 1; text-shadow: none; }
+.sw25sc-tabs .sw25sc-tab.active { opacity: 1; cursor: default; border-bottom-color: var(--sc-hi); }
+
+/* Work Skills rows: name, level, base, mod, edit */
+.sw25sc-card.sw25sc-view-work .sw25sc-group-head, .sw25sc-card.sw25sc-view-work .sw25sc-row {
+  grid-template-columns: minmax(0, 1fr) 52px 44px 48px 38px;
+}
+.sw25sc-view-work .sw25sc-group-head, .sw25sc-view-work .sw25sc-row { padding-left: 6px; }
+.sw25sc-view-work .sw25sc-group-head small { text-align: center; }
+
+/* the work skill item window */
+.sw25sa-work-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.sw25sa-work-fields label { display: inline-flex; align-items: center; gap: 5px; font-weight: bold; }
+.sw25sa-work-fields input[type="number"] { width: 52px; text-align: center; }
+.sw25sa-work-fields select { width: auto; }
+.sw25sa-work-total { font-size: 1.1em; }
+.sw25sa-work-hint { margin: 8px 6px; font-size: 12px; opacity: .85; }
+.sw25sa-work-hint code { user-select: all; }
+.sw25sa-work-sheet .sw25item .header { grid-template-areas: "img title" "img subtitle"; grid-template-columns: 100px minmax(0, 1fr); }
+.sw25sa-work-sheet .sw25item .sheet-body { overflow-y: auto; }
+.sw25sa-work-fields { padding-right: 8px; }
+.sw25sa-work-total { white-space: nowrap; }

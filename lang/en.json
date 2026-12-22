@@ -244,12 +244,39 @@
         "17": "In addition to a high class level, you will also need special training",
         "19": "Only a well-trained master",
         "21": "Requires abilities, an applicable class, and even a bit of luck"
-      }
+      },
+      "WorkSkills": "Work skills (party)"
     },
     "Settings": {
       "HideTN": {
         "Name": "Hide target numbers from players",
         "Hint": "Players' check buttons and everyone's check rolls leave the target number out; players still see whether they succeeded. Your own buttons show it, with a lock."
+      }
+    },
+    "Work": {
+      "Title": "Work Skills",
+      "Sheet": "Work Skill Sheet",
+      "Level": "Level",
+      "Ability": "Ability",
+      "NewName": "New Work Skill",
+      "NewTip": "Add a work skill and open it to set its name and ability",
+      "Edit": "Edit (name, ability, effects)",
+      "Delete": "Delete this work skill",
+      "Empty": "No work skills yet. Add one with + New.",
+      "EmptyView": "No work skills.",
+      "Restart": "Foundry doesn't know the Work Skill item type yet. Restart Foundry (the server, not just the page) and try again.",
+      "Duration": "Duration",
+      "EffectOn": "Turn on",
+      "EffectOff": "Turn off",
+      "EffectEdit": "Edit effect",
+      "EffectDelete": "Delete effect",
+      "EffectHint": "To add a bonus to this work skill's own roll, use this attribute key:"
+    }
+  },
+  "TYPES": {
+    "Item": {
+      "sw25-skill-checks": {
+        "workskill": "Work Skill"
       }
     }
   }

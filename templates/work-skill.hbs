@@ -1,0 +1,57 @@
+<form class="{{cssClass}}" autocomplete="off">
+<section class="sw25item">
+  <header class="header">
+    <section class="header__img">
+      <img class="profile-img" src="{{item.img}}" data-edit="img" title="{{item.name}}"/>
+    </section>
+    <section class="header__title">
+      <h1 class="charname"><input name="name" type="text" value="{{item.name}}" placeholder="{{localize 'Name'}}"/></h1>
+    </section>
+    <section class="header__subtitle sw25sa-work-fields">
+      <label>{{localize "SW25SC.Work.Level"}} <input type="number" name="system.level" value="{{system.level}}" min="0" step="1" data-dtype="Number"/></label>
+      <label>{{localize "SW25SC.Work.Ability"}} <select name="system.ability">{{selectOptions abilities selected=system.ability localize=true}}</select></label>
+      <label>{{localize "SW25SC.Col.Mod"}} <input type="number" name="system.mod" value="{{system.mod}}" step="1" data-dtype="Number"/></label>
+      {{#if onCharacter}}<span class="sw25sa-work-total">2d6 + <b>{{total}}</b></span>{{/if}}
+    </section>
+  </header>
+
+  <main class="main">
+    <nav class="sheet-tabs tabs" data-group="primary" style="margin: 0px;">
+      <a class="item" data-tab="description">{{localize "SW25.Description"}}</a>
+      <a class="item" data-tab="effects">{{localize "SW25.Effects"}}</a>
+    </nav>
+    <section class="sheet-body">
+      <section class="tab" data-group="primary" data-tab="description" style="height: 100%;">
+        {{editor system.description target="system.description" button=true owner=owner editable=editable}}
+      </section>
+      <section class="tab effects" data-group="primary" data-tab="effects">
+        <ol class="items-list effects-list">
+          {{#each effects as |section|}}
+          <li class="items-header flexrow" data-effect-type="{{section.type}}">
+            <h3 class="item-name effect-name flexrow">{{localize section.label}}</h3>
+            <div class="effect-source">{{localize "SW25SC.Work.Duration"}}</div>
+            <div class="item-controls effect-controls flexrow" style="flex: 0 0 70px;">
+              {{#if @root.editable}}<a class="effect-control" data-action="create"><i class="fas fa-plus"></i> {{localize "SW25SC.New"}}</a>{{/if}}
+            </div>
+          </li>
+          {{#each section.effects as |effect|}}
+          <li class="item effect flexrow" data-effect-id="{{effect.id}}">
+            <div class="item-name effect-name flexrow"><img class="item-image" src="{{effect.img}}"/><h4>{{effect.name}}</h4></div>
+            <div class="effect-source">{{effect.duration.label}}</div>
+            <div class="item-controls effect-controls flexrow" style="flex: 0 0 70px;">
+              {{#if @root.editable}}
+              <a class="effect-control" data-action="toggle" data-tooltip="{{#if effect.disabled}}{{localize 'SW25SC.Work.EffectOn'}}{{else}}{{localize 'SW25SC.Work.EffectOff'}}{{/if}}"><i class="fas {{#if effect.disabled}}fa-check{{else}}fa-times{{/if}}"></i></a>
+              <a class="effect-control" data-action="edit" data-tooltip="{{localize 'SW25SC.Work.EffectEdit'}}"><i class="fas fa-edit"></i></a>
+              <a class="effect-control" data-action="delete" data-tooltip="{{localize 'SW25SC.Work.EffectDelete'}}"><i class="fas fa-trash"></i></a>
+              {{/if}}
+            </div>
+          </li>
+          {{/each}}
+          {{/each}}
+        </ol>
+        <p class="sw25sa-work-hint">{{localize "SW25SC.Work.EffectHint"}} <code>{{effectKey}}</code></p>
+      </section>
+    </section>
+  </main>
+</section>
+</form>

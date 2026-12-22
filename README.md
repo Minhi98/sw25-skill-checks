@@ -2,6 +2,7 @@
 
 A Foundry VTT v14 module for the **Sword World 2.5 Plus** system (`sw25-ru`), with additions to its character sheets:
 - **Skill checks:** a single Check section with the 43 skill checks of the core rulebooks, grouped by ability. See below.
+- **Work skills:** professional skills the player defines, as their own item type. See [Work skills](#work-skills).
 - **Languages:** a button that adds the standard languages. See [Languages](#languages).
 - **Combat Feats:** a slot on the Features tab for each adventurer level that grants a combat feat. See [Combat Feats](#combat-feats).
 - **Check prompt:** a GM dialog that posts check buttons to chat for each player to roll for their own character, like PF2e's "Generate Check Prompt". See [Check prompt and check links](#check-prompt-and-check-links).
@@ -74,6 +75,17 @@ The system's own "-" (an empty class) would add the ability bonus, which the rul
 
 Upgrading from v0.8 or earlier: the class, Mod and star saved by the old version move onto the check items the first time an owner opens the sheet. Checks that aren't on the character yet get theirs when **Add missing skill checks** adds them.
 
+## Work skills
+Professional skills a player defines, like "Blacksmith" or "Waiter", rolled as **2d6 + level + ability**. Click **Work Skills** beside **Skill Checks** in the title of the Check tab's card. They are grouped by ability, and each row has the name, **Level**, **Base** (what is added to 2d6) and **Mod**. Level and Mod can be typed in the row; click the name or the Base to roll.
+- **+ New** adds one and opens it. Its ability is set in the item's window.
+- **Effects:** the item has an Effects tab, like feats. An effect applies to the character while it is on. For bonuses that start at a certain level, turn the effect on when the skill gets there. Example keys, for an Excavator:
+  - +1 to its own check: `system.effect.checkbonus.Excavator`, Add, 1 (the name must match the item's name)
+  - +1 Accuracy with warhammers: `system.effect.weaponcathit.warhammer`, Add, 1
+- The system's effects on all checks, skill checks and action checks count too.
+- They don't count as classes: no effect on Adventurer Level or experience.
+
+Work skills are a new item type (`sw25-skill-checks.workskill`), so **restart Foundry** after updating to the first version that has them (v0.13.0). If the module is turned off, they are unavailable until it's on again.
+
 ## Languages
 In the **Description** tab's language list, turn on the sheet's **edit mode** and click **Add standard languages**. It adds the ones the character doesn't have yet:
 
@@ -115,7 +127,7 @@ Only combat feats (the system's Feats items) go in the slots. The slot is saved 
 ```js
 game.modules.get("sw25-skill-checks").api.checkPrompt();
 ```
-- **Checks:** pick one or more: any of the 43 checks (grouped by ability), Adventurer Level + an ability, or a custom check that a player's character has. A check that comes in two abilities (Climb) adds both; remove the one you don't want.
+- **Checks:** pick one or more: any of the 43 checks (grouped by ability), Adventurer Level + an ability, or a custom check or work skill that a player's character has. A check that comes in two abilities (Climb) adds both; remove the one you don't want.
 - **Target number:** **Custom** takes one (12) or several (10/13/16, e.g. for Monster Knowledge): with several, the roll says how many it beat. **Guideline** picks one from the target-number guidelines for GMs (5 to 21, from "even someone without the class almost always succeeds" to "requires abilities, an applicable class, and even a bit of luck").
 - **Modifier:** added to everyone's roll. **Custom** takes any number; **Guideline** picks a degree of advantage or disadvantage from the guidelines for GMs, e.g. "+1 (Slight advantage)" or "−4 (Overwhelming disadvantage)".
 - **Natural environment** 🌲: for the checks a Ranger can make only outdoors (Listen, Search, Notice…), a character with Ranger rolls with it when that's higher.
@@ -136,6 +148,7 @@ game.modules.get("sw25-skill-checks").api.checkPrompt();
 @Check[listen|tn:12]                       a check, by key or by name
 @Check[adv:int|tn:14]                      Adventurer Level + an ability (dex agi str vit int mnd)
 @Check[name:Alchemy Lore|tn:12]            a custom check, by its item name
+@Check[work:Blacksmith|tn:12]                a work skill, by its name
 @Check[search|tn:10/13/16|mod:-2|natural|secret]{Search the clearing}
 ```
 `{…}` sets the button's text. Without it the button shows the check's name in the reader's language, and the TN.
