@@ -15,6 +15,7 @@
  * in edit mode, "Add missing skill checks".
  */
 import { ABILITIES, CHECKS, PACKAGES } from "./checks-data.mjs";
+import { columnsMarkup } from "./layout.mjs";
 import { detectFromPackages } from "./packages.mjs";
 import { registerLanguageHooks } from "./languages.mjs"; // the Description tab's languages
 import "./feats.mjs"; // the Features tab's Combat Feats slots
@@ -340,7 +341,7 @@ function buildSection(actor, { editable }) {
       ${titleTabs("skill")}
       <div class="sw25sc-tools">${sync}<div class="sw25sc-views">${viewButton("ability", "fa-table-list")}${viewButton("package", "fa-layer-group")}
       </div></div>
-      <div class="sw25sc-groups">${groups.join("")}</div>
+      ${columnsMarkup(groups)}
       ${empty}
       ${actions}
     </section>`;

@@ -11,6 +11,7 @@
  */
 import { ABILITIES } from "./checks-data.mjs";
 import { MODULE_ID, norm } from "./items.mjs";
+import { columnsMarkup } from "./layout.mjs";
 
 export const WORK_TYPE = `${MODULE_ID}.workskill`;
 
@@ -253,13 +254,13 @@ export function workSkillsMarkup(actor, { editable }) {
         </h4>
         <ol class="sw25sc-list">${rows.map((i) => rowMarkup(actor, i, { editable, isEdit })).join("")}</ol>
       </div>`;
-  }).join("");
+  });
   const empty = all.length ? "" : `<p class="sw25sc-empty">${esc(loc(editable ? "SW25SC.Work.Empty" : "SW25SC.Work.EmptyView"))}</p>`;
   const actions = editable ? `
       <div class="sw25sc-actions">
         <a class="sw25sa-work-new" data-tooltip="${esc(loc("SW25SC.Work.NewTip"))}"><i class="fa-solid fa-plus"></i> ${esc(loc("SW25SC.New"))}</a>
       </div>` : "";
-  return `<div class="sw25sc-groups">${groups}</div>${empty}${actions}`;
+  return `${columnsMarkup(groups)}${empty}${actions}`;
 }
 
 /** Create a work skill and open it, since its name and ability are set in its window. */

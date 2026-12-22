@@ -29,9 +29,10 @@
   align-items: center;
 }
 
-/* two columns of ability groups when there is room */
-.sw25sc-groups { columns: 2 320px; column-gap: 18px; }
-.sw25sc-group { break-inside: avoid; margin-bottom: 8px; }
+/* two columns of groups when there is room, else one below the other (which group goes where: layout.mjs) */
+.sw25sc-groups { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 18px; }
+.sw25sc-column { flex: 1 1 320px; min-width: 0; }
+.sw25sc-group { margin-bottom: 8px; }
 .sw25sc-group-head {
   margin: 4px 0 2px; padding: 1px 2px 1px 6px; border: 0; border-radius: 3px;
   background: rgba(0, 0, 0, .07); font-family: var(--sc-label); font-size: 13px; font-weight: 700;
