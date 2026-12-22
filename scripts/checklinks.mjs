@@ -7,6 +7,7 @@
  *   @Check[adv:int|tn:14]                  Adventurer Level + an ability (dex agi str vit int mnd)
  *   @Check[name:Alchemy Lore|tn:12]        a custom check, by its item name
  *   @Check[work:Blacksmith|tn:12]          a work skill, by its name
+ *   @Check[work:Excavator::Excavation]     one of a work skill's own checks
  *   @Check[search|tn:10/13/16|mod:-2|natural|secret]{Search the clearing}
  *     tn:      target number; several (10/13/16) count the successes
  *     mod:     a modifier for everyone who rolls it
@@ -25,7 +26,7 @@
  */
 import { ABILITIES, CHECKS } from "./checks-data.mjs";
 import { MODULE_ID, checkByKey, checkKeyFrom, findRanger, mapItems, norm, rangerBase } from "./items.mjs";
-import { findWorkSkill, workParts } from "./workskills.mjs";
+import { findWorkCheck, findWorkSkill, workCheckLabel, workParts } from "./workskills.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const loc = (k) => game.i18n.localize(k);
@@ -58,7 +59,9 @@ export function parseSpec(text) {
     spec.name = head.slice(5).trim();
     if (!spec.name) return null;
   } else if (lower.startsWith("work:")) {
-    spec.work = head.slice(5).trim();
+    const [skill, check] = head.slice(5).split("::").map((p) => p.trim());
+    spec.work = skill;
+    if (check) spec.workCheck = check;
     if (!spec.work) return null;
   } else {
     const key = checkKeyFrom(head);
@@ -85,7 +88,7 @@ export const parseTN = (text) =>
 /** The text inside @Check[…] for a spec (the dialog writes links with it). */
 export function specText(spec) {
   const plain = (name) => String(name).replace(/[\[\]{}|]/g, "");
-  const head = spec.adv ? `adv:${spec.adv}` : spec.key ? spec.key : spec.work ? `work:${plain(spec.work)}` : `name:${plain(spec.name)}`;
+  const head = spec.adv ? `adv:${spec.adv}` : spec.key ? spec.key : spec.work ? `work:${plain(spec.work)}${spec.workCheck ? `::${plain(spec.workCheck)}` : ""}` : `name:${plain(spec.name)}`;
   const parts = [head];
   if (spec.tn?.length) parts.push(`tn:${spec.tn.join("/")}`);
   if (spec.mod) parts.push(`mod:${spec.mod > 0 ? "+" : ""}${spec.mod}`);
@@ -109,6 +112,7 @@ export function checkLabel(spec) {
     const ability = checkByKey(spec.key)?.ability;
     return twin && ability ? `${name} (${abilityAbbr(ability)})` : name;
   }
+  if (spec.workCheck) return `${spec.workCheck} (${spec.work})`;
   return spec.work ?? spec.name;
 }
 
@@ -178,7 +182,9 @@ function rollPlan(actor, spec) {
   }
   if (spec.work) {
     const work = findWorkSkill(actor, spec.work);
-    if (work) return { dice: "2d6", base: workParts(actor, work).total, label: work.name };
+    if (work && !spec.workCheck) return { dice: "2d6", base: workParts(actor, work).total, label: work.name };
+    const check = work && findWorkCheck(work, spec.workCheck);
+    if (check) return { dice: "2d6", base: workParts(actor, work, check).total, label: workCheckLabel(work, check) };
   }
   const item = findItem(actor, spec);
   if (!item) return { dice: "2d6", base: 0, label: fmt("SW25SC.Link.Straight", { name: checkLabel(spec) }) };

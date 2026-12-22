@@ -261,3 +261,18 @@ a.sw25sa-check-link .sw25sa-check-hidden { font-size: .8em; opacity: .6; }
 .sw25sa-work-sheet input.sw25sa-from-level { width: 46px; height: 22px; text-align: center; }
 .sw25sa-work-sheet .effect-name h4 small { display: block; font-weight: 400; font-style: italic; }
 .sw25sa-work-sheet .sw25sa-waiting .effect-name { opacity: .6; }
+
+/* Work Skills, Checks view: a group per work skill; its name rolls the skill */
+.sw25sc-card.sw25sc-view-work .sw25sa-check-group .sw25sc-group-head, .sw25sc-card.sw25sc-view-work .sw25sa-check-group .sw25sc-row {
+  grid-template-columns: minmax(0, 1fr) 98px 44px 42px 34px;
+}
+.sw25sa-skill-roll { cursor: pointer; display: flex; align-items: baseline; gap: 4px; min-width: 0; }
+.sw25sa-skill-roll b { font-weight: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sw25sa-skill-roll:hover { text-shadow: 0 0 6px var(--sc-hi); }
+.sw25sa-skill-roll i { font-size: 11px; color: var(--sc-soft); }
+/* the item window's Checks tab */
+.sw25sa-checks table { margin: 4px 0; background: none; border: 0; }
+.sw25sa-checks th, .sw25sa-checks td { padding: 2px 4px; text-align: center; }
+.sw25sa-checks th:first-child, .sw25sa-checks td:first-child { text-align: left; width: 40%; }
+.sw25sa-checks input[data-field="mod"] { width: 44px; text-align: center; }
+.sw25sa-checks a { cursor: pointer; white-space: nowrap; }

@@ -12,7 +12,7 @@
  */
 import { ABILITIES, CHECKS } from "./checks-data.mjs";
 import { MODULE_ID, mapItems, norm } from "./items.mjs";
-import { workSkillsOf } from "./workskills.mjs";
+import { checksOf, workSkillsOf } from "./workskills.mjs";
 import { checkLabel, isNaturalCheck, parseTN, specText } from "./checklinks.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -83,7 +83,13 @@ function checkOptions() {
   for (const actor of partyCharacters()) {
     for (const item of workSkillsOf(actor)) {
       const name = item.name.replace(/[\[\]{}|]/g, "").trim();
-      if (name && !works.has(norm(name))) works.set(norm(name), { head: `work:${name}`, label: name });
+      if (!name) continue;
+      if (!works.has(norm(name))) works.set(norm(name), { head: `work:${name}`, label: name });
+      for (const c of checksOf(item)) {
+        const check = c.name.replace(/[\[\]{}|]/g, "").trim();
+        const id = `${norm(name)}::${norm(check)}`;
+        if (check && !works.has(id)) works.set(id, { head: `work:${name}::${check}`, label: `${name}: ${check}` });
+      }
     }
     for (const item of mapItems(actor).customs) {
       const name = item.name.replace(/[\[\]{}|]/g, "").trim();
@@ -98,7 +104,10 @@ function checkOptions() {
 /** What a picked check's head ("listen", "adv:int", "name:…") stands for, for its label. */
 function specOfHead(head) {
   if (head.startsWith("adv:")) return { adv: head.slice(4) };
-  if (head.startsWith("work:")) return { work: head.slice(5) };
+  if (head.startsWith("work:")) {
+    const [work, workCheck] = head.slice(5).split("::");
+    return workCheck ? { work, workCheck } : { work };
+  }
   if (head.startsWith("name:")) return { name: head.slice(5) };
   return { key: head };
 }

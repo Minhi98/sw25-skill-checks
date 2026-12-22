@@ -259,8 +259,8 @@
       "Level": "Level",
       "Ability": "Ability",
       "NewName": "New Work Skill",
-      "NewTip": "Add a work skill and open it to set its name and ability",
-      "Edit": "Edit (name, ability, effects)",
+      "NewTip": "Add a work skill and open it to set its name and default ability",
+      "Edit": "Edit (name, default ability, checks, effects)",
       "Delete": "Delete this work skill",
       "Empty": "No work skills yet. Add one with + New.",
       "EmptyView": "No work skills.",
@@ -273,7 +273,22 @@
       "EffectHint": "To add a bonus to this work skill's own roll, use this attribute key:",
       "FromLevel": "From level",
       "FromLevelTip": "The work skill level this effect starts at. Empty: it always applies.",
-      "Waiting": "Starts at level {level}"
+      "Waiting": "Starts at level {level}",
+      "DefaultAbility": "Default Ability",
+      "Checks": "Checks",
+      "CheckName": "Check",
+      "NewCheck": "New Check",
+      "AddCheck": "Add a check to this work skill",
+      "EditChecks": "Edit this work skill's checks",
+      "DeleteCheck": "Delete this check",
+      "ChecksHint": "Tick the abilities a check can be made with; they become the choices on the character sheet. None ticked: all of them. Each check rolls 2d6 + this work skill's level + the chosen ability + its Mod.",
+      "EffectHintCheck": "For its checks:",
+      "View": {
+        "skills": "Skills",
+        "skillsTip": "The work skills themselves, by default ability",
+        "checks": "Checks",
+        "checksTip": "Each work skill with its own checks; click its name to roll the skill itself"
+      }
     }
   },
   "TYPES": {

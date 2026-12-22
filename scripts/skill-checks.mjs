@@ -76,6 +76,13 @@ Hooks.once("init", () => {
     default: "skill", // "skill" | "work" – Skill Checks / Work Skills in the card title
     onChange: rerenderSheets,
   });
+  game.settings.register(MODULE_ID, "workView", {
+    scope: "client",
+    config: false,
+    type: String,
+    default: "skills", // "skills" | "checks" – the toggle in the Work Skills tab
+    onChange: rerenderSheets,
+  });
   game.settings.register(MODULE_ID, "hideTN", {
     name: "SW25SC.Settings.HideTN.Name",
     hint: "SW25SC.Settings.HideTN.Hint",
@@ -465,7 +472,7 @@ function activateListeners(app, section) {
   }
   activateWorkSkills(actor, section, { onChange: () => rememberScroll(app) });
 
-  for (const btn of section.querySelectorAll(".sw25sc-view")) {
+  for (const btn of section.querySelectorAll(".sw25sc-view[data-view]")) {
     btn.addEventListener("click", async (ev) => {
       ev.preventDefault();
       ev.stopPropagation();

@@ -9,7 +9,7 @@
     </section>
     <section class="header__subtitle sw25sa-work-fields">
       <label>{{localize "SW25SC.Work.Level"}} <input type="number" name="system.level" value="{{system.level}}" min="0" step="1" data-dtype="Number"/></label>
-      <label>{{localize "SW25SC.Work.Ability"}} <select name="system.ability">{{selectOptions abilities selected=system.ability localize=true}}</select></label>
+      <label>{{localize "SW25SC.Work.DefaultAbility"}} <select name="system.ability">{{selectOptions abilities selected=system.ability localize=true}}</select></label>
       <label>{{localize "SW25SC.Col.Mod"}} <input type="number" name="system.mod" value="{{system.mod}}" step="1" data-dtype="Number"/></label>
       {{#if onCharacter}}<span class="sw25sa-work-total">2d6 + <b>{{total}}</b></span>{{/if}}
     </section>
@@ -18,11 +18,33 @@
   <main class="main">
     <nav class="sheet-tabs tabs" data-group="primary" style="margin: 0px;">
       <a class="item" data-tab="description">{{localize "SW25.Description"}}</a>
+      <a class="item" data-tab="checks">{{localize "SW25SC.Work.Checks"}}</a>
       <a class="item" data-tab="effects">{{localize "SW25.Effects"}}</a>
     </nav>
     <section class="sheet-body">
       <section class="tab" data-group="primary" data-tab="description" style="height: 100%;">
         {{editor system.description target="system.description" button=true owner=owner editable=editable}}
+      </section>
+      <section class="tab sw25sa-checks" data-group="primary" data-tab="checks">
+        <table>
+          <thead><tr>
+            <th>{{localize "SW25SC.Work.CheckName"}}</th>
+            {{#each abilityHeads as |a|}}<th data-tooltip="{{localize a.label}}">{{localize a.abbr}}</th>{{/each}}
+            <th>{{localize "SW25SC.Col.Mod"}}</th>
+            <th>{{#if editable}}<a class="sw25sa-check-new"><i class="fas fa-plus"></i> {{localize "SW25SC.New"}}</a>{{/if}}</th>
+          </tr></thead>
+          <tbody>
+            {{#each checks as |c|}}
+            <tr class="sw25sa-check-row" data-check-id="{{c.id}}">
+              <td><input type="text" name="sw25sa-{{c.id}}-name" data-field="name" value="{{c.name}}"/></td>
+              {{#each c.abilities as |a|}}<td><input type="checkbox" name="sw25sa-{{c.id}}-{{a.key}}" data-ability="{{a.key}}" aria-label="{{localize a.label}}" {{#if a.on}}checked{{/if}}/></td>{{/each}}
+              <td><input type="text" inputmode="numeric" name="sw25sa-{{c.id}}-mod" data-field="mod" value="{{c.mod}}"/></td>
+              <td>{{#if @root.editable}}<a class="sw25sa-check-delete" data-tooltip="{{localize 'SW25SC.Work.DeleteCheck'}}"><i class="fas fa-trash"></i></a>{{/if}}</td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+        <p class="sw25sa-work-hint">{{localize "SW25SC.Work.ChecksHint"}}</p>
       </section>
       <section class="tab effects" data-group="primary" data-tab="effects">
         <ol class="items-list effects-list">
@@ -51,7 +73,7 @@
           {{/each}}
           {{/each}}
         </ol>
-        <p class="sw25sa-work-hint">{{localize "SW25SC.Work.EffectHint"}} <code>{{effectKey}}</code></p>
+        <p class="sw25sa-work-hint">{{localize "SW25SC.Work.EffectHint"}} <code>{{effectKey}}</code>{{#if checks}}<br>{{localize "SW25SC.Work.EffectHintCheck"}}{{#each checks as |c|}} <code>system.effect.checkbonus.{{c.name}}</code>{{/each}}{{/if}}</p>
       </section>
     </section>
   </main>
