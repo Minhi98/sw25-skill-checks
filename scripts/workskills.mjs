@@ -390,7 +390,7 @@ export const workView = () => (game.settings.get(MODULE_ID, "workView") === "che
 export function workSkillsMarkup(actor, { editable }) {
   const view = workView();
   const button = (v, icon) => `
-        <a class="sw25sc-view${view === v ? " active" : ""}" data-work-view="${v}" data-tooltip="${esc(loc(`SW25SC.Work.View.${v}Tip`))}"><i class="fa-solid ${icon}"></i> ${esc(loc(`SW25SC.Work.View.${v}`))}</a>`;
+        <a class="sw25sc-view${view === v ? " active" : ""}" data-work-view="${v}"><i class="fa-solid ${icon}"></i> ${esc(loc(`SW25SC.Work.View.${v}`))}</a>`;
   const tools = `<div class="sw25sc-tools"><div class="sw25sc-views">${button("skills", "fa-hammer")}${button("checks", "fa-list-check")}</div></div>`;
   const isEdit = !!actor.system.isEdit;
   const all = workSkillsOf(actor).sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang));
@@ -412,7 +412,7 @@ export function workSkillsMarkup(actor, { editable }) {
   const empty = all.length ? "" : `<p class="sw25sc-empty">${esc(loc(editable ? "SW25SC.Work.Empty" : "SW25SC.Work.EmptyView"))}</p>`;
   const actions = editable ? `
       <div class="sw25sc-actions">
-        <a class="sw25sa-work-new" data-tooltip="${esc(loc("SW25SC.Work.NewTip"))}"><i class="fa-solid fa-plus"></i> ${esc(loc("SW25SC.New"))}</a>
+        <a class="sw25sa-work-new"><i class="fa-solid fa-plus"></i> ${esc(loc("SW25SC.New"))}</a>
       </div>` : "";
   return `${tools}${columnsMarkup(groups)}${empty}${actions}`;
 }

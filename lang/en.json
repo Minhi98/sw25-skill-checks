@@ -113,9 +113,7 @@
     "Unpin": "Remove from the Battle tab",
     "View": {
       "ability": "By ability",
-      "abilityTip": "Group the checks by the ability they use",
-      "package": "By package",
-      "packageTip": "Show the checks by their Check Package (set on each check item): Technique, Movement, Observation and Knowledge"
+      "package": "By package"
     },
     "Package": {
       "technique": "Technique",
@@ -132,18 +130,12 @@
       "minuteOrRound": "1 minute (6 rounds) or 10 seconds (1 round)"
     },
     "Sync": {
-      "Title": "Parse class skill packages",
-      "Points": {
-        "best": "Sets each check to the best class whose description lists it",
-        "general": "Prioritizes general over specific (e.g. Scout > Ranger)",
-        "adventurer": "Adventurer checks (Jump, Climb, Swim…) are set to Adventurer Level",
-        "battle": "Accuracy and Evasion take the Battle tab's classes; Spellcasting becomes a straight roll"
-      },
+      "Title": "Parse classes for best checks",
       "Done": "Skill Checks: set {count} checks ({packages} from the Skill Packages of {classes}).",
       "NoPackages": "None of this character's classes has a Skill Packages section in its description.",
       "NoChecks": "The Skill Packages found didn't name any other check.",
       "Missing": "{missing} more aren't on this character yet: add them with \"Add missing skill checks\" in edit mode.",
-      "DoneRules": "Skill Checks: set {count} checks (Adventurer Level, Battle tab classes, Spellcasting)."
+      "DoneRules": "Skill Checks: set {count} checks (Adventurer Level, Battle tab classes, Spellcasting, Evocation)."
     },
     "Ranger": {
       "RollLabel": "{name} ({ranger}, natural environment)",
@@ -154,7 +146,6 @@
     "Edit": "Edit check",
     "Delete": "Delete check",
     "New": "New",
-    "NewTip": "Add a custom check; it goes under the ability set on it, or under No ability",
     "Empty": "No checks yet. Turn on edit mode and click \"Add missing skill checks\".",
     "EmptyView": "No checks yet.",
     "AddMissing": {
@@ -259,7 +250,6 @@
       "Level": "Level",
       "Ability": "Ability",
       "NewName": "New Work Skill",
-      "NewTip": "Add a work skill and open it to set its name and default ability",
       "Edit": "Edit (name, default ability, checks, effects)",
       "Delete": "Delete this work skill",
       "Empty": "No work skills yet. Add one with + New.",
@@ -285,9 +275,7 @@
       "EffectHintCheck": "For one check only:",
       "View": {
         "skills": "Skills",
-        "skillsTip": "The work skills themselves, by default ability",
-        "checks": "Checks",
-        "checksTip": "Each work skill with its own checks; click its name to roll the skill itself"
+        "checks": "Checks"
       },
       "RemoveAbility": "Remove this ability from the check",
       "NotationHint": "Paste these into chat or a journal to make a button that rolls the check for whoever clicks it:",

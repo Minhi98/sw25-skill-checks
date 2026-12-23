@@ -2,7 +2,7 @@
   "id": "sw25-skill-checks",
   "title": "SW25+ Additions",
   "description": "Additions to sw25-ru character sheets: one Check section with the 43 core rulebook skill checks as real check items (grouped by ability or check package, class picking, Ranger natural-environment rolls, Skill Packages sync), work skills as their own item type, standard languages with Speak / Read locks, Combat Feats slots by adventurer level, and a GM check prompt that posts @Check links players click to roll.",
-  "version": "0.14.4",
+  "version": "0.14.5",
   "authors": [
     {
       "name": "Minhi98",

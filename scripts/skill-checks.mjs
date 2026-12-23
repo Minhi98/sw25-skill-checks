@@ -28,8 +28,6 @@ import {
   registerClassHooks, registerStraightRollHooks, sameClass,
 } from "./items.mjs";
 
-/** Bullet points of the sync button's tooltip, in order (lang keys SW25SC.Sync.Points.<key>). */
-const SYNC_POINTS = ["best", "general", "adventurer", "battle"];
 const SCROLL_SELECTORS = [".n-body", ".sheet-body", ".tab.check", ".tab.battle", ".window-content"];
 
 /* -------------------------------------------- */
@@ -323,22 +321,20 @@ function buildSection(actor, { editable }) {
   }
 
   const viewButton = (v, icon) => `
-          <a class="sw25sc-view${view === v ? " active" : ""}" data-view="${v}" data-tooltip="${esc(loc(`SW25SC.View.${v}Tip`))}">
+          <a class="sw25sc-view${view === v ? " active" : ""}" data-view="${v}">
             <i class="fa-solid ${icon}"></i> ${esc(loc(`SW25SC.View.${v}`))}
           </a>`;
 
   // Both views: set the classes from the Skill Packages in the class descriptions.
-  const syncTip = `<strong>${esc(loc("SW25SC.Sync.Title"))}</strong>`
-    + SYNC_POINTS.map((k) => `<br>• ${esc(loc(`SW25SC.Sync.Points.${k}`))}`).join("");
   const sync = editable
-    ? `<a class="sw25sc-sync" data-tooltip-html="${esc(syncTip)}" data-tooltip="${esc(syncTip)}" data-tooltip-class="sw25sc-tooltip"><i class="fa-solid fa-arrows-rotate"></i></a>`
+    ? `<a class="sw25sc-sync" data-tooltip="${esc(loc("SW25SC.Sync.Title"))}" aria-label="${esc(loc("SW25SC.Sync.Title"))}"><i class="fa-solid fa-arrows-rotate"></i></a>`
     : "";
 
   // + New (the system's own create handler) and, in edit mode, Add missing skill checks
   const actions = editable ? `
       <div class="sw25sc-actions">
         ${isEdit ? `<a class="sw25sc-add-missing" data-tooltip="${esc(loc("SW25SC.AddMissing.Tip"))}"><i class="fa-solid fa-list-check"></i> ${esc(loc("SW25SC.AddMissing.Label"))}</a>` : ""}
-        <a class="item-control item-create sw25sc-new" data-type="check" data-tooltip="${esc(loc("SW25SC.NewTip"))}"><i class="fa-solid fa-plus"></i> ${esc(loc("SW25SC.New"))}</a>
+        <a class="item-control item-create sw25sc-new" data-type="check"><i class="fa-solid fa-plus"></i> ${esc(loc("SW25SC.New"))}</a>
       </div>` : "";
 
   const empty = groups.length ? "" : `<p class="sw25sc-empty">${esc(loc(editable ? "SW25SC.Empty" : "SW25SC.EmptyView"))}</p>`;
@@ -397,12 +393,20 @@ function restoreScroll(app) {
   });
 }
 
+/** The class with the highest Base for a check's ability, among those that fit; undefined if none does. */
+function bestClass(actor, check, fits) {
+  const base = (cls) => num(cls.system.skillbase?.[check.ability]);
+  return classesOf(actor).filter(fits).sort((a, b) => base(b) - base(a) || num(b.system.skilllevel) - num(a.system.skilllevel))[0];
+}
+
 /**
  * The sync button. Some checks are set by rule, the rest from the Skill Packages:
  * - Adventurer checks (Swim, Jump, Climb (Adventurer), Strength, Detect, Death, Fortitude,
  *   Willpower): Adventurer Level, whatever the class descriptions say;
  * - Accuracy / Evasion: the Battle tab's Attack Class / Evasion Class (none = straight roll);
- * - Spellcasting: a straight roll;
+ * - Spellcasting: the best wizard-type class (by the class type set on the class item), or a
+ *   straight roll without one;
+ * - Evocation: Alchemist, if the character has it;
  * - every other check: the best class whose description lists it in its Skill Packages.
  *   Checks no class lists keep whatever they were set to.
  */
@@ -417,8 +421,14 @@ async function syncFromPackages(app) {
     else if (check.follows) {
       const raw = actor.system?.[check.follows];
       plan.set(check.key, raw && raw !== "-" ? raw : PLAIN);
-    } else if (check.plainOnSync) plan.set(check.key, PLAIN);
+    } else if (check.syncType) {
+      plan.set(check.key, bestClass(actor, check, (c) => c.system.skilltype === check.syncType)?.name ?? PLAIN);
+    } else if (check.syncClass) {
+      const cls = bestClass(actor, check, (c) => sameClass(check.syncClass, c.name));
+      if (cls) plan.set(check.key, cls.name);
+    }
   }
+  const byRule = new Set(plan.keys());
   for (const [key, { item: cls }] of picks) if (!plan.has(key)) plan.set(key, cls.name);
 
   const updates = [];
@@ -428,7 +438,7 @@ async function syncFromPackages(app) {
     const item = byKey.get(key);
     if (!item) continue; // not on this character yet
     set++;
-    if (picks.has(key) && !checkByKey(key).adv && !checkByKey(key).follows && !checkByKey(key).plainOnSync) fromPackages++;
+    if (!byRule.has(key)) fromPackages++;
     const update = { _id: item.id };
     if (item.system.checkskill !== value) update["system.checkskill"] = value;
     if (checkByKey(key).follows) update[`flags.${MODULE_ID}.followed`] = value; // in step with the Battle tab again

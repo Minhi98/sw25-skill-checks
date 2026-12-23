@@ -12,8 +12,10 @@
  * time     – time required, a SW25SC.Time key: instant | round | minute | tenMinutes | hour | minuteOrRound
  * follows  – the actor field whose class this check takes when it changes (the Battle tab's
  *            Attack Class / Evasion Class): attackskill | dodgeskill
- * plainOnSync – the sync button sets it back to a straight roll (Spellcasting: the Spells tab
- *            has the real casting values, per school)
+ * syncType  – the sync button takes the best class of this system class type (skilltype), else a
+ *            straight roll. Spellcasting: "magicuserskill", the wizard-type classes
+ * syncClass – the sync button takes this class when the character has it (Evocation: Alchemist);
+ *            else the check is set like any other
  */
 export const ABILITIES = [
   { key: "dex", label: "SW25.Ability.Dex.long" },
@@ -67,11 +69,11 @@ export const CHECKS = [
   { key: "cartography", ability: "int", classes: "Scout, Ranger, Sage, Rider", notes: ["natural"], ref: "CR1 p106", time: "tenMinutes" },
   { key: "meteorology", ability: "int", classes: "Scout, Ranger, Geomancer", ref: "CR1 p106", time: "minute" },
   { key: "pathology", ability: "int", classes: "Sage, Ranger", ref: "CR1 p106", time: "tenMinutes" },
-  { key: "evocation", ability: "int", classes: "Alchemist", ref: "CR3 p82", time: "instant" },
+  { key: "evocation", ability: "int", classes: "Alchemist", syncClass: "Alchemist", ref: "CR3 p82", time: "instant" },
   { key: "literature", ability: "int", classes: "Sage, Alchemist", ref: "CR1 p106", time: "tenMinutes" },
   { key: "engineering", ability: "int", classes: "Sage", ref: "CR1 p106", time: "tenMinutes" },
   { key: "appraise", ability: "int", classes: "Scout, Sage", ref: "CR1 p106", time: "tenMinutes" },
-  { key: "spellcasting", ability: "int", classes: "Wizard-type class", plainOnSync: true, notes: ["armor"], ref: "CR1 p106", time: "instant" },
+  { key: "spellcasting", ability: "int", classes: "Wizard-type class", syncType: "magicuserskill", notes: ["armor"], ref: "CR1 p106", time: "instant" },
   { key: "monsterKnowledge", ability: "int", classes: "Sage, Rider", notes: ["rider"], ref: "CR1 p106", time: "instant" },
   { key: "herbology", ability: "int", classes: "Sage, Rider, Alchemist", ref: "CR1 p106", time: "minute" },
   { key: "spotTraps", ability: "int", classes: "Scout, Ranger", notes: ["natural"], ref: "CR1 p106", time: "instant" },
