@@ -58,7 +58,7 @@ The **⟳** button (top right, in both views) sets each check's class:
 - **Adventurer checks** (Swim, Jump, Climb (Adventurer), Strength, Detect, Death, Fortitude, Willpower): Adventurer Level, whatever the class descriptions say.
 - **Accuracy and Evasion:** the Battle tab's Attack Class and Evasion Class, or a straight roll when none is chosen there.
 - **Spellcasting:** the best wizard-type class, going by the class type set on the class item; a straight roll without one. The Spells tab still has the casting values for each school.
-- **Evocation:** Alchemist, if the character has it.
+- **Evocation:** Alchemist, the only class that uses it; a straight roll without it.
 - **Every other check:** the best class for it, the one with the highest Base, among the classes whose descriptions list it in their **Skill Packages**.
 
 How the Skill Packages are read:

@@ -406,7 +406,7 @@ function bestClass(actor, check, fits) {
  * - Accuracy / Evasion: the Battle tab's Attack Class / Evasion Class (none = straight roll);
  * - Spellcasting: the best wizard-type class (by the class type set on the class item), or a
  *   straight roll without one;
- * - Evocation: Alchemist, if the character has it;
+ * - Evocation: Alchemist only, or a straight roll without it;
  * - every other check: the best class whose description lists it in its Skill Packages.
  *   Checks no class lists keep whatever they were set to.
  */
@@ -424,8 +424,7 @@ async function syncFromPackages(app) {
     } else if (check.syncType) {
       plan.set(check.key, bestClass(actor, check, (c) => c.system.skilltype === check.syncType)?.name ?? PLAIN);
     } else if (check.syncClass) {
-      const cls = bestClass(actor, check, (c) => sameClass(check.syncClass, c.name));
-      if (cls) plan.set(check.key, cls.name);
+      plan.set(check.key, bestClass(actor, check, (c) => sameClass(check.syncClass, c.name))?.name ?? PLAIN);
     }
   }
   const byRule = new Set(plan.keys());

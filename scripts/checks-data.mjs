@@ -14,8 +14,8 @@
  *            Attack Class / Evasion Class): attackskill | dodgeskill
  * syncType  – the sync button takes the best class of this system class type (skilltype), else a
  *            straight roll. Spellcasting: "magicuserskill", the wizard-type classes
- * syncClass – the sync button takes this class when the character has it (Evocation: Alchemist);
- *            else the check is set like any other
+ * syncClass – the only class that uses this check: the sync button takes it, else a straight
+ *            roll, whatever other class descriptions say (Evocation: Alchemist)
  */
 export const ABILITIES = [
   { key: "dex", label: "SW25.Ability.Dex.long" },
