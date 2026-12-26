@@ -160,16 +160,17 @@ input.sw25sa-lang-blocked {
 .sw25sa-lang-actions a.busy { opacity: .6; pointer-events: none; }
 
 /* Features tab: Combat Feats slots */
-/* on its own above the feature groups, across both columns; 4, 2 or 1 slots per row by its width */
+/* on its own above the feature groups, across both columns; 4, 2 or 1 slots per row by its width,
+   changing only where each slot has about 325px, enough for a feat on one line */
 .sw25sa-feats { column-span: all; grid-column: 1 / -1; container: sw25sa-feats / inline-size; }
-@container sw25sa-feats (max-width: 1000px) { .sw25sa-feats .sw25sa-feat-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@container sw25sa-feats (max-width: 500px) { .sw25sa-feats .sw25sa-feat-slots { grid-template-columns: minmax(0, 1fr); } }
+@container sw25sa-feats (max-width: 1336px) { .sw25sa-feats .sw25sa-feat-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container sw25sa-feats (max-width: 666px) { .sw25sa-feats .sw25sa-feat-slots { grid-template-columns: minmax(0, 1fr); } }
 .sw25sa-feat-slots {
   list-style: none; margin: 0; padding: 0;
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
 }
 .sw25sa-feat-slot {
-  display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 8px; border-radius: 5px;
+  display: flex; align-items: center; gap: 8px; min-height: 46px; box-sizing: border-box; padding: 4px 8px; border-radius: 5px;
   border: 1px dashed var(--sw-vellum-line, #9fb1ab); background: var(--sw-surface-tint, rgba(255, 255, 255, .35)); min-width: 0;
 }
 .sw25sa-feat-slot.filled { border-style: solid; align-items: flex-start; }
@@ -184,6 +185,10 @@ input.sw25sa-lang-blocked {
 .sw25sa-feat-empty { font-size: 12px; font-style: italic; color: var(--sw-ink-soft, #4a5f66); }
 .sw25sa-feat-slot > .sw25sa-feat-row { flex: 1 1 auto; min-width: 0; }
 .sw25sa-feat-slot > .sw25sa-feat-row > .n-row { border: 0; padding: 0; }
+/* the system lets its rows wrap (icon, name and star on lines of their own); not in a slot */
+.sw25sa-feat-slot .sw25sa-feat-row .n-row-main { flex-wrap: nowrap; }
+.sw25sa-feat-slot .sw25sa-feat-row .n-row-main > .n-row-text { flex: 1 1 0; min-width: 0; }
+.sw25sa-feat-slot .sw25sa-feat-row .n-row-main > .n-row-acts { flex: 0 0 auto; flex-wrap: nowrap; }
 .sw25sa-feat-clear { flex: 0 0 auto; font-size: 12px; color: var(--sw-ink-soft, #4a5f66); cursor: pointer; }
 .sw25sa-feat-clear:hover { color: #9a3a2a; text-shadow: none; }
 
