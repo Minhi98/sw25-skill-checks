@@ -327,12 +327,12 @@ function rowMarkup(actor, item, { editable, isEdit }) {
   const tip = tipFor(item.name, p);
   const off = editable ? "" : "disabled";
   return `
-    <li class="item sw25sc-row sw25sa-work-row" data-item-id="${item.id}">
-      <span class="sw25sc-namecell"><span class="rollable sw25sc-name" ${roll} ${tipAttrs(tip)}>${esc(item.name)}</span></span>
-      <input class="sw25sc-mod sw25sa-work-input" type="text" inputmode="numeric" data-field="level" value="${p.level}" aria-label="${esc(loc("SW25SC.Work.Level"))}" ${off}/>
-      <span class="rollable sw25sc-base" ${roll} data-tooltip-text="2d6+${p.total}">${p.total}</span>
-      <input class="sw25sc-mod sw25sa-work-input" type="text" inputmode="numeric" data-field="mod" value="${p.mod}" aria-label="${esc(loc("SW25SC.Col.Mod"))}" ${off}/>
-      <span class="sw25sc-controls">
+    <li class="item sw25sk-row sw25sa-work-row" data-item-id="${item.id}">
+      <span class="sw25sk-namecell"><span class="rollable sw25sk-name" ${roll} ${tipAttrs(tip)}>${esc(item.name)}</span></span>
+      <input class="sw25sk-mod sw25sa-work-input" type="text" inputmode="numeric" data-field="level" value="${p.level}" aria-label="${esc(loc("SW25SC.Work.Level"))}" ${off}/>
+      <span class="rollable sw25sk-base" ${roll} data-tooltip-text="2d6+${p.total}">${p.total}</span>
+      <input class="sw25sk-mod sw25sa-work-input" type="text" inputmode="numeric" data-field="mod" value="${p.mod}" aria-label="${esc(loc("SW25SC.Col.Mod"))}" ${off}/>
+      <span class="sw25sk-controls">
         <a class="item-control item-edit" data-tooltip="${esc(loc(editable ? "SW25SC.Work.Edit" : "SW25SC.ViewItem"))}"><i class="fa-solid ${editable ? "fa-pen-to-square" : "fa-eye"}"></i></a>
         ${editable && isEdit ? `<a class="item-control item-delete" data-tooltip="${esc(loc("SW25SC.Work.Delete"))}"><i class="fa-solid fa-trash"></i></a>` : ""}
       </span>
@@ -350,7 +350,7 @@ function tipFor(title, p) {
   ].filter(Boolean).join(" · ");
   return `<strong>${esc(title)}</strong><p>2d6+${p.total}</p><p>${esc(parts)}</p>`;
 }
-const tipAttrs = (tip) => `data-tooltip-html="${esc(tip)}" data-tooltip="${esc(tip)}" data-tooltip-class="sw25sc-tooltip" data-tooltip-direction="UP"`;
+const tipAttrs = (tip) => `data-tooltip-html="${esc(tip)}" data-tooltip="${esc(tip)}" data-tooltip-class="sw25sk-tooltip" data-tooltip-direction="UP"`;
 
 /** Checks view: one work skill as a group (its title rolls the skill itself) with its checks. */
 function checkGroupMarkup(actor, item, { editable, isEdit }) {
@@ -360,27 +360,27 @@ function checkGroupMarkup(actor, item, { editable, isEdit }) {
     const p = workParts(actor, item, c, ability);
     const roll = rollAttrs(workCheckLabel(item, c, ability), p.total);
     return `
-      <li class="sw25sc-row sw25sa-work-row" data-check-id="${esc(c.id)}" data-ability="${ability}">
-        <span class="sw25sc-namecell"><span class="rollable sw25sc-name" ${roll} ${tipAttrs(tipFor(c.name, p))}>${esc(c.name)}</span></span>
+      <li class="sw25sk-row sw25sa-work-row" data-check-id="${esc(c.id)}" data-ability="${ability}">
+        <span class="sw25sk-namecell"><span class="rollable sw25sk-name" ${roll} ${tipAttrs(tipFor(c.name, p))}>${esc(c.name)}</span></span>
         <span class="sw25sa-check-ability">${esc(loc(abilityLabel(ability)))}</span>
-        <span class="rollable sw25sc-base" ${roll} data-tooltip-text="2d6+${p.total}">${p.total}</span>
-        <input class="sw25sc-mod sw25sa-check-mod" type="text" inputmode="numeric" value="${p.mod}" aria-label="${esc(loc("SW25SC.Col.Mod"))}" ${off}/>
-        <span class="sw25sc-controls">${editable && isEdit ? `<a class="sw25sa-check-delete" data-tooltip="${esc(loc(all.length > 1 ? "SW25SC.Work.RemoveAbility" : "SW25SC.Work.DeleteCheck"))}"><i class="fa-solid fa-trash"></i></a>` : ""}</span>
+        <span class="rollable sw25sk-base" ${roll} data-tooltip-text="2d6+${p.total}">${p.total}</span>
+        <input class="sw25sk-mod sw25sa-check-mod" type="text" inputmode="numeric" value="${p.mod}" aria-label="${esc(loc("SW25SC.Col.Mod"))}" ${off}/>
+        <span class="sw25sk-controls">${editable && isEdit ? `<a class="sw25sa-check-delete" data-tooltip="${esc(loc(all.length > 1 ? "SW25SC.Work.RemoveAbility" : "SW25SC.Work.DeleteCheck"))}"><i class="fa-solid fa-trash"></i></a>` : ""}</span>
       </li>`;
   }));
   return `
-    <div class="sw25sc-group sw25sa-check-group" data-item-id="${item.id}">
-      <h4 class="sw25sc-group-head">
+    <div class="sw25sk-group sw25sa-check-group" data-item-id="${item.id}">
+      <h4 class="sw25sk-group-head">
         <span class="rollable sw25sa-skill-roll" ${rollAttrs(item.name, own.total)} ${tipAttrs(tipFor(item.name, own))}><i class="fa-solid fa-dice-d6"></i><b>${esc(item.name)}</b><em>${own.level}</em></span>
         <small>${esc(loc("SW25SC.Work.Ability"))}</small>
         <small>${esc(loc("SW25SC.Col.Base"))}</small>
         <small>${esc(loc("SW25SC.Col.Mod"))}</small>
-        <span class="sw25sc-controls">
+        <span class="sw25sk-controls">
           ${editable ? `<a class="sw25sa-check-add" data-tooltip="${esc(loc("SW25SC.Work.AddCheck"))}"><i class="fa-solid fa-plus"></i></a>` : ""}
           <a class="sw25sa-check-open" data-tooltip="${esc(loc(editable ? "SW25SC.Work.EditChecks" : "SW25SC.ViewItem"))}"><i class="fa-solid ${editable ? "fa-pen-to-square" : "fa-eye"}"></i></a>
         </span>
       </h4>
-      <ol class="sw25sc-list">${rows.join("")}</ol>
+      <ol class="sw25sk-list">${rows.join("")}</ol>
     </div>`;
 }
 
@@ -390,28 +390,28 @@ export const workView = () => (game.settings.get(MODULE_ID, "workView") === "che
 export function workSkillsMarkup(actor, { editable }) {
   const view = workView();
   const button = (v, icon) => `
-        <a class="sw25sc-view${view === v ? " active" : ""}" data-work-view="${v}"><i class="fa-solid ${icon}"></i> ${esc(loc(`SW25SC.Work.View.${v}`))}</a>`;
-  const tools = `<div class="sw25sc-tools"><div class="sw25sc-views">${button("skills", "fa-hammer")}${button("checks", "fa-list-check")}</div></div>`;
+        <a class="sw25sk-view${view === v ? " active" : ""}" data-work-view="${v}"><i class="fa-solid ${icon}"></i> ${esc(loc(`SW25SC.Work.View.${v}`))}</a>`;
+  const tools = `<div class="sw25sk-tools"><div class="sw25sk-views">${button("skills", "fa-hammer")}${button("checks", "fa-list-check")}</div></div>`;
   const isEdit = !!actor.system.isEdit;
   const all = workSkillsOf(actor).sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang));
   const groups = view === "checks" ? all.map((i) => checkGroupMarkup(actor, i, { editable, isEdit })) : ABILITIES.map((ab) => {
     const rows = all.filter((i) => i.system.ability === ab.key);
     if (!rows.length) return "";
     return `
-      <div class="sw25sc-group">
-        <h4 class="sw25sc-group-head">
+      <div class="sw25sk-group">
+        <h4 class="sw25sk-group-head">
           <span>${esc(loc(ab.label))} <em>${signed(num(actor.system.abilities?.[ab.key]?.mod))}</em></span>
           <small>${esc(loc("SW25SC.Work.Level"))}</small>
           <small>${esc(loc("SW25SC.Col.Base"))}</small>
           <small>${esc(loc("SW25SC.Col.Mod"))}</small>
           <span></span>
         </h4>
-        <ol class="sw25sc-list">${rows.map((i) => rowMarkup(actor, i, { editable, isEdit })).join("")}</ol>
+        <ol class="sw25sk-list">${rows.map((i) => rowMarkup(actor, i, { editable, isEdit })).join("")}</ol>
       </div>`;
   });
-  const empty = all.length ? "" : `<p class="sw25sc-empty">${esc(loc(editable ? "SW25SC.Work.Empty" : "SW25SC.Work.EmptyView"))}</p>`;
+  const empty = all.length ? "" : `<p class="sw25sk-empty">${esc(loc(editable ? "SW25SC.Work.Empty" : "SW25SC.Work.EmptyView"))}</p>`;
   const actions = editable ? `
-      <div class="sw25sc-actions">
+      <div class="sw25sk-actions">
         <a class="sw25sa-work-new"><i class="fa-solid fa-plus"></i> ${esc(loc("SW25SC.New"))}</a>
       </div>` : "";
   return `${tools}${columnsMarkup(groups)}${empty}${actions}`;

@@ -13,6 +13,10 @@
  * The module adds: rows grouped by ability (or by check package) and sorted A–Z, a
  * Class dropdown, tooltips, the Ranger tree button, the Skill Packages sync button and,
  * in edit mode, "Add missing skill checks".
+ *
+ * CSS classes start with sw25sk- / sw25sa-. Not sw25sc-: since v2.4.1-ru.12.7 the system has its
+ * own copy of an early version of this section. The copy steps aside while this module is on,
+ * but its stylesheet (sw25sc-…) is still loaded and would restyle these rows.
  */
 import { ABILITIES, CHECKS, PACKAGES } from "./checks-data.mjs";
 import { columnsMarkup } from "./layout.mjs";
@@ -50,11 +54,11 @@ function loadStyles() {
   const version = game.modules.get(MODULE_ID)?.version ?? "dev";
   const path = `modules/${MODULE_ID}/styles/skill-checks.css`;
   const href = `${foundry.utils.getRoute?.(path) ?? `/${path}`}?v=${encodeURIComponent(version)}`;
-  if (document.querySelector(`link[data-sw25sc-styles]`)) return;
+  if (document.querySelector(`link[data-sw25sk-styles]`)) return;
   const link = document.createElement("link");
   link.rel = "stylesheet";
   link.href = href;
-  link.dataset.sw25scStyles = version;
+  link.dataset.sw25skStyles = version;
   document.head.append(link);
 }
 
@@ -162,14 +166,14 @@ const withClass = (attrs, cls) => attrs.replace(/^class="([^"]*)"/, `class="$1 $
 /** Tooltip of a row: one line, where the rules are, then time and notes below a line. */
 function tooltipFor(item, check) {
   if (!check) return `<strong>${esc(item.name)}</strong><p>${esc(loc("SW25SC.CustomCheck"))}</p>`;
-  const ref = check.ref ? `<p class="sw25sc-tip-ref">${esc(check.ref)}</p>` : "";
+  const ref = check.ref ? `<p class="sw25sk-tip-ref">${esc(check.ref)}</p>` : "";
   const extra = [
     check.time ? `<i class="fa-solid fa-hourglass-half"></i> ${esc(loc(`SW25SC.Time.${check.time}`))}` : null,
     ...(check.notes ?? []).map((n) => `• ${esc(loc(`SW25SC.Note.${n}`))}`),
   ].filter(Boolean);
   return `<strong>${esc(item.name)}</strong>`
     + `<p>${esc(loc(`SW25SC.Desc.${check.key}`))}</p>${ref}`
-    + (extra.length ? `<hr><p class="sw25sc-tip-extra">${extra.join("<br>")}</p>` : "");
+    + (extra.length ? `<hr><p class="sw25sk-tip-extra">${extra.join("<br>")}</p>` : "");
 }
 
 /**
@@ -184,7 +188,7 @@ function natureButton(actor, item, check, ranger) {
   const formula = `${s.formula || "2d6"}+${total}`;
   const label = game.i18n.format("SW25SC.Ranger.RollLabel", { name: item.name, ranger: ranger.name });
   const tip = game.i18n.format("SW25SC.Ranger.Tip", { ranger: `${ranger.name} ${num(ranger.system.skilllevel)}`, formula });
-  return `<a ${withClass(rollAttrs(item, { formula, label }), "sw25sc-ranger")} data-tooltip-text="${esc(tip)}" data-tooltip="${esc(tip)}"><i class="fa-solid fa-tree"></i></a>`;
+  return `<a ${withClass(rollAttrs(item, { formula, label }), "sw25sk-ranger")} data-tooltip-text="${esc(tip)}" data-tooltip="${esc(tip)}"><i class="fa-solid fa-tree"></i></a>`;
 }
 
 /** The Class dropdown: straight roll, Adventurer Level, each class — and whatever else the item has. */
@@ -223,28 +227,28 @@ function buildRow(actor, item, check, { editable, isEdit, ranger }) {
   const on = !!s.bookmark;
   const starIcon = `<i class="${on ? "fa-solid" : "fa-regular"} fa-star"></i>`;
   const star = editable
-    ? `<a class="changebookmark sw25sc-star n-star${on ? " on" : ""}" data-tooltip="${esc(loc(on ? "SW25SC.Unpin" : "SW25SC.Pin"))}">${starIcon}</a>`
-    : `<span class="sw25sc-star n-star${on ? " on" : ""}">${on ? starIcon : ""}</span>`;
+    ? `<a class="changebookmark sw25sk-star n-star${on ? " on" : ""}" data-tooltip="${esc(loc(on ? "SW25SC.Unpin" : "SW25SC.Pin"))}">${starIcon}</a>`
+    : `<span class="sw25sk-star n-star${on ? " on" : ""}">${on ? starIcon : ""}</span>`;
 
   const controls = `
         <a class="item-control item-edit" data-tooltip="${esc(loc(editable ? "SW25SC.Edit" : "SW25SC.ViewItem"))}"><i class="fa-solid ${editable ? "fa-pen-to-square" : "fa-eye"}"></i></a>
         ${editable && isEdit ? `<a class="item-control item-delete" data-tooltip="${esc(loc("SW25SC.Delete"))}"><i class="fa-solid fa-trash"></i></a>` : ""}`;
 
-  const classes = ["item", "sw25sc-row"];
-  if (plain) classes.push("sw25sc-unassigned");
-  if (!check) classes.push("sw25sc-custom");
+  const classes = ["item", "sw25sk-row"];
+  if (plain) classes.push("sw25sk-unassigned");
+  if (!check) classes.push("sw25sk-custom");
 
   return `
-    <li class="${classes.join(" ")}" data-item-id="${item.id}"${check ? ` data-sw25sc-key="${check.key}"` : ""}>
+    <li class="${classes.join(" ")}" data-item-id="${item.id}"${check ? ` data-sw25sk-key="${check.key}"` : ""}>
       ${star}
-      <span class="sw25sc-namecell">
-        <span ${withClass(attrs, "sw25sc-name")} data-tooltip-html="${esc(tip)}" data-tooltip="${esc(tip)}" data-tooltip-class="sw25sc-tooltip" data-tooltip-direction="UP">${esc(item.name)}${marks}</span>
+      <span class="sw25sk-namecell">
+        <span ${withClass(attrs, "sw25sk-name")} data-tooltip-html="${esc(tip)}" data-tooltip="${esc(tip)}" data-tooltip-class="sw25sk-tooltip" data-tooltip-direction="UP">${esc(item.name)}${marks}</span>
         ${natureButton(actor, item, check, ranger)}
       </span>
-      <select class="sw25sc-skill" ${editable ? "" : "disabled"}>${classOptions(actor, item)}</select>
-      <span ${withClass(attrs, "sw25sc-base")} data-tooltip-text="${esc(`${s.formula || "2d6"}+${num(s.checkbase)}`)}">${num(s.checkbase)}</span>
-      <input class="cm-change sw25sc-mod" type="text" name="checkmodInput" value="${s.checkmod ?? ""}" data-dtype="Number" ${editable ? "" : "disabled"}/>
-      <span class="sw25sc-controls">${controls}</span>
+      <select class="sw25sk-skill" ${editable ? "" : "disabled"}>${classOptions(actor, item)}</select>
+      <span ${withClass(attrs, "sw25sk-base")} data-tooltip-text="${esc(`${s.formula || "2d6"}+${num(s.checkbase)}`)}">${num(s.checkbase)}</span>
+      <input class="cm-change sw25sk-mod" type="text" name="checkmodInput" value="${s.checkmod ?? ""}" data-dtype="Number" ${editable ? "" : "disabled"}/>
+      <span class="sw25sk-controls">${controls}</span>
     </li>`;
 }
 
@@ -259,11 +263,11 @@ function buildRow(actor, item, check, { editable, isEdit, ranger }) {
 function groupMarkup(abilityLabel, abilityMod, rows, title = null) {
   const ability = abilityLabel === null ? "" : `${esc(abilityLabel)}${abilityMod === null ? "" : ` <em>${abilityMod >= 0 ? "+" : ""}${abilityMod}</em>`}`;
   const name = title
-    ? `<span class="sw25sc-group-title"><span class="sw25sc-group-name">${esc(title)}</span><span class="sw25sc-group-sub">${ability}</span></span>`
+    ? `<span class="sw25sk-group-title"><span class="sw25sk-group-name">${esc(title)}</span><span class="sw25sk-group-sub">${ability}</span></span>`
     : `<span>${ability}</span>`;
   return `
-      <div class="sw25sc-group">
-        <h4 class="sw25sc-group-head${title ? " sw25sc-two-line" : ""}">
+      <div class="sw25sk-group">
+        <h4 class="sw25sk-group-head${title ? " sw25sk-two-line" : ""}">
           <span></span>
           ${name}
           <small>${esc(loc("SW25SC.Col.Class"))}</small>
@@ -271,19 +275,19 @@ function groupMarkup(abilityLabel, abilityMod, rows, title = null) {
           <small>${esc(loc("SW25SC.Col.Mod"))}</small>
           <span></span>
         </h4>
-        <ol class="sw25sc-list">${rows.join("")}</ol>
+        <ol class="sw25sk-list">${rows.join("")}</ol>
       </div>`;
 }
 
 /** The card title: Skill Checks and Work Skills, side by side; the active one is shown below. */
 function titleTabs(active) {
-  const tab = (key, label) => `<a class="sw25sc-tab${active === key ? " active" : ""}" data-tab-key="${key}">${esc(loc(label))}</a>`;
-  return `<h3 class="sw25sc-tabs">${tab("skill", "SW25SC.Title")}${tab("work", "SW25SC.Work.Title")}</h3>`;
+  const tab = (key, label) => `<a class="sw25sk-tab${active === key ? " active" : ""}" data-tab-key="${key}">${esc(loc(label))}</a>`;
+  return `<h3 class="sw25sk-tabs">${tab("skill", "SW25SC.Title")}${tab("work", "SW25SC.Work.Title")}</h3>`;
 }
 
 function buildSection(actor, { editable }) {
   if (game.settings.get(MODULE_ID, "tab") === "work") {
-    return `<section class="n-card sw25sc-card sw25sc-view-work">${titleTabs("work")}${workSkillsMarkup(actor, { editable })}</section>`;
+    return `<section class="n-card sw25sk-card sw25sk-view-work">${titleTabs("work")}${workSkillsMarkup(actor, { editable })}</section>`;
   }
   const isEdit = !!actor.system.isEdit;
   const view = game.settings.get(MODULE_ID, "view") === "package" ? "package" : "ability";
@@ -321,28 +325,28 @@ function buildSection(actor, { editable }) {
   }
 
   const viewButton = (v, icon) => `
-          <a class="sw25sc-view${view === v ? " active" : ""}" data-view="${v}">
+          <a class="sw25sk-view${view === v ? " active" : ""}" data-view="${v}">
             <i class="fa-solid ${icon}"></i> ${esc(loc(`SW25SC.View.${v}`))}
           </a>`;
 
   // Both views: set the classes from the Skill Packages in the class descriptions.
   const sync = editable
-    ? `<a class="sw25sc-sync" data-tooltip="${esc(loc("SW25SC.Sync.Title"))}" aria-label="${esc(loc("SW25SC.Sync.Title"))}"><i class="fa-solid fa-arrows-rotate"></i></a>`
+    ? `<a class="sw25sk-sync" data-tooltip="${esc(loc("SW25SC.Sync.Title"))}" aria-label="${esc(loc("SW25SC.Sync.Title"))}"><i class="fa-solid fa-arrows-rotate"></i></a>`
     : "";
 
   // + New (the system's own create handler) and, in edit mode, Add missing skill checks
   const actions = editable ? `
-      <div class="sw25sc-actions">
-        ${isEdit ? `<a class="sw25sc-add-missing" data-tooltip="${esc(loc("SW25SC.AddMissing.Tip"))}"><i class="fa-solid fa-list-check"></i> ${esc(loc("SW25SC.AddMissing.Label"))}</a>` : ""}
-        <a class="item-control item-create sw25sc-new" data-type="check"><i class="fa-solid fa-plus"></i> ${esc(loc("SW25SC.New"))}</a>
+      <div class="sw25sk-actions">
+        ${isEdit ? `<a class="sw25sk-add-missing" data-tooltip="${esc(loc("SW25SC.AddMissing.Tip"))}"><i class="fa-solid fa-list-check"></i> ${esc(loc("SW25SC.AddMissing.Label"))}</a>` : ""}
+        <a class="item-control item-create sw25sk-new" data-type="check"><i class="fa-solid fa-plus"></i> ${esc(loc("SW25SC.New"))}</a>
       </div>` : "";
 
-  const empty = groups.length ? "" : `<p class="sw25sc-empty">${esc(loc(editable ? "SW25SC.Empty" : "SW25SC.EmptyView"))}</p>`;
+  const empty = groups.length ? "" : `<p class="sw25sk-empty">${esc(loc(editable ? "SW25SC.Empty" : "SW25SC.EmptyView"))}</p>`;
 
   return `
-    <section class="n-card sw25sc-card sw25sc-view-${view}">
+    <section class="n-card sw25sk-card sw25sk-view-${view}">
       ${titleTabs("skill")}
-      <div class="sw25sc-tools">${sync}<div class="sw25sc-views">${viewButton("ability", "fa-table-list")}${viewButton("package", "fa-layer-group")}
+      <div class="sw25sk-tools">${sync}<div class="sw25sk-views">${viewButton("ability", "fa-table-list")}${viewButton("package", "fa-layer-group")}
       </div></div>
       ${columnsMarkup(groups)}
       ${empty}
@@ -359,7 +363,7 @@ function addBattleTrees(actor, battleList) {
   const ranger = findRanger(actor);
   if (!ranger) return;
   for (const li of battleList.querySelectorAll(":scope > li.n-chk-row[data-item-id]")) {
-    if (li.querySelector(".sw25sc-ranger")) continue;
+    if (li.querySelector(".sw25sk-ranger")) continue;
     const item = actor.items.get(li.dataset.itemId);
     if (item?.type !== "check") continue;
     const markup = natureButton(actor, item, checkByKey(keyOf(item)), ranger);
@@ -376,13 +380,13 @@ function addBattleTrees(actor, battleList) {
 function rememberScroll(app) {
   const root = app.element?.[0] ?? app.element;
   if (!root?.querySelector) return;
-  app._sw25scScroll = SCROLL_SELECTORS.map((sel) => [sel, root.querySelector(sel)?.scrollTop ?? 0]);
+  app._sw25skScroll = SCROLL_SELECTORS.map((sel) => [sel, root.querySelector(sel)?.scrollTop ?? 0]);
 }
 
 function restoreScroll(app) {
-  const saved = app._sw25scScroll;
+  const saved = app._sw25skScroll;
   if (!saved) return;
-  delete app._sw25scScroll;
+  delete app._sw25skScroll;
   const root = app.element?.[0] ?? app.element;
   // after the window is in the DOM again
   requestAnimationFrame(() => {
@@ -470,7 +474,7 @@ function activateListeners(app, section) {
     finally { btn.classList.remove("busy"); }
   };
 
-  for (const btn of section.querySelectorAll(".sw25sc-tab")) {
+  for (const btn of section.querySelectorAll(".sw25sk-tab")) {
     btn.addEventListener("click", async (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
@@ -481,7 +485,7 @@ function activateListeners(app, section) {
   }
   activateWorkSkills(actor, section, { onChange: () => rememberScroll(app) });
 
-  for (const btn of section.querySelectorAll(".sw25sc-view[data-view]")) {
+  for (const btn of section.querySelectorAll(".sw25sk-view[data-view]")) {
     btn.addEventListener("click", async (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
@@ -491,9 +495,9 @@ function activateListeners(app, section) {
     });
   }
 
-  section.querySelector(".sw25sc-sync")?.addEventListener("click", busy(() => syncFromPackages(app)));
+  section.querySelector(".sw25sk-sync")?.addEventListener("click", busy(() => syncFromPackages(app)));
 
-  section.querySelector(".sw25sc-add-missing")?.addEventListener("click", busy(async () => {
+  section.querySelector(".sw25sk-add-missing")?.addEventListener("click", busy(async () => {
     rememberScroll(app);
     const added = await addMissingChecks(actor);
     ui.notifications.info(added
@@ -501,16 +505,16 @@ function activateListeners(app, section) {
       : loc("SW25SC.AddMissing.None"));
   }));
 
-  for (const row of section.querySelectorAll(".sw25sc-row:not(.sw25sa-work-row)")) {
+  for (const row of section.querySelectorAll(".sw25sk-row:not(.sw25sa-work-row)")) {
     const item = actor.items.get(row.dataset.itemId);
-    const select = row.querySelector(".sw25sc-skill");
+    const select = row.querySelector(".sw25sk-skill");
     select.addEventListener("change", (ev) => {
       ev.stopPropagation(); // not a sheet field
       rememberScroll(app);
       item?.update({ "system.checkskill": select.value });
     });
     // Mod: the system's own cm-change handler saves it; Enter just finishes the edit
-    row.querySelector(".sw25sc-mod")?.addEventListener("keydown", (ev) => {
+    row.querySelector(".sw25sk-mod")?.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter") { ev.preventDefault(); ev.currentTarget.blur(); }
     });
     row.querySelector(".cm-change")?.addEventListener("change", () => rememberScroll(app));
@@ -537,12 +541,12 @@ Hooks.on("renderActorSheet", (app, html) => {
   try {
     const checkTab = findIn(html, '.tab[data-tab="check"]');
     if (checkTab) {
-      checkTab.querySelector(".sw25sc-card")?.remove();
+      checkTab.querySelector(".sw25sk-card")?.remove();
       const [section] = fromHTML(buildSection(actor, { editable }));
       const checksCard = checkTab.querySelector(".n-checks-card");
       if (checksCard) {
         checksCard.after(section);
-        checksCard.classList.add("sw25sc-replaced"); // one Check section: the module's card takes over
+        checksCard.classList.add("sw25sk-replaced"); // one Check section: the module's card takes over
       } else {
         checkTab.append(section); // classic sheet: the system's list stays as it is
       }

@@ -2,7 +2,7 @@
    with fallbacks so the classic sheet looks fine too. */
 
 /* colours shared by the Check-tab card and the Battle-tab rows */
-.sw25sc-card, .sw25sc-chk-row {
+.sw25sk-card, .sw25sk-chk-row {
   --sc-ink: var(--sw-ink, #14242b);
   --sc-soft: var(--sw-ink-soft, #4a5f66);
   --sc-line: var(--sw-vellum-line, #9fb1ab);
@@ -13,16 +13,16 @@
   --sc-num: var(--sw-f-num, "Oswald", sans-serif);
   --sc-label: var(--sw-f-label, inherit);
 }
-.sw25sc-card {
+.sw25sk-card {
   position: relative;
   margin-top: 8px;
   color: var(--sc-ink);
 }
-.sw25sc-card.sw25sc-inside { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--sc-line); }
-.sw25sc-card.sw25sc-inside > h3 { margin: 0 0 6px; font-size: 14px; border: 0; }
+.sw25sk-card.sw25sk-inside { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--sc-line); }
+.sw25sk-card.sw25sk-inside > h3 { margin: 0 0 6px; font-size: 14px; border: 0; }
 
 /* rows and group headers share one grid so the columns line up */
-.sw25sc-card .sw25sc-group-head, .sw25sc-card .sw25sc-row {
+.sw25sk-card .sw25sk-group-head, .sw25sk-card .sw25sk-row {
   display: grid;
   grid-template-columns: 22px minmax(0, 1fr) minmax(90px, 130px) 44px 48px 38px;
   gap: 6px;
@@ -30,111 +30,111 @@
 }
 
 /* two columns of groups when there is room, else one below the other (which group goes where: layout.mjs) */
-.sw25sc-groups { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 18px; }
-.sw25sc-column { flex: 1 1 320px; min-width: 0; }
-.sw25sc-group { margin-bottom: 8px; }
-.sw25sc-group-head {
+.sw25sk-groups { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 18px; }
+.sw25sk-column { flex: 1 1 320px; min-width: 0; }
+.sw25sk-group { margin-bottom: 8px; }
+.sw25sk-group-head {
   margin: 4px 0 2px; padding: 1px 2px 1px 6px; border: 0; border-radius: 3px;
-  background: rgba(0, 0, 0, .07); font-family: var(--sc-label); font-size: 13px; font-weight: 700;
+  background: color-mix(in srgb, var(--sc-ink) 8%, transparent); font-family: var(--sc-label); font-size: 13px; font-weight: 700;
 }
-.sw25sc-group-head em { font-style: normal; font-family: var(--sc-num); color: var(--sc-soft); margin-left: 4px; }
-.sw25sc-group-head small { font-size: 11px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--sc-soft); }
-.sw25sc-group-head small:nth-of-type(n+2) { text-align: center; }
-.sw25sc-group-head { padding-left: 0; }
-.sw25sc-groups { margin-top: 2px; }
+.sw25sk-group-head em { font-style: normal; font-family: var(--sc-num); color: var(--sc-soft); margin-left: 4px; }
+.sw25sk-group-head small { font-size: 11px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--sc-soft); }
+.sw25sk-group-head small:nth-of-type(n+2) { text-align: center; }
+.sw25sk-group-head { padding-left: 0; }
+.sw25sk-groups { margin-top: 2px; }
 
-.sw25sc-list { list-style: none; margin: 0; padding: 0; }
-.sw25sc-row { padding: 2px 2px; border-bottom: 1px dotted var(--sc-line); }
-.sw25sc-row:last-child { border-bottom: 0; }
-.sw25sc-row.sw25sc-unassigned .sw25sc-name { color: var(--sc-soft); }
+.sw25sk-list { list-style: none; margin: 0; padding: 0; }
+.sw25sk-row { padding: 2px 2px; border-bottom: 1px dotted var(--sc-line); }
+.sw25sk-row:last-child { border-bottom: 0; }
+.sw25sk-row.sw25sk-unassigned .sw25sk-name { color: var(--sc-soft); }
 
-.sw25sc-namecell { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.sw25sc-name { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; min-width: 0; }
-.sw25sc-name:hover { text-shadow: 0 0 6px var(--sc-hi); }
-.sw25sc-name sup { color: var(--sc-soft); margin-left: 1px; }
+.sw25sk-namecell { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.sw25sk-name { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; min-width: 0; }
+.sw25sk-name:hover { text-shadow: 0 0 6px var(--sc-hi); }
+.sw25sk-name sup { color: var(--sc-soft); margin-left: 1px; }
 
-.sw25sc-row select.sw25sc-skill { width: 100%; height: 24px; font-size: 12.5px; padding: 0 2px; }
-.sw25sc-row input.sw25sc-mod { width: 100%; height: 24px; text-align: center; padding: 0 2px; }
+.sw25sk-row select.sw25sk-skill { width: 100%; height: 24px; font-size: 12.5px; padding: 0 2px; }
+.sw25sk-row input.sw25sk-mod { width: 100%; height: 24px; text-align: center; padding: 0 2px; }
 
-.sw25sc-base {
+.sw25sk-base {
   display: flex; align-items: center; justify-content: center; height: 26px; cursor: pointer;
   border-radius: 4px; background: var(--sc-chip); color: var(--sc-chip-ink);
   font-family: var(--sc-num); font-size: 16px; box-shadow: 1px 2px 0 rgba(0, 0, 0, .3);
 }
-.sw25sc-base:hover { background: var(--sc-hi); color: var(--sc-hi-ink); text-shadow: none; }
+.sw25sk-base:hover { background: var(--sc-hi); color: var(--sc-hi-ink); text-shadow: none; }
 
 /* star: same look as the system's (.n-star); a little smaller to fit the row */
-.sw25sc-row .sw25sc-star { width: 22px; height: 22px; font-size: 12.5px; color: var(--sc-line); }
-.sw25sc-row a.sw25sc-star { cursor: pointer; }
-.sw25sc-row .sw25sc-star.on { color: #c8960c; }
+.sw25sk-row .sw25sk-star { width: 22px; height: 22px; font-size: 12.5px; color: var(--sc-line); }
+.sw25sk-row a.sw25sk-star { cursor: pointer; }
+.sw25sk-row .sw25sk-star.on { color: #c8960c; }
 
 /* Battle tab rows: the system's .n-chk-row styles, with an icon in place of the item picture */
-.sw25sc-chk-icon {
+.sw25sk-chk-icon {
   flex: 0 0 24px; width: 24px; height: 24px; display: inline-grid; place-items: center; border-radius: 4px;
   background: var(--sc-chip); color: var(--sc-chip-ink); font-size: 12px;
 }
 
 /* view toggle (By ability / By package) on the right of the card title */
-.sw25sc-tools { position: absolute; top: 5px; right: 8px; display: flex; align-items: center; gap: 6px; }
-.sw25sc-views {
+.sw25sk-tools { position: absolute; top: 5px; right: 8px; display: flex; align-items: center; gap: 6px; }
+.sw25sk-views {
   display: flex;
   border: 1px solid var(--sc-line); border-radius: 4px; overflow: hidden; font-size: 12px;
 }
-.sw25sc-views .sw25sc-view { padding: 1px 8px; color: var(--sc-soft); cursor: pointer; white-space: nowrap; }
-.sw25sc-views .sw25sc-view + .sw25sc-view { border-left: 1px solid var(--sc-line); }
-.sw25sc-views .sw25sc-view:hover { color: var(--sc-ink); text-shadow: none; }
-.sw25sc-views .sw25sc-view.active { background: var(--sc-chip); color: var(--sc-chip-ink); cursor: default; }
+.sw25sk-views .sw25sk-view { padding: 1px 8px; color: var(--sc-soft); cursor: pointer; white-space: nowrap; }
+.sw25sk-views .sw25sk-view + .sw25sk-view { border-left: 1px solid var(--sc-line); }
+.sw25sk-views .sw25sk-view:hover { color: var(--sc-ink); text-shadow: none; }
+.sw25sk-views .sw25sk-view.active { background: var(--sc-chip); color: var(--sc-chip-ink); cursor: default; }
 
 /* package view */
 /* two-line header: package name, then "Dexterity +2"; column labels sit on the second line */
-.sw25sc-card .sw25sc-group-head.sw25sc-two-line { align-items: end; padding-top: 3px; padding-bottom: 2px; }
-.sw25sc-group-title { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
-.sw25sc-group-name, .sw25sc-group-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sw25sc-group-sub { font-weight: 400; font-size: 11.5px; color: var(--sc-soft); }
-.sw25sc-group-sub em { margin-left: 3px; }
+.sw25sk-card .sw25sk-group-head.sw25sk-two-line { align-items: end; padding-top: 3px; padding-bottom: 2px; }
+.sw25sk-group-title { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.sw25sk-group-name, .sw25sk-group-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sw25sk-group-sub { font-weight: 400; font-size: 11.5px; color: var(--sc-soft); }
+.sw25sk-group-sub em { margin-left: 3px; }
 
 /* check tooltips (Foundry's tooltip element, given this class) */
-.sw25sc-tooltip { max-width: 320px; text-align: left; line-height: 1.35; }
-.sw25sc-tooltip p { margin: 3px 0 0; }
-.sw25sc-tooltip .sw25sc-tip-ref { font-style: italic; opacity: .8; }
-.sw25sc-tooltip hr { margin: 6px 0 4px; border: 0; border-top: 1px solid currentColor; opacity: .35; }
-.sw25sc-tooltip .sw25sc-tip-extra { margin: 0; font-size: .92em; }
-.sw25sc-tooltip .sw25sc-tip-extra .fa-hourglass-half { width: 1em; text-align: center; opacity: .85; }
+.sw25sk-tooltip { max-width: 320px; text-align: left; line-height: 1.35; }
+.sw25sk-tooltip p { margin: 3px 0 0; }
+.sw25sk-tooltip .sw25sk-tip-ref { font-style: italic; opacity: .8; }
+.sw25sk-tooltip hr { margin: 6px 0 4px; border: 0; border-top: 1px solid currentColor; opacity: .35; }
+.sw25sk-tooltip .sw25sk-tip-extra { margin: 0; font-size: .92em; }
+.sw25sk-tooltip .sw25sk-tip-extra .fa-hourglass-half { width: 1em; text-align: center; opacity: .85; }
 
 /* sync button (By package view) */
-.sw25sc-sync {
+.sw25sk-sync {
   display: inline-grid; place-items: center; width: 22px; height: 20px; border-radius: 4px; cursor: pointer;
   border: 1px solid var(--sc-line); color: var(--sc-soft); font-size: 11px;
 }
-.sw25sc-sync:hover { color: var(--sc-chip-ink); background: var(--sc-chip); text-shadow: none; }
-.sw25sc-sync.busy i { animation: fa-spin 1s linear infinite; }
+.sw25sk-sync:hover { color: var(--sc-chip-ink); background: var(--sc-chip); text-shadow: none; }
+.sw25sk-sync.busy i { animation: fa-spin 1s linear infinite; }
 
 /* tree button: roll a Ranger natural-environment check with Ranger's level */
-.sw25sc-ranger {
+.sw25sk-ranger {
   flex: 0 0 auto; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 4px; cursor: pointer;
-  color: #2f6b2a; border: 1px solid #8fb98a; background: rgba(143, 185, 138, .18); font-size: 11px;
+  color: color-mix(in srgb, #3f9238 60%, var(--sc-ink)); border: 1px solid #8fb98a; background: rgba(143, 185, 138, .18); font-size: 11px;
 }
-.sw25sc-ranger:hover { color: #fff; background: #2f6b2a; border-color: #2f6b2a; text-shadow: none; }
-.sw25sc-chk-row .sw25sc-ranger { width: 22px; height: 22px; }
+.sw25sk-ranger:hover { color: #fff; background: #2f6b2a; border-color: #2f6b2a; text-shadow: none; }
+.sw25sk-chk-row .sw25sk-ranger { width: 22px; height: 22px; }
 
 /* one Check section: the system's own list is replaced by this card */
-.n-checks-card.sw25sc-replaced { display: none; }
+.n-checks-card.sw25sk-replaced { display: none; }
 
 /* edit / delete (the system's item-edit / item-delete handlers) */
-.sw25sc-controls { display: flex; gap: 6px; justify-content: flex-end; font-size: 11.5px; }
-.sw25sc-controls a { color: var(--sc-soft); cursor: pointer; }
-.sw25sc-controls a:hover { color: var(--sc-ink); text-shadow: none; }
-.sw25sc-row.sw25sc-custom .sw25sc-name { font-style: italic; }
+.sw25sk-controls { display: flex; gap: 6px; justify-content: flex-end; font-size: 11.5px; }
+.sw25sk-controls a { color: var(--sc-soft); cursor: pointer; }
+.sw25sk-controls a:hover { color: var(--sc-ink); text-shadow: none; }
+.sw25sk-row.sw25sk-custom .sw25sk-name { font-style: italic; }
 
 /* + New and, in edit mode, Add missing skill checks */
-.sw25sc-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 6px; }
-.sw25sc-actions a {
+.sw25sk-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.sw25sk-actions a {
   display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 4px; cursor: pointer;
   border: 1px solid var(--sc-line); color: var(--sc-soft); font-size: 12px;
 }
-.sw25sc-actions a:hover { background: var(--sc-chip); color: var(--sc-chip-ink); text-shadow: none; }
-.sw25sc-actions a.busy { opacity: .6; pointer-events: none; }
-.sw25sc-empty { color: var(--sc-soft); font-style: italic; margin: 6px 4px; }
+.sw25sk-actions a:hover { background: var(--sc-chip); color: var(--sc-chip-ink); text-shadow: none; }
+.sw25sk-actions a.busy { opacity: .6; pointer-events: none; }
+.sw25sk-empty { color: var(--sc-soft); font-style: italic; margin: 6px 4px; }
 
 /* Description tab: languages */
 /* a blocked box: only the checkbox itself is greyed, not its cell */
@@ -166,12 +166,12 @@ input.sw25sa-lang-blocked {
 }
 .sw25sa-feat-slot {
   display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 8px; border-radius: 5px;
-  border: 1px dashed var(--sw-vellum-line, #9fb1ab); background: rgba(255, 255, 255, .35); min-width: 0;
+  border: 1px dashed var(--sw-vellum-line, #9fb1ab); background: var(--sw-surface-tint, rgba(255, 255, 255, .35)); min-width: 0;
 }
 .sw25sa-feat-slot.filled { border-style: solid; align-items: flex-start; }
 .sw25sa-feat-slot.filled > .sw25sa-feat-level, .sw25sa-feat-slot.filled > .sw25sa-feat-clear { margin-top: 9px; line-height: 1; }
 .sw25sa-feat-slot.drag-over { border-color: var(--sw-brass, #d2a94e); box-shadow: 0 0 0 2px rgba(210, 169, 78, .35) inset; }
-.sw25sa-feat-slot.locked { opacity: .45; background: rgba(0, 0, 0, .06); }
+.sw25sa-feat-slot.locked { opacity: .45; background: color-mix(in srgb, var(--sw-ink, #14242b) 6%, transparent); }
 .sw25sa-feat-level {
   flex: 0 0 auto; min-width: 38px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
   color: var(--sw-ink-soft, #4a5f66);
@@ -232,17 +232,17 @@ a.sw25sa-check-link .sw25sa-check-tn { opacity: .75; font-size: .92em; }
 a.sw25sa-check-link .sw25sa-check-hidden { font-size: .8em; opacity: .6; }
 
 /* card title: Skill Checks | Work Skills */
-.sw25sc-card > h3.sw25sc-tabs { display: inline-flex; gap: 14px; }
-.sw25sc-tabs .sw25sc-tab { color: inherit; opacity: .55; cursor: pointer; border-bottom: 2px solid transparent; }
-.sw25sc-tabs .sw25sc-tab:hover { opacity: 1; text-shadow: none; }
-.sw25sc-tabs .sw25sc-tab.active { opacity: 1; cursor: default; border-bottom-color: var(--sc-hi); }
+.sw25sk-card > h3.sw25sk-tabs { display: inline-flex; gap: 14px; }
+.sw25sk-tabs .sw25sk-tab { color: inherit; opacity: .55; cursor: pointer; border-bottom: 2px solid transparent; }
+.sw25sk-tabs .sw25sk-tab:hover { opacity: 1; text-shadow: none; }
+.sw25sk-tabs .sw25sk-tab.active { opacity: 1; cursor: default; border-bottom-color: var(--sc-hi); }
 
 /* Work Skills rows: name, level, base, mod, edit */
-.sw25sc-card.sw25sc-view-work .sw25sc-group-head, .sw25sc-card.sw25sc-view-work .sw25sc-row {
+.sw25sk-card.sw25sk-view-work .sw25sk-group-head, .sw25sk-card.sw25sk-view-work .sw25sk-row {
   grid-template-columns: minmax(0, 1fr) 52px 44px 48px 38px;
 }
-.sw25sc-view-work .sw25sc-group-head, .sw25sc-view-work .sw25sc-row { padding-left: 6px; }
-.sw25sc-view-work .sw25sc-group-head small { text-align: center; }
+.sw25sk-view-work .sw25sk-group-head, .sw25sk-view-work .sw25sk-row { padding-left: 6px; }
+.sw25sk-view-work .sw25sk-group-head small { text-align: center; }
 
 /* the work skill item window */
 .sw25sa-work-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
@@ -263,7 +263,7 @@ a.sw25sa-check-link .sw25sa-check-hidden { font-size: .8em; opacity: .6; }
 .sw25sa-work-sheet .sw25sa-waiting .effect-name { opacity: .6; }
 
 /* Work Skills, Checks view: a group per work skill; its name rolls the skill */
-.sw25sc-card.sw25sc-view-work .sw25sa-check-group .sw25sc-group-head, .sw25sc-card.sw25sc-view-work .sw25sa-check-group .sw25sc-row {
+.sw25sk-card.sw25sk-view-work .sw25sa-check-group .sw25sk-group-head, .sw25sk-card.sw25sk-view-work .sw25sa-check-group .sw25sk-row {
   grid-template-columns: minmax(0, 1fr) 98px 44px 42px 34px;
 }
 .sw25sa-skill-roll { cursor: pointer; display: flex; align-items: baseline; gap: 4px; min-width: 0; }

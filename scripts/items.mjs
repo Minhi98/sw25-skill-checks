@@ -436,11 +436,11 @@ export function registerClassHooks() {
 
   // A class is renamed: its checks follow the new name.
   Hooks.on("preUpdateItem", (item, changes) => {
-    if (item.type === "skill" && "name" in changes && changes.name !== item.name) item._sw25scOldName = item.name;
+    if (item.type === "skill" && "name" in changes && changes.name !== item.name) item._sw25skOldName = item.name;
   });
   Hooks.on("updateItem", async (item, changes, options, userId) => {
-    const old = item._sw25scOldName;
-    delete item._sw25scOldName;
+    const old = item._sw25skOldName;
+    delete item._sw25skOldName;
     if (!old || userId !== game.user.id || item.parent?.type !== "character") return;
     const updates = (item.parent.itemTypes?.check ?? [])
       .filter((c) => c.system.checkskill === old)

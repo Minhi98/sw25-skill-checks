@@ -19,5 +19,5 @@ export function columnsMarkup(groups) {
     const height = Math.max(sum(heights.slice(0, i)), sum(heights.slice(i)));
     if (height < best) { best = height; split = i; }
   }
-  return `<div class="sw25sc-groups"><div class="sw25sc-column">${all.slice(0, split).join("")}</div><div class="sw25sc-column">${all.slice(split).join("")}</div></div>`;
+  return `<div class="sw25sk-groups"><div class="sw25sk-column">${all.slice(0, split).join("")}</div><div class="sw25sk-column">${all.slice(split).join("")}</div></div>`;
 }
