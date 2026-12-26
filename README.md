@@ -118,7 +118,7 @@ In edit mode every Speak / Read box has a small lock:
 The choice is saved on the language item (`flags.sw25-skill-checks.lang`). A box that was already ticked before the module blocked it is kept, and its lock opens, so nothing anyone ticked is cleared.
 
 ## Combat Feats
-The Features tab gets a **Combat Feats** section, just above the system's Feats list, with a slot for each adventurer level that grants a combat feat: **1, 3, 5, 7, 9, 11, 13 and 15**.
+The Features tab gets a **Combat Feats** section at the top, above all the system's feature groups, with a slot for each adventurer level that grants a combat feat: **1, 3, 5, 7, 9, 11, 13 and 15**.
 - **Drag a combat feat onto a slot** from a compendium, the Items sidebar, the Feats list on the sheet, or another slot. A feat from outside the character is added to it, already in that slot. One the character already has just moves there. If the slot was taken, the feat that was there goes back to the Feats list.
 - A slotted feat **moves into its slot**: its row (star, tags, description and all) leaves the Feats list, so the Feats list only shows feats from other sources.
 - A slot **above the character's adventurer level** is locked (🔒, greyed) and takes no drop. A feat already in it stays there, greyed, if the level goes down.

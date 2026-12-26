@@ -160,9 +160,13 @@ input.sw25sa-lang-blocked {
 .sw25sa-lang-actions a.busy { opacity: .6; pointer-events: none; }
 
 /* Features tab: Combat Feats slots */
+/* on its own above the feature groups, across both columns; 4, 2 or 1 slots per row by its width */
+.sw25sa-feats { column-span: all; grid-column: 1 / -1; container: sw25sa-feats / inline-size; }
+@container sw25sa-feats (max-width: 1000px) { .sw25sa-feats .sw25sa-feat-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container sw25sa-feats (max-width: 500px) { .sw25sa-feats .sw25sa-feat-slots { grid-template-columns: minmax(0, 1fr); } }
 .sw25sa-feat-slots {
   list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
 }
 .sw25sa-feat-slot {
   display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 8px; border-radius: 5px;

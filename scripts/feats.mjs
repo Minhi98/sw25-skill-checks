@@ -202,13 +202,13 @@ Hooks.on("renderActorSheet", (app, html) => {
     const tpl = document.createElement("template");
     tpl.innerHTML = sectionMarkup(actor, app.isEditable).trim();
     const section = tpl.content.firstElementChild;
-    // just before the system's own Feats list (its "+" button is data-type="combatability"):
-    // the section of the tab it sits in (new sheet), or the list itself (classic sheet)
+    // first in the tab, above all the system's groups (full width: .sw25sa-feats in the CSS)
+    tab.prepend(section);
+    // the system's own Feats list, by its "+" button (data-type="combatability"): the section of
+    // the tab it sits in (new sheet), or the list itself (classic sheet)
     const btn = tab.querySelector('.item-create[data-type="combatability"]');
     let systemBox = btn ?? null;
     while (systemBox && systemBox.parentElement !== tab) systemBox = systemBox.parentElement;
-    if (systemBox) systemBox.before(section);
-    else tab.prepend(section);
     placeRows(actor, tab, section, systemBox);
     if (app.isEditable) activate(actor, section, systemBox);
   } catch (err) {
